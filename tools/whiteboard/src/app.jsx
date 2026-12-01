@@ -67,12 +67,18 @@ function shelfOf(item) {
   return null;
 }
 
+function hasFrames(els) { return (els || []).some(function (e) { return !e.isDeleted && /^lesson-frame-/.test(e.id); }); }
+
 function loadSaved() {
   try {
     var raw = localStorage.getItem(KEY);
     if (!raw) return null;
     var data = JSON.parse(raw);
-    return restore(data, null, null);
+    var r = restore(data, null, null);
+    /* A lesson board wiped with the menu's "Reset the canvas" saves an empty scene. Treat a save with no lesson frames
+       as no save, so the lesson is drawn again the next time it opens. */
+    if (LESSON && !hasFrames(r.elements)) { localStorage.removeItem(KEY); return null; }
+    return r;
   } catch (e) { return null; }
 }
 
@@ -155,7 +161,12 @@ function App() {
     var l = latest.current;
     if (!l || ALL) return;
     clearTimeout(timer.current);
-    try { localStorage.setItem(KEY, serializeAsJSON(l.elements, l.appState, l.files, 'local')); setSaveErr(false); latest.current = null; }
+    try {
+      /* Wiped lesson board: forget it instead of saving an empty page, so reopening redraws the lesson. */
+      if (LESSON && !hasFrames(l.elements)) localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, serializeAsJSON(l.elements, l.appState, l.files, 'local'));
+      setSaveErr(false); latest.current = null;
+    }
     catch (e) { setSaveErr(true); }
   }, []);
   var onChange = useCallback(function (elements, appState, files) {
