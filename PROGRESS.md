@@ -2,6 +2,12 @@
 
 Update this at the end of every session. Newest entry first.
 
+## 2026-12-01: Lesson boards redraw after "Reset the canvas" (branch `fix-board-reset`)
+
+- Bug: wiping a lesson board with the menu's "Reset the canvas" saved an empty scene under the lesson's key, so reopening `#lesson=<id>` showed a blank board instead of the lesson.
+- Fix (`tools/whiteboard/src/app.jsx`, all lesson boards, every course): a saved lesson scene with no lesson frames counts as no save (the key is removed and the lesson is drawn again), and an empty lesson scene is never saved. Drawings on an intact board still save as before. Board caches bumped (chem v19, physics v5, stats v10).
+- Checked in Playwright on chem trends and bonding, physics friction, stats 3.4: frames come back after wipe and reopen; a drawing still persists.
+
 ## 2026-11-26: Physics Forces Day 6, Virtual Lab 6 (the Spring Scale Bench) and the practice kit (branch `physics-forces-day6-scales`, from `physics-forces-day5-springs`)
 - Ian: base Day 6 on the photoelectron virtual lab (tutorial, help, application, beyond the everyday). His picks: the spring scales lab (A calibrate, B table and hanging mass, C Hyatt skywalks, D hanging chain, three checks), 25 minutes.
 - Built: `physics/virtual-lab/src/engine/scales.js` (model, generated checks, hints, huddle blanks), `src/ui/scales.js` (kind `scales`, on the PES and Pull Bench interface: one bench dialog with four SVG rigs, step card, tutorial arrows, help lock, demo of 10 captions, `#key` key rows, one notes huddle at the middle), `content/labs/06-spring-scales.json` (every student word, a term list), room `content/rooms/physics-scales.json`, `scale_rig` art and icon; registered in `src/host.js`. Hub card in `physics/sims.js`. Lock and vlab-standard e2e targets added; smoke now includes the lab and its `#key` page (and skips query strings when checking a file exists).
