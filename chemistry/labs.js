@@ -136,6 +136,16 @@ window.UNITS = [
         teacher: [{ label: "Teacher key (#key)", href: "virtual-lab/index.html?lab=zeff#key" }, { label: "Lesson board (huddle notes)", href: "whiteboard/index.html#lesson=zeff" }, { label: "Teacher page", href: "teacher.html" }]
       },
       {
+        title: "Virtual Lab: The Atom Bench (Trends and Bonding)",
+        type: "lab",
+        day: 2,
+        icon: "⚛️",
+        href: "virtual-lab/index.html?lab=atombench",
+        blurb: "Pick an atom from lithium to calcium. Tug its outer electron, add one, run a pull test and compare two atoms side by side, with the size drawn to scale. Then build dot symbols, name three mystery atoms, test two claims, and experiment in a notebook with a finding to write.",
+        tags: ["periodic trends", "valence electrons", "octet", "Lewis dots", "virtual lab"],
+        teacher: [{ label: "Teacher key (#key)", href: "virtual-lab/index.html?lab=atombench#key" }, { label: "Trends board (huddle notes)", href: "whiteboard/index.html#lesson=trends" }, { label: "Bonding board (huddle notes)", href: "whiteboard/index.html#lesson=bonding" }, { label: "Teacher page", href: "teacher.html" }]
+      },
+      {
         title: "Photoelectron Spectroscopy",
         type: "lesson",
         day: 11,

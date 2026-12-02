@@ -536,3 +536,9 @@ Built by `docs/slot-14/build_slot14.py` (one source; every number computed from 
 - Not built: the Day 10 board. Board frames for Days 2 to 9, the lesson-board e2e and the smoke test are still unrun (the local server was refused here).
 - Added 24 stickers #121 to #144 (hand-authored SVG, 3 rare) with a one-page PDF; contact sheet viewed, no text under 40 units. Old stickers #1 to #120 were not available in this session, so duplicates of earlier jokes were not checked.
 - Nothing is committed or on the site until Ian merges.
+
+## 2026-12-02 — Virtual lab: The Atom Bench (Unit 4 trends and bonding practice day)
+- Built Lab 7 in the shared lab room: `chemistry/virtual-lab/index.html?lab=atombench` (kind `atombench`, `07-atom-bench.json`, room `atom-bench.json`), on the PES pattern: demo (10 captions), yellow-arrow tutorial, three checkpoints with lock and today's unlock code, one notes huddle in the middle, teacher key, record, hub card in `chemistry/labs.js`. Length assumed 40 minutes (`lengthMin`, override `?min=NN`), with paper practice the next day.
+- Red team (college prep): cut from about 80 minutes at 2x to a lighter route: one free atom, three compared pairs, two mystery atoms (was three), sandbox goals of two per group and period; added a modeled unpaired count in Part C before Checkpoint 3.
+- Checks run: `node --test` in chemistry/virtual-lab (116 pass), `node --test tests/unit/*.test.js` (481 pass), `atombench.e2e.js` (all pass), `labs-display.e2e.js`, `vlab-standard.e2e.js` for the lab, `lock.e2e.js` virtual-lab targets. Known and not mine: the bundled key over file:// 404s `shared/zeff.js` (lab 6).
+- Not on the site until Ian merges branch `atom-bench-lab`.
