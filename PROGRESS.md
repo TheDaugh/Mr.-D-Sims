@@ -2,6 +2,14 @@
 
 Update this at the end of every session. Newest entry first.
 
+## 2026-12-02: Three more star questions in the 4.1 and 4.2 concept checker (branch `stats-4-1-4-2-more-stars`)
+
+- Ian asked for more challenge questions in the 4.1 and 4.2 checker. `stats/unit-4-two-variable/checker/day-4-1-4-2.js` now has five star tabs (was two): ★3 "Make it equal" (how many would have to ...for no association, by undoing the other group's percent), ★4 "Put the groups together" (two bars plus group sizes, the percent of everyone; the average of the two bars is the trap), ★5 "Which is stronger?" (two tables, the bigger percent gap wins; generated so the table with the bigger count difference is the weaker one). Star tables use group sizes in twenties and percents in fives, so every count is whole and every answer computed from the table drawn. Day intro and key-desk timing updated (stars 15-20 min). No engine change except `asType` keeping a question's own pictures.
+- Checks run: 500 generated questions per star type in Chromium (answers finite, whole where required, the multiple-choice answer among its options, no console errors); `lock.e2e.js stats` all pass (incl. the 4.1-4.2 checker); unit tests 481 pass, 0 fail; `check-lessons --strict` 0 errors; smoke 66 pages, 3 errors (the three whiteboard pages' Chromium "unload" message), the same 3 on main. ★3, ★4 and ★5 screenshotted in `#key` and the keys worked by hand.
+- CLAUDE.md still says no stars or extensions on the student page; the checkers keep star tabs by Ian's 2026-11-19 decision, so that line still disagrees with them.
+- Stats bell times in `shared/bell.js` are still placeholders (TODO), so the 42-minute end mark depends on them.
+- Not on the site until Ian merges.
+
 ## 2026-12-01: Lesson boards redraw after "Reset the canvas" (branch `fix-board-reset`)
 
 - Bug: wiping a lesson board with the menu's "Reset the canvas" saved an empty scene under the lesson's key, so reopening `#lesson=<id>` showed a blank board instead of the lesson.

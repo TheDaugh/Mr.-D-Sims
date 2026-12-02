@@ -80,6 +80,14 @@ const WARM = [
   { text: "Of the seniors, what percent have a job? Pick the out-of.", t: WARM_TABLE, answer: 40, opts: [100, 40, 42], input: "mc" }
 ];
 
+/* Star tables: group sizes in twenties and percents in fives, so every count is whole and every percent exact. gap = least distance between the two percents. */
+function cleanTable(c, gap) {
+  const R = [ri(2, 6) * 20, ri(2, 6) * 20], P = [ri(2, 16) * 5, 0];
+  do { P[1] = ri(2, 16) * 5; } while (Math.abs(P[1] - P[0]) < gap);
+  const yes = [R[0] * P[0] / 100, R[1] * P[1] / 100], n = [[yes[0], R[0] - yes[0]], [yes[1], R[1] - yes[1]]];
+  return { c, n, R, P, C: [yes[0] + yes[1], n[0][1] + n[1][1]], N: R[0] + R[1] };
+}
+
 const STARS_ = [
   { id: "undo", title: "★ Undo it: percent to count", sub: "count = percent ÷ 100 × out-of.", skill: "stats.4-2.undo",
     make() {
@@ -99,6 +107,31 @@ const STARS_ = [
       if (kind === "count" && pct(t.n[0][0], t.R[0]) === pct(t.n[1][0], t.R[1]) && t.n[0][0] === t.n[1][0]) return this.make();
       return { t, text: `A student says: ${claim} What is wrong?`, answer, opts: Object.values(D).sort(() => rnd() - 0.5),
         hint: kind === "none" ? `Check it: the out-of for "Of the ${c.grp[r]}" is ${t.R[r]}, and the part is ${t.n[r][0]}. Does the claim use those?` : `Ask two things: which number is the out-of here, and is the claim comparing percents or counts?` };
+    }, input: "mc", check: (q, v) => v === q.answer },
+  { id: "equal", title: "★ Make it equal", sub: "No association means the same percent in both groups.", skill: "stats.4-2.equal",
+    make() {
+      const t = cleanTable(pick(CTX), 20), c = t.c, r = ri(0, 1), o = 1 - r, target = t.P[r];
+      return { t, text: `Right now ${c.head.toLowerCase()} is associated with whether they ${c.yes}. Suppose all ${t.R[o]} ${c.grp[o]} stay in the survey. How many of them would have to ${c.yes} so that there is no association?`,
+        answer: t.R[o] * target / 100,
+        hint: `No association means the same percent. ${c.grp[r][0].toUpperCase() + c.grp[r].slice(1)}: ${t.n[r][0]} ÷ ${t.R[r]} = ${target}%. So ${target}% of the ${t.R[o]} ${c.grp[o]} must ${c.yes}: ${target} ÷ 100 × ${t.R[o]}.` };
+    }, input: "num", check: (q, v) => +v === q.answer },
+  { id: "combine", title: "★ Put the groups together", sub: "Undo each bar to a count, add the counts, then divide by everyone.", skill: "stats.4-2.combine",
+    make() {
+      let c, R, P, yes, N, all, avg;
+      do { c = pick(CTX); R = [ri(2, 6) * 20, ri(2, 6) * 20]; P = [ri(2, 16) * 5, ri(2, 16) * 5]; yes = [R[0] * P[0] / 100, R[1] * P[1] / 100]; N = R[0] + R[1]; all = pct(yes[0] + yes[1], N); avg = (P[0] + P[1]) / 2; } while (Math.abs(all - avg) < 3);
+      return { c, P, text: `There are ${R[0]} ${c.grp[0]} and ${R[1]} ${c.grp[1]}. Their bars are shown. What percent of all the ${c.who} ${c.yes}?`, answer: all,
+        hint: `Undo each bar to a count. ${c.grp[0]}: ${P[0]} ÷ 100 × ${R[0]} = ${yes[0]}. ${c.grp[1]}: ${P[1]} ÷ 100 × ${R[1]} = ${yes[1]}. Add them (${yes[0] + yes[1]}), divide by all ${N}, times 100. The two bars cannot just be averaged, because the groups are different sizes.` };
+    }, input: "num", unit: "%", check: (q, v) => Math.abs(+v - q.answer) <= 1 },
+  { id: "stronger", title: "★ Which is stronger?", sub: "The bigger gap between the two percents is the stronger association, not the bigger counts.", skill: "stats.4-2.stronger",
+    make() {
+      const c = pick(CTX), gap = (t) => Math.abs(t.P[0] - t.P[1]), cd = (t) => Math.abs(t.n[0][0] - t.n[1][0]);
+      let A, B, k = 0;
+      do { A = cleanTable(c, 10); B = cleanTable(c, 10); k++; } while (k < 300 && !(Math.abs(gap(A) - gap(B)) >= 10 && cd(A) !== cd(B) && (gap(A) > gap(B)) !== (cd(A) > cd(B))));
+      const label = (n) => h("div", {}, h("b", {}, n));
+      return { pic: [label("Table A"), tableEl(A), label("Table B"), tableEl(B)],
+        text: `Both tables ask whether ${c.head.toLowerCase()} is associated with whether they ${c.yes}. Which table shows the stronger association?`,
+        answer: gap(A) > gap(B) ? "Table A" : "Table B", opts: ["Table A", "Table B"],
+        hint: `Turn each row into a percent. Table A: ${A.P[0]}% and ${A.P[1]}%, a gap of ${gap(A)} points. Table B: ${B.P[0]}% and ${B.P[1]}%, a gap of ${gap(B)} points. The bigger gap is the stronger association.` };
     }, input: "mc", check: (q, v) => v === q.answer }
 ];
 
@@ -126,8 +159,8 @@ const NOTES = [
 
 /* engine shape: q.pic holds the pictures; checks become tolerances */
 const asType = (T) => ({ title: T.title, sub: T.sub, skill: T.skill, input: T.input, unit: T.unit,
-  tol: T.id === "pct" ? 1 : T.id === "seg" ? 2 : T.id === "undo" ? 0.5 : 0,
-  make(b) { const q = T.make(b); q.pic = [q.t ? tableEl(q.t) : null, q.c && q.P ? barsSvg(q.c, q.P) : null].filter(Boolean); return q; } });
+  tol: T.id === "pct" || T.id === "combine" ? 1 : T.id === "seg" ? 2 : T.id === "undo" ? 0.5 : 0,
+  make(b) { const q = T.make(b); q.pic = q.pic || [q.t ? tableEl(q.t) : null, q.c && q.P ? barsSvg(q.c, q.P) : null].filter(Boolean); return q; } });
 const types = Object.fromEntries([...TYPES_, ...STARS_].map(T => [T.id, asType(T)]));
 
 /* Part 4 is a sim: build the segmented bars for two tables (sliders, within 1 point of each group's percent). */
@@ -154,12 +187,12 @@ const rounds = 2, wrap = h("div");
 
 export default {
   id: "stats-4-1-4-2-practice", title: "Practice: 4.1 and 4.2", warmSub: "Three quick review questions from 4.1.",
-  intro: "A warm-up, picture notes, then six short parts on two-way tables and association, two star tabs, then mixed practice.",
+  intro: "A warm-up, picture notes, then six short parts on two-way tables and association, five star tabs, then mixed practice.",
   warm: WARM.map(w => Object.assign({}, w, { pic: w.t ? () => tableEl(w.t) : null })),
-  notes: NOTES, parts: ["read", "outof", "pct", "build", "assoc", "seg"], stars: ["undo", "error"], mix: ["read", "outof", "pct", "assoc", "seg"],
+  notes: NOTES, parts: ["read", "outof", "pct", "build", "assoc", "seg"], stars: ["undo", "error", "equal", "combine", "stronger"], mix: ["read", "outof", "pct", "assoc", "seg"],
   types, sims,
   bands: [[1, "Groups of 20 to 50, percents in tens; only \"Of the [group]\" questions; association gaps of 40 points or none."], [2, "Groups up to 120; adds \"of all\" questions and row totals; gaps of 30."], [3, "The standard. Groups in fives, percents in fives (rounding); column out-of and one-cell questions; gaps of 20; graphs in fives."]],
   timing: [["Warm-up", "2-3 min", "3 easy review items from 4.1, no lock."], ["Notes", "6-8 min", "Six picture cards, one question each. A tutorial: no huddle, no code."],
     ["Parts 1-6", "20-25 min", "About 3-4 min a part when the student gets three in a row quickly; the bar builder about 4 min. Each miss adds a fresh question."],
-    ["★1, ★2", "6-8 min", "Extension. Same rule: three in a row."], ["Practice", "to the mark", "Mixed questions at the standard until the end mark (42 min Mon-Thu, the bell Friday). End opens then."]]
+    ["★1-★5", "15-20 min", "Extension. Same rule: three in a row."], ["Practice", "to the mark", "Mixed questions at the standard until the end mark (42 min Mon-Thu, the bell Friday). End opens then."]]
 };
