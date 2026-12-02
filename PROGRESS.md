@@ -8,7 +8,8 @@ Update this at the end of every session. Newest entry first.
 - Checks run: 500 generated questions per star type in Chromium (answers finite, whole where required, the multiple-choice answer among its options, no console errors); `lock.e2e.js stats` all pass (incl. the 4.1-4.2 checker); unit tests 481 pass, 0 fail; `check-lessons --strict` 0 errors; smoke 66 pages, 3 errors (the three whiteboard pages' Chromium "unload" message), the same 3 on main. ★3, ★4 and ★5 screenshotted in `#key` and the keys worked by hand.
 - CLAUDE.md still says no stars or extensions on the student page; the checkers keep star tabs by Ian's 2026-11-19 decision, so that line still disagrees with them.
 - Stats bell times in `shared/bell.js` are still placeholders (TODO), so the 42-minute end mark depends on them.
-- Not on the site until Ian merges.
+- Fix (same branch): ★3 to ★5 were blank for any browser holding that day's saved state from before the tabs existed (`ST.cps[tid]` undefined, TypeError). `engine.js` now merges the saved `cps` and `band` over fresh defaults, so a save from before any new tab was added still opens it. Reproduced with old-shape state, then re-checked: ★3 shows; `lock.e2e.js stats` all pass; 481 unit tests pass.
+- Merged by Ian's say-so on 2026-12-02.
 
 ## 2026-12-01: Lesson boards redraw after "Reset the canvas" (branch `fix-board-reset`)
 
