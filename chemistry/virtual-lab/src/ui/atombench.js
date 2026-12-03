@@ -66,7 +66,7 @@ function pairSvg(A, B, o) {
     s += `<line x1="${ax + 80}" y1="128" x2="${bx - 80}" y2="128" stroke="#9fb3c8" stroke-width="2" stroke-dasharray="5 5"/>`;
     if (o.share !== undefined) { const px = (ax + 80 + (bx - ax - 160) * o.share).toFixed(1); s += `<circle cx="${px}" cy="128" r="10" fill="#1d5fa8" stroke="#fff" stroke-width="2"/><text x="${px}" y="104" text-anchor="middle" font-size="12" font-weight="700" fill="#1d5fa8">shared electron</text>`; }
     else if (o.noShare) s += `<text x="250" y="122" text-anchor="middle" font-size="12" fill="#6a7787">no pull</text>`;
-  } else if (o.pull !== undefined) { const w = 2 + 7 * o.pull, x0 = 250 + 118, x1 = 250 + 62; s += `<circle cx="${x0 + 8}" cy="128" r="5" fill="#1d5fa8"/><line x1="${x0}" y1="128" x2="${x1}" y2="128" stroke="#1d5fa8" stroke-width="${w.toFixed(1)}"/><polygon points="${x1 + 2},${128 - w / 2 - 5} ${x1 - 10},128 ${x1 + 2},${128 + w / 2 + 5}" fill="#1d5fa8"/>`; }
+  } else if (o.pull !== undefined) { const w = 2 + 7 * o.pull, x0 = 250 + 118, x1 = 250 + 62; s += `<circle cx="${x0 + 8}" cy="128" r="5" fill="#1d5fa8"/><line x1="${x0}" y1="128" x2="${x1}" y2="128" stroke="#1d5fa8" stroke-width="${w.toFixed(1)}"/><polygon points="${x1 + 2},${128 - w / 2 - 5} ${x1 - 10},128 ${x1 + 2},${128 + w / 2 + 5}" fill="#1d5fa8"/><text x="${x0 + 8}" y="152" text-anchor="middle" font-size="11" fill="#1d5fa8">loose electron</text><text x="${(x0 + x1) / 2}" y="${118 - w / 2}" text-anchor="middle" font-size="12" font-weight="700" fill="#1d5fa8">pull ${A.en.toFixed(2)}</text>`; }
   else if (o.nopull) s += `<circle cx="${250 + 126}" cy="128" r="5" fill="#1d5fa8"/><text x="${250 + 70}" y="118" text-anchor="middle" font-size="11" fill="#6a7787">no pull</text>`;
   return s + "</svg>";
 }
@@ -80,8 +80,8 @@ function dotSvg(sym, counts, o = {}) {   // the dot-symbol builder: the symbol i
   pads.forEach(([x, y, w, hh], i) => { const m = o.marks && o.marks[i]; s += `<rect ${o.edit ? `class="abPad" id="abPad_${P[i]}" data-i="${i}" tabindex="0" role="button" aria-label="${P[i]} side, ${counts[i]} dots"` : ""} x="${x}" y="${y}" width="${w}" height="${hh}" rx="6" fill="${m === "ok" ? "rgba(31,157,85,.18)" : m === "bad" ? "rgba(217,72,15,.18)" : "rgba(42,111,181,.08)"}" stroke="${m === "ok" ? "#1f9d55" : m === "bad" ? RED : "#9fb3c8"}" stroke-dasharray="${o.edit ? "4 3" : "0"}" ${o.edit ? 'style="cursor:pointer"' : ""}/>${dots(i, counts[i])}`; });
   return s + "</svg>";
 }
-const CSS = `.abRoot{display:grid;grid-template-columns:262px 1fr;grid-template-rows:318px 1fr;gap:8px 12px;height:620px;position:relative;font-size:13px}.abRoot h3{margin:0 0 4px;font-size:13px}
-.abLeft{grid-row:1 / 3;overflow:auto;padding-right:2px}.abMain{display:flex;flex-direction:column;gap:4px;min-width:0}.abPicBox{height:222px;position:relative;border-radius:10px;overflow:hidden;flex:none}.abPicBox>*{width:100%;height:100%}.abPicBox canvas{display:block;background:#0b1020}
+const CSS = `.abRoot{display:grid;grid-template-columns:262px 1fr;grid-template-rows:352px 1fr;gap:8px 12px;height:620px;position:relative;font-size:13px}.abRoot h3{margin:0 0 4px;font-size:13px}
+.abLeft{grid-row:1 / 3;overflow:auto;padding-right:2px}.abMain{display:flex;flex-direction:column;gap:4px;min-width:0}.abPicBox{height:215px;position:relative;border-radius:10px;overflow:hidden;flex:none}.abPicBox>*{width:100%;height:100%}.abPicBox canvas{display:block;background:#0b1020}
 .abRoot .abEmpty{display:flex;align-items:center;justify-content:center;border:1px dashed #9fb3c8;border-radius:10px;color:#6a7787;text-align:center;padding:14px}
 .abMsg{margin:0;font-size:12px;font-weight:600;min-height:16px}.abMsg.ok{color:#58d68d}.abMsg.no{color:#ffb454}
 .abTab{display:grid;grid-template-columns:18px repeat(8,1fr);gap:2px;align-items:center}.abTab .gl,.abTab .pl{font-size:10px;color:#6a7787;text-align:center}.abTab button{padding:0;min-height:32px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;background:#fff;border:1px solid #c9d3de;border-radius:5px;color:#1e2630}
@@ -130,7 +130,7 @@ export function create(ctx) {
   let anim = null, pullShown = null, cloudOn = false, cloudT = 0, msg = { text: "", ok: true }, dirty = true;
   const say2 = (text, ok = true) => { msg = { text, ok }; dirty = true; };
   const cloudOk = () => !!(window.AtomCloud && window.TrendsData && window.TrendsData.BY);
-  function allowPick(z, slot) { const n = NAMED[stepId()]; return gate() || !n || n[slot] === z || n[slot] === undefined; }
+  function allowPick() { return true; }   // any atom is open at any step; the arrows and the step text name the one to use
   function setBench(z, slot) { const g = G(); if (slot === "A") { g.A = z; g.ringsA = null; g.moved = null; pullShown = null; anim = null; } else g.B = z; if (slot === "A" && !g.picked.includes(z)) g.picked.push(z); if (g.B) cloudOn = false; }
   function pick(z, slot) {
     const g = G(); slot = slot || g.slot; if (!live() || blocked() || !L.ZS.includes(z)) return false;

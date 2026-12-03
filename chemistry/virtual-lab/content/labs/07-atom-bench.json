@@ -100,7 +100,7 @@
   "tugYes": "Your energy beat the nucleus's pull, so the outer electron left. Outer shell: {have} of {cap}, {full}.",
   "addYes": "One electron joined. Outer shell: {have} of {cap}, {full}.",
   "addFull": "No room. The outer shell is already full.",
-  "pullYes": "The arrow shows the pull. Thicker is harder.",
+  "pullYes": "The arrow shows how hard this atom pulls on a loose electron. Thicker is harder.",
   "pullPair": "The blue shared electron moved toward {name}. That atom has the higher EN, so it pulls harder.",
   "pullNone": "No pull. The outer shell is already full.",
   "cloudOn": "See the real atom",
