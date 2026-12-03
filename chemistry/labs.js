@@ -141,9 +141,9 @@ window.UNITS = [
         day: 2,
         icon: "⚛️",
         href: "virtual-lab/index.html?lab=atombench",
-        blurb: "Pick an atom from lithium to calcium. Tug its outer electron, add one, run a pull test and compare two atoms side by side, with the size drawn to scale. Then build dot symbols, name three mystery atoms, test two claims, and experiment in a notebook with a finding to write.",
+        blurb: "Pick an atom from lithium to calcium. Remove an electron, add one, see the real atom, and put two atoms side by side to test the pull between them. Then build dot symbols, learn electronegativity numbers and differences, and experiment in a notebook with a finding to write. Three checkpoints, no huddle.",
         tags: ["periodic trends", "valence electrons", "octet", "Lewis dots", "virtual lab"],
-        teacher: [{ label: "Teacher key (#key)", href: "virtual-lab/index.html?lab=atombench#key" }, { label: "Trends board (huddle notes)", href: "whiteboard/index.html#lesson=trends" }, { label: "Bonding board (huddle notes)", href: "whiteboard/index.html#lesson=bonding" }, { label: "Teacher page", href: "teacher.html" }]
+        teacher: [{ label: "Teacher key (#key)", href: "virtual-lab/index.html?lab=atombench#key" }, { label: "Teacher page", href: "teacher.html" }]
       },
       {
         title: "Photoelectron Spectroscopy",

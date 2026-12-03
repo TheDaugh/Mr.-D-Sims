@@ -44,8 +44,8 @@ test("trend pairs: every question pair is a period pair or a group pair, the two
   assert.ok(L.TREND_ITEMS.length > 50);
   for (const t of L.TREND_ITEMS) { const a = L.atom(t.a), b = L.atom(t.b); assert.notEqual(L.pairKind(a, b), "other"); assert.equal(L.dataWinner(t.prop, a, b), L.ruleWinner(t.prop, a, b), `${a.sym} ${b.sym} ${t.prop}`); }
   const has = (p, x, y) => L.TREND_ITEMS.some((t) => t.prop === p && ((t.a === x && t.b === y) || (t.a === y && t.b === x)));
-  assert.ok(!has("lets", 4, 5)); assert.ok(!has("lets", 7, 8)); assert.ok(!has("size", 15, 16)); assert.ok(!has("size", 16, 17));   // Be/B and N/O dip; P, S, Cl are the same size
-  assert.ok(has("size", 11, 17)); assert.ok(has("size", 11, 19)); assert.ok(has("pulls", 9, 17)); assert.ok(has("lets", 3, 19)); assert.ok(!has("lets", 3, 11));   // Li/Na differ by under 5%: too close to see on a bar
+  assert.ok(!has("size", 15, 16)); assert.ok(!has("size", 16, 17));   // Be/B and N/O dip; P, S, Cl are the same size
+  assert.ok(has("size", 11, 17)); assert.ok(has("size", 11, 19)); assert.ok(has("pulls", 9, 17)); assert.ok(L.PROPS.length === 2 && !L.PROPS.includes("lets"));
   for (const t of L.TREND_ITEMS) if (t.prop === "pulls") { assert.notEqual(L.atom(t.a).en, null); assert.notEqual(L.atom(t.b).en, null); }
 });
 test("questions: generated from the data, never the same one twice in a row, graded right and wrong, with a hint code that never carries the answer", () => {
@@ -59,18 +59,16 @@ test("questions: generated from the data, never the same one twice in a row, gra
     assert.equal(q.ans.reason, q.kind === "period" ? "protons" : "shells"); assert.ok([A, B].some((x) => x.Z === q.ans.z));
   }
   for (let n = 0; n < 20; n++) { const q = L.question("dots", n, "s"), v = L.atom(q.Z).valence; assert.ok(L.gradeAnswer(q, q.ans)); assert.ok(!L.gradeAnswer(q, [0, 0, 0, 0])); assert.equal(L.diagnose(q, [0, 0, 0, 0]), "few"); assert.equal(L.dotsTotal(q.ans), v); }
-  for (let n = 0; n < 20; n++) { const q = L.question("unpaired", n, "s"), v = L.atom(q.Z).valence; assert.ok(L.gradeAnswer(q, String(q.ans))); assert.ok(!L.gradeAnswer(q, "")); assert.ok(!L.gradeAnswer(q, String(q.ans + 1)));
-    assert.equal(L.diagnose(q, "x"), "num"); if (v > 4) assert.equal(L.diagnose(q, String(v)), "valence"); }
+  for (let n = 0; n < 40; n++) { const q = L.question("bond", n, "s"), a = L.atom(q.A), b = L.atom(q.B); assert.equal(q.ans.diff, Math.round(Math.abs(a.en - b.en) * 100) / 100);
+    assert.ok(L.gradeAnswer(q, { diff: String(q.ans.diff), kind: q.ans.kind })); assert.ok(!L.gradeAnswer(q, { diff: String(q.ans.diff), kind: q.ans.kind === "even" ? "uneven" : "even" })); assert.equal(L.diagnose(q, { diff: String(q.ans.diff), kind: "x" }), "kind");
+    assert.equal(L.diagnose(q, { diff: String(a.en), kind: "even" }), "oneValue"); assert.equal(L.diagnose(q, { diff: "", kind: "" }), "num"); assert.equal(L.diagnose(q, { diff: String(+(a.en + b.en).toFixed(2)), kind: "even" }), "added"); }
   assert.notDeepEqual(L.question("trend", 0, "one"), L.question("trend", 0, "two"));   // seeded by the student
 });
-test("mystery atoms stay inside their pools and are seeded by the student", () => {
-  const seen = { A: new Set(), B: new Set(), C: new Set() };
-  for (let i = 0; i < 200; i++) for (const k of ["A", "B", "C"]) { const z = L.mysteryZ("s" + i, k); assert.ok(L.MYSTERY_POOL[k].includes(z)); seen[k].add(z); }
-  for (const k of ["A", "B", "C"]) assert.ok(seen[k].size >= 2); assert.equal(L.mysteryZ("same", "A"), L.mysteryZ("same", "A"));
-  const used = new Set([11, 17, 10, 19, 8, 12, 14]); for (const k of ["A", "B", "C"]) for (const z of L.MYSTERY_POOL[k]) assert.ok(!used.has(z), "a mystery atom the student already met: " + z);
-});
-test("the huddle blanks accept the usual wordings and a non-answer is wrong", () => {
-  const B = L.BLANKS(); assert.equal(B.length, 7); assert.ok(L.blankOk(B[0], "Shells")); assert.ok(L.blankOk(B[1], " farther ")); assert.ok(L.blankOk(B[5], "eight")); assert.ok(L.blankOk(B[6], "pair up")); assert.ok(!L.blankOk(B[3], "bigger"));
+test("bond rules follow the unit: metals hand over at 1.0 or more, nonmetals share, evenly under 0.4, noble gases and metal pairs never ask", () => {
+  const k = (x, y) => L.bondKind(L.atom(x), L.atom(y)); assert.equal(k(11, 17), "gives"); assert.equal(k(17, 17), "even"); assert.equal(k(8, 9), "uneven"); assert.equal(k(10, 11), null); assert.equal(k(11, 12), null); assert.equal(k(5, 9), "uneven");   // boron is a nonmetal
+  assert.equal(L.bondDiff(L.atom(11), L.atom(17)), 2.23); assert.ok(L.BOND_ITEMS.length >= 20);
+  for (const [x, y] of L.BOND_ITEMS) { const d = L.bondDiff(L.atom(x), L.atom(y)), kd = k(x, y); assert.ok(kd); assert.ok(Math.abs(d - (kd === "gives" ? 1.0 : 0.4)) >= 0.1); }
+  const kinds = new Set(L.BOND_ITEMS.map(([x, y]) => k(x, y))); assert.deepEqual([...kinds].sort(), ["even", "gives", "uneven"]);
 });
 test("the finding needs the four words, a recorded atom and 15 words; the sandbox goals read the notebook", () => {
   const rows = [3, 11, 19].map((z) => L.rowOf(L.atom(z)));
@@ -80,14 +78,11 @@ test("the finding needs the four words, a recorded atom and 15 words; the sandbo
   const more = [...rows, ...[17, 9, 16].map((z) => L.rowOf(L.atom(z)))]; assert.deepEqual(L.sandboxGoals(more), { group: true, period: true, lose: true, gain: true });
   assert.deepEqual(L.sandboxGoals([]), { group: false, period: false, lose: false, gain: false });
 });
-test("length is Ian's call: the lab's lengthMin, overridden by ?min, with the one huddle in the middle", () => {
+test("length is Ian's call: the lab's lengthMin, overridden by ?min", () => {
   assert.equal(L.lengthOf(lab, ""), lab.lengthMin); assert.equal(L.lengthOf(lab, "?lab=atombench&min=30"), 30); assert.equal(L.lengthOf(lab, "?min=2"), lab.lengthMin); assert.equal(L.lengthOf(lab, "?min=99"), lab.lengthMin);
-  assert.equal(L.huddleAt(40), 20); assert.equal(L.huddleAt(30), 15);
-  const at = huddleTimes({ clock: { huddle1AtMin: 999, huddle2AtMin: 20 } });
-  assert.equal(huddleDue({ minutesIn: 3, stage: "lab", done: {}, forced: { 1: true }, at }), null); assert.equal(huddleDue({ minutesIn: 20, stage: "lab", done: {}, forced: { 1: true }, at }), 2);
 });
 test("the lab JSON: valid quests, ten demo captions, every ui string the code reads, no tier words on the student page", () => {
-  assert.equal(lab.kind, "atombench"); assert.equal(lab.demo.length, 10); assert.ok(lab.lock); assert.deepEqual(lab.checkpoints, L.CK_TYPES); assert.ok(lab.lengthMin >= 8);
+  assert.equal(lab.kind, "atombench"); assert.equal(lab.demo.length, 10); assert.ok(!lab.ui.huddleTitle, "no huddle"); assert.ok(lab.lock); assert.deepEqual(lab.checkpoints, L.CK_TYPES); assert.ok(lab.lengthMin >= 8);
   assert.deepEqual(validateQuests(lab.quests, ["flame", "entered_lab"]), []); const ids = lab.quests.map((q) => q.id); assert.equal(new Set(ids).size, ids.length);
   for (const w of ["extension", "challenge", "optional", "stars", "bonus"]) assert.ok(!JSON.stringify(lab).toLowerCase().includes(w), w);
   assert.ok(lab.tutorial && lab.quests.filter((q) => q.tutorial).length >= 8);
