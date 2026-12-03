@@ -10,7 +10,7 @@ export async function runDemo(api) {
   const SLOW = 0.6; const wait = (ms) => new Promise((r) => { const t = setTimeout(r, ms * SLOW); wake = () => { clearTimeout(t); r(); }; });
   const live = () => { if (stopped) throw new Error("stop"); };
   const say = async (n, text, ms = 2600) => { live(); api.caption(n, text); await wait(ms); live(); };
-  const walk = async (route) => { for (const d of path(route)) { live(); api.walk(d); await wait(230); } };
+  const walk = async (route) => { if (api.keys) api.keys([...route].map((c) => ({ U: "↑", D: "↓", L: "←", R: "→" })[c]).join(" ")); for (const d of path(route)) { live(); api.walk(d); await wait(230); } };
   const total = 9;
   try {
     if (api.scat) await scatScript({ say, walk, wait, live, api }); else if (api.kind && api.kind.hooks) await pesScript({ say, walk, wait, live, api }); else if (api.kind) await api.kind.demo({ say, walk, wait, live, api }); else if (api.flame) await flameScript({ say, walk, wait, live, api }); else if (api.heat) await heatScript({ say, walk, wait, live, api }); else {
