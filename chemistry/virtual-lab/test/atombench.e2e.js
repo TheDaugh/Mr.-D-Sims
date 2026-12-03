@@ -57,9 +57,9 @@ check((await page.locator("#abTugBtn").isHidden()) && (await page.locator("#abAd
 await page.click("#abCell_11"); await page.waitForTimeout(150);
 if (await page.locator("#abCloudBtn").isVisible()) { await page.click("#abCloudBtn"); await page.waitForTimeout(400); check(await page.locator("#abCloud").isVisible(), "See the real atom shows the cloud canvas for one atom"); await page.click("#abCloudBtn"); await page.waitForTimeout(150); } else check(false, "the See the real atom button is visible for one atom");
 check((await step()) === "a2", "picking sodium opens step 2");
-check(/force|Remove/i.test(await arrow()), "step 2 arrow points at the dial: " + (await arrow()));
+check(/energy|Remove/i.test(await arrow()), "step 2 arrow points at the dial: " + (await arrow()));
 await page.$eval("#abTug", (el) => { el.value = 50; el.dispatchEvent(new Event("input", { bubbles: true })); }); await page.click("#abTugBtn");
-check(/Not enough force/i.test(await page.locator("#abMsg").innerText()) && (await step()) === "a2", "a weak tug leaves the electron and the step stays open: " + (await page.locator("#abMsg").innerText()));
+check(/Not enough energy/i.test(await page.locator("#abMsg").innerText()) && (await step()) === "a2", "a weak tug leaves the electron and the step stays open: " + (await page.locator("#abMsg").innerText()));
 await page.$eval("#abTug", (el) => { el.value = 900; el.dispatchEvent(new Event("input", { bubbles: true })); }); await page.click("#abTugBtn"); await page.waitForTimeout(1200);
 check(/8 of 8/.test(await page.locator("#abMeterTxt").innerText()), "a strong tug fills sodium's outer shell: " + (await page.locator("#abMeterTxt").innerText()));
 check((await step()) === "a3", "step 3 opens after the tug");
