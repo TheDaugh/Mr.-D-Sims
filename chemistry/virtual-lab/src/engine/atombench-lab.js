@@ -40,7 +40,7 @@ export const diagnoseDots = (v, c) => (dotsTotal(c) < v ? "few" : dotsTotal(c) >
 export const unpaired = (v) => (v <= 4 ? v : 8 - v);
 // ---------- pairs and trends ----------
 export const pairKind = (a, b) => (a.period === b.period ? "period" : a.group === b.group ? "group" : "other");
-export const PROPS = ["size", "lets", "pulls"];   // bigger / lets go of its outer electron more easily / pulls harder on a shared electron
+export const PROPS = ["size", "pulls"];   // bigger / lets go of its outer electron more easily / pulls harder on a shared electron
 // What the data says wins, or null for a tie or a noble gas on "pulls".
 export function dataWinner(prop, a, b) {
   if (prop === "size") return a.r === b.r ? null : a.r > b.r ? a.Z : b.Z;
@@ -59,40 +59,38 @@ const BIG = { size: (a, b) => Math.abs(a.r - b.r) >= 10, lets: (a, b) => Math.ab
 export const ruleAgrees = (prop, a, b) => { const w = dataWinner(prop, a, b); return w !== null && w === ruleWinner(prop, a, b) && BIG[prop](a, b); };
 export const TREND_ITEMS = (() => { const out = []; for (const prop of PROPS) for (const x of ZS) for (const y of ZS) if (x < y) { const a = atom(x), b = atom(y); if (ruleAgrees(prop, a, b)) out.push({ prop, a: x, b: y }); } return out; })();
 // ---------- checkpoints (shared rule: shared/virtual-lab/checkpoint.js). Three types, all generated, never the same question twice in a row ----------
-export const CK_TYPES = ["trend", "dots", "unpaired"];
-const DOT_POOL = ZS, UNP_POOL = ZS;
+export const CK_TYPES = ["trend", "dots", "bond"];
+// ---------- electronegativity: the number, the difference, what the pair does (the unit's rule: a metal with a gap of 1.0 or more hands an electron over; two nonmetals share, evenly under 0.4) ----------
+export const roleOf = (a) => (a.group === 18 ? "noble" : a.Z !== 5 && [1, 2, 13].includes(a.group) ? "metal" : "nonmetal");
+export const bondDiff = (a, b) => Math.round(Math.abs(a.en - b.en) * 100) / 100;
+export function bondKind(a, b) {
+  const ra = roleOf(a), rb = roleOf(b); if (ra === "noble" || rb === "noble" || (ra === "metal" && rb === "metal")) return null;
+  const d = bondDiff(a, b); if (ra === "metal" || rb === "metal") return d >= 1.0 ? "gives" : null; return d < 0.4 ? "even" : "uneven";
+}
+// Pairs used in a question sit well away from the 0.4 and 1.0 lines, so rounding never decides one.
+export const BOND_ITEMS = (() => { const out = []; for (const x of ZS) for (const y of ZS) if (x < y) { const a = atom(x), b = atom(y), k = bondKind(a, b); if (!k) continue; const d = bondDiff(a, b), edge = k === "gives" ? 1.0 : 0.4; if (Math.abs(d - edge) >= 0.1) out.push([x, y]); } return out; })();
+const DOT_POOL = ZS;
 function pickIdx(len, key, n) { let prev = -1, i = 0; for (let k = 0; k <= n; k++) { i = hash(key + "|" + k) % len; if (i === prev) i = (i + 1) % len; prev = i; } return i; }
 export function question(type, n, seed) {
   if (type === "trend") { const t = TREND_ITEMS[pickIdx(TREND_ITEMS.length, seed + "|ck-trend", n)], flip = hash(seed + "|flip|" + n) % 2 === 1, A = flip ? t.b : t.a, B = flip ? t.a : t.b;
     const win = dataWinner(t.prop, atom(A), atom(B)); return { type, n, prop: t.prop, A, B, kind: pairKind(atom(A), atom(B)), ans: { z: win, reason: reasonOf(atom(A), atom(B)) } }; }
   if (type === "dots") { const z = DOT_POOL[pickIdx(DOT_POOL.length, seed + "|ck-dots", n)], a = atom(z); return { type, n, Z: z, ans: dotsCanonical(a.valence) }; }
-  const z = UNP_POOL[pickIdx(UNP_POOL.length, seed + "|ck-unp", n)], a = atom(z); return { type: "unpaired", n, Z: z, ans: unpaired(a.valence) };
+  const [x, y] = BOND_ITEMS[pickIdx(BOND_ITEMS.length, seed + "|ck-bond", n)], flip = hash(seed + "|bflip|" + n) % 2 === 1, A = flip ? y : x, B = flip ? x : y, a = atom(A), b = atom(B);
+  return { type: "bond", n, A, B, ans: { diff: bondDiff(a, b), kind: bondKind(a, b) } };
 }
 export function gradeAnswer(item, att) {
   if (item.type === "trend") return !!att && att.z === item.ans.z && att.reason === item.ans.reason;
   if (item.type === "dots") return Array.isArray(att) && gradeDots(atom(item.Z).valence, att);
-  return String(att).trim() !== "" && Number(String(att).trim()) === item.ans;
+  const v = Number(String((att && att.diff) ?? "").trim()); return !!att && String(att.diff ?? "").trim() !== "" && Math.abs(v - item.ans.diff) < 0.015 && att.kind === item.ans.kind;
 }
 // The hint's code. It points at what the student did, never gives the answer.
 export function diagnose(item, att) {
   if (item.type === "trend") { if (!att || !att.z) return "pick"; if (att.z !== item.ans.z) return "atom"; if (att.reason === "electrons") return "electrons"; return item.kind === "period" ? "sameShells" : "difShells"; }
   if (item.type === "dots") return diagnoseDots(atom(item.Z).valence, att || [0, 0, 0, 0]);
-  const v = Number(String(att).trim()); if (!Number.isFinite(v)) return "num"; const val = atom(item.Z).valence; return v === val ? "valence" : v === 8 - val ? "eight" : "count";
+  const v = Number(String((att && att.diff) ?? "").trim()), a = atom(item.A), b = atom(item.B); if (!Number.isFinite(v) || String(att.diff).trim() === "") return "num";
+  if (Math.abs(v - item.ans.diff) >= 0.015) return Math.abs(v - a.en) < 0.015 || Math.abs(v - b.en) < 0.015 ? "oneValue" : Math.abs(v - (a.en + b.en)) < 0.015 ? "added" : "diff";
+  return att.kind ? "kind" : "pickKind";
 }
-// ---------- mystery atoms (Part D): the picture shows the rings; the student adds them up ----------
-export const MYSTERY_POOL = { A: [4, 5, 6, 7, 9], B: [13, 15, 16, 18], C: [3, 20] };
-export const mysteryZ = (seed, k) => { const p = MYSTERY_POOL[k]; return p[hash(seed + "|mys|" + k) % p.length]; };
-// ---------- the one huddle: blanks copied from the board (boards trends and bonding) ----------
-export const BLANKS = () => [
-  { id: "b1", pre: "Down a group, atoms have more", post: ".", ans: ["shells", "shell"] },
-  { id: "b2", pre: "More shells put the outer electrons", post: "from the nucleus, so the atom is bigger.", ans: ["farther", "further", "far"] },
-  { id: "b3", pre: "Across a period the shells stay the same, but there are more", post: ".", ans: ["protons", "proton"] },
-  { id: "b4", pre: "More protons pull the same shell in, so the atom is", post: ".", ans: ["smaller"] },
-  { id: "b5", pre: "Valence electrons are the electrons in the", post: "shell.", ans: ["outer", "outermost", "last"] },
-  { id: "b6", pre: "The octet rule: atoms bond to get", post: "valence electrons.", ans: ["8", "eight"] },
-  { id: "b7", pre: "Lewis dots: one dot on each side first, then", post: ".", ans: ["pair", "pair up", "pairs", "pairing"] }];
-export const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-export const blankOk = (b, text) => b.ans.map(norm).includes(norm(text));
 // ---------- the sandbox notebook and the finding ----------
 export const FINDING_WORDS = ["shell", "proton", "valence", "octet"];
 export function findingCheck(text, rows) {
@@ -101,11 +99,10 @@ export function findingCheck(text, rows) {
   const long = t.trim().split(/\s+/).filter(Boolean).length >= 15;
   return { words, cites, long, ok: cites && long && Object.values(words).every(Boolean) };
 }
-export const rowOf = (a, move) => ({ Z: a.Z, shells: a.n, protons: a.Z, valence: a.valence, size: +sizeBar(a).toFixed(2), lets: +easeBar(a).toFixed(2), pulls: pullBar(a) == null ? null : +pullBar(a).toFixed(2), closer: move || toFull(a).closer });
+export const rowOf = (a, move) => ({ Z: a.Z, shells: a.n, protons: a.Z, valence: a.valence, size: +sizeBar(a).toFixed(2), en: a.en, pulls: pullBar(a) == null ? null : +pullBar(a).toFixed(2), closer: move || toFull(a).closer });
 export function sandboxGoals(rows) {   // each goal is read from the notebook, never typed
   const zs = [...new Set(rows.map((r) => r.Z))].map(atom), by = (f) => { const m = {}; for (const a of zs) (m[f(a)] = m[f(a)] || []).push(a.Z); return Object.values(m); };
   return { group: by((a) => a.group).some((l) => l.length >= 2), period: by((a) => a.period).some((l) => l.length >= 2), lose: zs.some((a) => toFull(a).closer === "lose"), gain: zs.some((a) => toFull(a).closer === "gain") };
 }
 // Length is Ian's call per day: the lab's `lengthMin`, or ?min=NN on the address. The one huddle sits at the middle.
 export const lengthOf = (lab, search) => { const q = Number(new URLSearchParams(search || "").get("min")); return q >= 8 && q <= 60 ? q : lab.lengthMin || 40; };
-export const huddleAt = (len) => Math.round(len / 2);

@@ -63,7 +63,7 @@
    "id": "pull_rig",
    "label": "ATOM BENCH",
    "name": "Atom bench",
-   "text": "The atom bench: a model atom, a dial and a screen. Pick an atom, tug on its outer electron, add one, and compare it with another atom. Press E to use it."
+   "text": "The atom bench: a model atom, a dial and a screen. Pick an atom, remove an outer electron, add one, and compare it with another atom. Press E to use it."
   },
   "P": {
    "type": "info",
