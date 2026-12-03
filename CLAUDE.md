@@ -30,6 +30,8 @@ The e2e tests need `python3 -m http.server 8123` running from the repo root. `te
 
 Every virtual lab follows `shared/virtual-lab/STANDARD.md` (read it before building or changing a lab): a demo, `#key` creative mode that skips the pre-lab, the global huddle clock (minute 3 and 25, from the bell, in `shared/virtual-lab/clock.js`), and checkpoints with no click-through (3 right in a row, generated questions, 3 misses lock, unlocked by today's `MrD.codes.override()`; `shared/virtual-lab/checkpoint.js`, STANDARD item 8). Shared lab code lives in `shared/virtual-lab/`; the host is `chemistry/virtual-lab/src/ui/app.js`. A lab Ian cannot find is not done: it needs a hub card (`chemistry/labs.js`), the checks in the STANDARD, and it is live only when merged to `main` (never merge without Ian's say-so; end by saying it is not on the site until he merges, with the direct URL).
 
+Before any lab reaches students, read the "Lessons from the first class to test Lab 7" list in `shared/virtual-lab/STANDARD.md` (arrows that dismiss, a why and how on every step, blank-start tests, worked-example lock recovery, visual teaching for each new idea, fill-in-the-blank findings with Finish, a calculator).
+
 ## Where things live
 
 - `shared/`: the clock (`bell.js`), codes (`codes.js`), IDs, pacing, locked mode (`lock.js`), notes, profile, hub, live client. `shared/lessons.js` is the registry; every lesson needs a line there.

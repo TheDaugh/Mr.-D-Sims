@@ -97,6 +97,9 @@ check((await step()) === "c", "three right in a row passes Checkpoint 1 and open
 // ---------- Part C: dots by real clicks ----------
 await page.waitForSelector("#abPad_top");
 check(/pad|dot/i.test(await arrow()), "Part C arrow points at the pad: " + (await arrow()));
+check(Object.values((await st()).dots.O.counts).every((n) => n === 0), "the Lewis dot builder starts with no dots on any side");
+await page.click("#guideClose"); await page.waitForTimeout(150);
+check(await page.locator("#guide").isHidden(), "pressing the arrow's close button hides it");
 await page.click("#abDotsCheck"); check(/few/i.test(await page.locator("#abStep").innerText()), "no dots says too few and does not give the answer");
 for (const s of ["top", "right", "bottom", "left"]) await page.click("#abPad_" + s);   // one on each side: oxygen needs 6
 await page.click("#abPad_top"); await page.click("#abPad_right"); await page.click("#abDotsCheck");
@@ -114,7 +117,9 @@ check(/\b0\.93\b/.test(await page.locator("#abCell_11").innerText()) && /3\.16/.
 await page.click("#abEnNext"); await page.fill("#abEnVal", "5.99"); await page.click("#abEnCheck");
 check(/Subtract/i.test(await page.locator("#abStep").innerText()) && (await st()).en.page === 1, JSON.stringify((await st()).en) +  "adding the two EN numbers gets a subtract hint and stays on the page");
 await page.fill("#abEnVal", "0.89"); await page.click("#abEnCheck"); check((await st()).en.page === 2, "C minus O is 0.89 and moves to the rule page");
-await page.click("#abEnKind_uneven"); check(/0\.4/.test(await page.locator("#abStep").innerText()) && (await st()).en.page === 2, "a wrong kind gets a hint that points at 0.4");
+check(await page.locator("#abCalcBtn").isVisible(), "the calculator button shows in Part D"); await page.click("#abCalcBtn"); check(await page.locator("#abCalcDisp").isVisible(), "the calculator opens");
+await page.click("#abEnKind_uneven");
+check((await page.locator("#abEnMeter svg").count()) === 1, "the behavior meter and the numbers stay after pressing a kind button"); check(/0\.4/.test(await page.locator("#abStep").innerText()) && (await st()).en.page === 2, "a wrong kind gets a hint that points at 0.4");
 await page.click("#abEnKind_even"); check((await step()) === "cp3", "N and Cl share evenly: Part D done, Checkpoint 3 opens: " + (await step()));
 await shot("partD");
 
@@ -132,29 +137,38 @@ check((await page.locator("#abLock:not([hidden])").count()) === 1, "a resumed sa
 await page.fill("#abPin", "0000"); await page.click("#abPinGo"); await page.waitForTimeout(300);
 check(/not right/.test(await page.locator("#abLock").innerText()) && (await st()).lock, "a wrong code does not unlock");
 await page.fill("#abPin", await today()); await page.click("#abPinGo"); await page.waitForSelector("#abLock", { state: "hidden" });
-let s1 = await st(); check(!s1.lock && s1.cp.bond.redo && s1.cp.bond.need === 2 && s1.cp.trend.passed && s1.cp.dots.passed && !s1.cp.trend.redo, "today's code unlocks and resets only the bond type (2 fresh ones needed)");
-check(/unlocked your screen/i.test(await page.locator("#abStep").innerText()), "the screen says how many new questions are needed");
+let s1 = await st(); check(!s1.lock && s1.cp.bond.redo && s1.cp.bond.need === 4 && s1.cp.trend.passed && s1.cp.dots.passed && !s1.cp.trend.redo, "today's code unlocks and resets only the bond type (4 fresh ones needed: double)");
+check(await page.locator("#abCoachText").count() === 1 && /Watch how it works/i.test(await page.locator("#abStep").innerText()), "after the first lock a worked-example coach page comes first");
+for (let i = 0; i < 3 && await page.locator("#abCoachNext").count(); i++) await page.click("#abCoachNext");
+await page.click("#abCoachGo"); check(await page.locator("#abCoachText").count() === 0, "Try it myself ends the coach page");
 const bq = async () => { const it = await q("bond"); return { it, a: { diff: String(it.ans.diff), kind: it.ans.kind } }; };
 const v1 = await bq(); await H((k, a) => k.submit("bond", a), v1.a); const v2 = await bq();
 check(v1.it.A !== v2.it.A || v1.it.B !== v2.it.B, "the redo gives a fresh pair"); await H((k, a) => k.submit("bond", a), v2.a);
-s1 = await st(); check(s1.cp.bond.passed && !s1.cp.bond.redo && (await step()) === "e", "two fresh ones in a row pass Checkpoint 3 and open Part E: " + (await step()));
+for (let i = 0; i < 2; i++) { const b3 = await bq(); await H((k, a) => k.submit("bond", a), b3.a); }
+s1 = await st(); check(s1.cp.bond.passed && !s1.cp.bond.redo && (await step()) === "e", "four fresh ones in a row pass Checkpoint 3 and open Part E: " + (await step()));
 
 // ---------- the help button ----------
 await page.click("#abHelp"); await page.waitForSelector("#abLock:not([hidden])");
 s1 = await st(); check(s1.lock.reason === "help" && s1.helps.length === 1, "I need the teacher locks the screen and is logged as a help request");
 await page.fill("#abPin", await today()); await page.click("#abPinGo"); await page.waitForSelector("#abLock", { state: "hidden" });
 check((await st()).cp.bond.redo === true, "a help unlock also asks for two fresh ones of that type");
-for (let i = 0; i < 2; i++) { const b2 = await bq(); await H((k, a) => k.submit("bond", a), b2.a); }
-check(!(await st()).cp.bond.redo, "two right resume the lab");
+await H((k) => k.coachGo());
+for (let i = 0; i < 4; i++) { const b2 = await bq(); await H((k, a) => k.submit("bond", a), b2.a); }
+check(!(await st()).cp.bond.redo, "four right resume the lab");
 
 // ---------- Part E: the sandbox, the notebook, the finding, hand-in ----------
 await page.click("#abSlot_A").catch(() => {});
 const rec = async (z) => { await page.click("#abCell_" + z); await page.$eval("#abTug", (el) => { el.value = 1000; el.dispatchEvent(new Event("input", { bubbles: true })); }); await page.click("#abTugBtn"); await page.click("#abBackBtn"); await page.click("#abPullBtn"); await page.click("#abRecBtn"); };
 for (const z of [3, 11, 19, 12, 14, 17]) await rec(z);
 check((await st()).rec.length === 6 && (await page.locator("#abNotebook tr").count()) === 7, "six recorded atoms are in the notebook table");
-check(/names a notebook atom/.test(await page.locator("#abStep").innerText()) && /one atom closer to gaining/.test(await page.locator("#abStep").innerText()), "the goal ticks and the finding ticks are on the card");
-await page.fill("#abFinding", "Sodium has more shells than lithium so it is bigger and its valence electron lets go easily; chlorine has more protons than sodium on the same shell so it pulls harder and wants the octet.");
-check((await step()) === "done", "the goals and the finding finish Part E: " + (await step()));
+check(/Sentence 1/.test(await page.locator("#abStep").innerText()) && (await page.locator("#abF_a1").count()) === 1, "the goal ticks and the fill-in-the-blank sentences are on the card");
+const fill = await page.evaluate(async () => { const m = await import("/chemistry/virtual-lab/src/engine/atombench-lab.js"); const hk = window.__vl.fl.hk; return m.fitbSolve(hk.state().rec); });
+check(!!fill, "fitbSolve finds a correct fill from the notebook");
+check((await page.locator("#abFinish").isDisabled()), "Finish is disabled until the sentences are right");
+for (const k of Object.keys(fill)) await page.selectOption("#abF_" + k, String(fill[k]));
+check((await step()) === "e" && !(await page.locator("#abFinish").isDisabled()), "typing every blank right does not close the tab; Finish is ready: " + (await step()));
+await page.click("#abFinish");
+check((await step()) === "done", "Finish then finishes Part E: " + (await step()));
 await shot("done");
 const dl = page.waitForEvent("download", { timeout: 8000 }).catch(() => null);
 await page.click("#abHand"); await page.waitForTimeout(800);

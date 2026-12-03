@@ -100,7 +100,7 @@
   "tugYes": "Your energy beat the nucleus's pull, so the outer electron left. Outer shell: {have} of {cap}, {full}.",
   "addYes": "One electron joined. Outer shell: {have} of {cap}, {full}.",
   "addFull": "No room. The outer shell is already full.",
-  "pullYes": "The arrow shows the pull. Thicker is harder.",
+  "pullYes": "The arrow shows how hard this atom pulls on a loose electron. Thicker is harder.",
   "pullPair": "The blue shared electron moved toward {name}. That atom has the higher EN, so it pulls harder.",
   "pullNone": "No pull. The outer shell is already full.",
   "cloudOn": "See the real atom",
@@ -153,10 +153,10 @@
   "dotsNext": "Next atom",
   "dotsDone": "Done with dots",
   "nextBtn": "Next",
-  "en0a": "Pull has a number: electronegativity, EN. It is in the table now.",
-  "en0b": "A bigger number pulls harder on a shared electron.",
-  "en1a": "The difference is the bigger EN minus the smaller EN. Here Cl is 3.16 and Na is 0.93. Na is a metal and the difference is over 1.0, so Na hands its electron over.",
-  "en1b": "Your turn: {a} and {b}.",
+  "en0a": "EN (electronegativity) is how hard an atom pulls on an electron it shares. It is a number, and the table now shows it under each symbol.",
+  "en0b": "A bigger number pulls harder. Cl (3.16) pulls much harder than Na (0.93), so the shared electron sits closer to Cl.",
+  "en1a": "The difference is the bigger EN minus the smaller EN. Worked example, right chart: Cl 3.16 − Na 0.93 = 2.23. The calculator is open if you want it.",
+  "en1b": "Your turn: {a} and {b}. Read both numbers in the table, then subtract.",
   "enHint_num": "Type a number like 0.75.",
   "enHint_oneValue": "That is one atom's EN. The difference needs both.",
   "enHint_added": "Subtract. Do not add.",
@@ -168,7 +168,7 @@
   "rule_even": "Under 0.4: they share evenly.",
   "rule_uneven": "0.4 or more: they share unevenly, closer to the bigger EN.",
   "rule_gives": "A metal with 1.0 or more hands its electron over.",
-  "en2q": "{a} and {b}: difference {d}. What does the pair do?",
+  "en2q": "{a} and {b}: difference {d}. Find it on the meter. What does the pair do?",
   "enKindHint": "Compare the difference with 0.4.",
   "goalGroup": "two atoms from one group",
   "goalPeriod": "two atoms from one period",
@@ -188,7 +188,7 @@
   "closer_either": "either",
   "closer_none": "neither",
   "findingHead": "Your finding",
-  "findingAsk": "Two or three sentences. Try: ___ is bigger than ___ because ___. ___ pulls harder than ___ because ___. Use shell, proton, valence and octet, and name an atom from your notebook.",
+  "findingAsk": "Fill in each sentence from your notebook. Every blank has to match your numbers.",
   "findingHold": "Type your finding here.",
   "citesWord": "names a notebook atom",
   "longWord": "15 words or more",
@@ -207,7 +207,46 @@
   "addNote": "Add an electron: does the outer shell have room? A full shell is stable.",
   "pullNote": "Test the pull: how hard the atom pulls on an electron it shares.",
   "recNote": "Save to notebook keeps this atom's row (shells, protons, size, EN) for Part E.",
-  "clearBBtn": "Clear B"
+  "clearBBtn": "Clear B",
+  "why_a1": "Why: each ring is a shell. The outer ring is the one that matters.",
+  "why_a5": "Why: every atom has an outer shell. Does this one want to lose or gain electrons?",
+  "why_b3": "Why: several pairs show the pattern.",
+  "why_cp1": "Why: size and pull both follow the shells and the protons. Count both.",
+  "why_c": "Why: dots show only the outer electrons, the ones that bond.",
+  "why_cp2": "Why: dots show only the outer electrons, the ones that bond.",
+  "why_cp3": "Why: the EN difference tells you how the pair behaves.",
+  "why_e": "Why: you are checking the pattern on atoms you pick.",
+  "expl_remove": "Why remove an electron? Sodium has 1 electron in its outer shell. Losing it leaves a full outer shell, which is stable. Sodium holds that electron weakly, so little energy is needed.",
+  "expl_add": "Why add an electron? Chlorine's outer shell has 7 of 8. One more makes it full and stable. Neon is already full, so it has no room.",
+  "expl_pull": "Why test the pull? Atoms that share an electron play tug of war. The atom with the bigger EN pulls the electron closer.",
+  "coachHead": "Watch how it works first",
+  "coachNote": "Then you need {n} right in a row.",
+  "coachGo": "Try it myself",
+  "backWord": "Back",
+  "showHow": "Show me how",
+  "coach_trend": [
+   "Compare sodium and potassium. Count the shells: sodium has 3, potassium has 4.",
+   "More shells put the outer electrons farther out. So potassium is bigger.",
+   "For pull, closer outer electrons feel the nucleus more. With the same shells, more protons pull harder. Now try yours."
+  ],
+  "coach_dots": [
+   "Magnesium has 2 valence electrons: the outer ring has 2.",
+   "Dots go one per side: top first, then right, bottom, left. Two electrons: one on top, one on the right.",
+   "The dots must add up to the valence electrons. Now try yours."
+  ],
+  "coach_bond": [
+   "Sodium is 0.93 and chlorine is 3.16. Read both numbers in the table.",
+   "Subtract the smaller from the bigger: 3.16 − 0.93 = 2.23. The calculator helps.",
+   "Sodium is a metal and 2.23 is over 1.0, so it hands its electron over. Two nonmetals under 0.4 share evenly; 0.4 or more, unevenly. Now try yours."
+  ],
+  "enPageNo": "Page {n} of 3",
+  "ruleRead": "The meter is the rule. Find the difference on it and see which picture matches.",
+  "finishBtn": "Finish",
+  "s1Name": "Sentence 1",
+  "s2Name": "Sentence 2",
+  "s3Name": "Sentence 3",
+  "fitbCheckHint": "Not yet. Check the Size, EN and Valence columns in your notebook.",
+  "calcBtn": "Calculator"
  },
  "steps": {
   "a1": "A1. Click Na, then press See the real atom.",
@@ -223,7 +262,7 @@
   "cp2": "Checkpoint 2. Build the dots.",
   "d": "D. Pull has a number.",
   "cp3": "Checkpoint 3. Subtract the EN numbers.",
-  "e": "E. Experiment. Everything is open. Record atoms, meet the four goals, then write your finding.",
+  "e": "E. Experiment. Record atoms, meet the four goals, then fill in your finding.",
   "done": "All steps done. Hand in."
  },
  "demo": [
@@ -235,7 +274,7 @@
   "Press Add an electron on chlorine. The outer shell gets one more and fills.",
   "Press B and click a second atom. Test the pull moves the shared electron toward the atom with the higher EN.",
   "In Part C, click the pads to build a dot symbol: one dot per side first, then pair up.",
-  "In Part D, the table shows EN numbers. Subtract the smaller from the bigger to see what a pair does.",
+  "In Part D, the table shows EN numbers. Subtract the smaller from the bigger, with the calculator, to see what a pair does.",
   "That is the tour. Checkpoints give a fresh question each time. Yellow arrows guide you in the lab."
  ],
  "arrows": {
@@ -391,8 +430,8 @@
   },
   {
    "id": "e_finding",
-   "text": "Write your finding.",
-   "hint": "Use shell, proton, valence and octet, and name a notebook atom.",
+   "text": "Fill in your finding.",
+   "hint": "Pick from your notebook atoms. Then press Finish.",
    "state": "flame",
    "rule": "e_finding"
   },

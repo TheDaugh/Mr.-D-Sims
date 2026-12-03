@@ -106,3 +106,20 @@ export function sandboxGoals(rows) {   // each goal is read from the notebook, n
 }
 // Length is Ian's call per day: the lab's `lengthMin`, or ?min=NN on the address. The one huddle sits at the middle.
 export const lengthOf = (lab, search) => { const q = Number(new URLSearchParams(search || "").get("min")); return q >= 8 && q <= 60 ? q : lab.lengthMin || 40; };
+
+// The finding is fill-in-the-blank, graded against the student's own notebook. f = { a1, b1, w1, a2, b2, w2, z3, v3, d3 } (atom numbers as strings; w1 "shells" or "protons"; w2 "closer" or "farther"; d3 "gain" or "lose").
+export const FITB_W1 = ["shells", "protons"], FITB_W2 = ["closer", "farther"];
+export function fitbCheck(rows, f) {
+  const at = (z) => { try { return z ? atom(Number(z)) : null; } catch { return null; } }, has = (z) => (rows || []).some((r) => String(r.Z) === String(z)), A1 = at(f.a1), B1 = at(f.b1), A2 = at(f.a2), B2 = at(f.b2), C = at(f.z3);
+  const s1 = !!(A1 && B1 && A1.Z !== B1.Z && has(A1.Z) && has(B1.Z) && A1.r > B1.r && f.w1 === (A1.n > B1.n ? "shells" : "protons"));
+  const s2 = !!(A2 && B2 && A2.en != null && B2.en != null && has(A2.Z) && has(B2.Z) && A2.en > B2.en && f.w2 === "closer");
+  const s3 = !!(C && has(C.Z) && Number(f.v3) === C.valence && (f.d3 === toFull(C).closer || (toFull(C).closer === "either")));
+  return { s1, s2, s3, ok: s1 && s2 && s3 };
+}
+export function fitbSolve(rows) {   // a correct fill for the notebook, or null (used by tests and the key)
+  const zs = [...new Set((rows || []).map((r) => r.Z))].map(atom); let f = {};
+  for (const a of zs) for (const b of zs) if (!f.a1 && a.r > b.r) f = { ...f, a1: String(a.Z), b1: String(b.Z), w1: a.n > b.n ? "shells" : "protons" };
+  for (const a of zs) for (const b of zs) if (!f.a2 && a.en != null && b.en != null && a.en > b.en) f = { ...f, a2: String(a.Z), b2: String(b.Z), w2: "closer" };
+  const c = zs.find((a) => ["gain", "lose"].includes(toFull(a).closer)); if (c) f = { ...f, z3: String(c.Z), v3: String(c.valence), d3: toFull(c).closer };
+  return f.a1 && f.a2 && f.z3 ? f : null;
+}
