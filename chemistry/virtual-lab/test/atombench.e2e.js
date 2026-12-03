@@ -57,9 +57,9 @@ check((await page.locator("#abTugBtn").isHidden()) && (await page.locator("#abAd
 await page.click("#abCell_11"); await page.waitForTimeout(150);
 if (await page.locator("#abCloudBtn").isVisible()) { await page.click("#abCloudBtn"); await page.waitForTimeout(400); check(await page.locator("#abCloud").isVisible(), "See the real atom shows the cloud canvas for one atom"); await page.click("#abCloudBtn"); await page.waitForTimeout(150); } else check(false, "the See the real atom button is visible for one atom");
 check((await step()) === "a2", "picking sodium opens step 2");
-check(/force|Remove/i.test(await arrow()), "step 2 arrow points at the dial: " + (await arrow()));
+check(/energy|Remove/i.test(await arrow()), "step 2 arrow points at the dial: " + (await arrow()));
 await page.$eval("#abTug", (el) => { el.value = 50; el.dispatchEvent(new Event("input", { bubbles: true })); }); await page.click("#abTugBtn");
-check(/stayed/i.test(await page.locator("#abMsg").innerText()) && (await step()) === "a2", "a weak tug leaves the electron and the step stays open: " + (await page.locator("#abMsg").innerText()));
+check(/Not enough energy/i.test(await page.locator("#abMsg").innerText()) && (await step()) === "a2", "a weak tug leaves the electron and the step stays open: " + (await page.locator("#abMsg").innerText()));
 await page.$eval("#abTug", (el) => { el.value = 900; el.dispatchEvent(new Event("input", { bubbles: true })); }); await page.click("#abTugBtn"); await page.waitForTimeout(1200);
 check(/8 of 8/.test(await page.locator("#abMeterTxt").innerText()), "a strong tug fills sodium's outer shell: " + (await page.locator("#abMeterTxt").innerText()));
 check((await step()) === "a3", "step 3 opens after the tug");
@@ -103,8 +103,8 @@ await page.click("#abPad_top"); await page.click("#abPad_right"); await page.cli
 check(/unpaired/.test(await page.locator("#abStep").innerText()), "oxygen's six dots are accepted");
 await page.click("#abDotsCompare"); check((await page.locator("#abReal svg").count()) === 1, "Compare shows the real atom");
 await shot("partC-o"); await page.click("#abDotsNext"); check(/magnesium/i.test(await page.locator("#abStep").innerText()), "Next atom moves from oxygen to magnesium");
-await H((k, c) => { for (const el of ["Mg", "Si"]) { const d = k.state().dots[el]; d.counts = c[el]; k.checkDots(el); k.compareDots(el); d.next = true; } }, { Mg: L.dotsCanonical(2), Si: L.dotsCanonical(4) });
-check((await step()) === "cp2", "O, Mg and Si done: Checkpoint 2 opens: " + (await step()));
+await H((k, c) => { for (const el of ["Mg"]) { const d = k.state().dots[el]; d.counts = c[el]; k.checkDots(el); k.compareDots(el); d.next = true; } }, { Mg: L.dotsCanonical(2) });
+check((await step()) === "cp2", "O and Mg done: Checkpoint 2 opens: " + (await step()));
 for (let i = 0; i < 3; i++) await H((k, a) => k.submit("dots", a), await ans("dots"));
 check((await step()) === "d", "Checkpoint 2 passed, Part D opens");
 

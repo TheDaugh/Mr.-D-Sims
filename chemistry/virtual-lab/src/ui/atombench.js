@@ -12,7 +12,7 @@ export const chestQuests = [];
 const STEPS = ["a1", "a2", "a3", "a4", "a5", "b1", "b2", "b3", "cp1", "c", "cp2", "d", "cp3", "e", "done"];
 const CP_OF = { cp1: "trend", cp2: "dots", cp3: "bond" };
 const LOCK_TYPE = { a1: "trend", a2: "trend", a3: "trend", a4: "trend", a5: "trend", b1: "trend", b2: "trend", b3: "trend", cp1: "trend", c: "dots", cp2: "dots", d: "bond", cp3: "bond", e: "bond", done: "bond" };
-const DOT_ORDER = ["O", "Mg", "Si"], DOT_Z = { O: 8, Mg: 12, Si: 14 }, SLOTS = ["A", "B"], KINDS = ["even", "uneven", "gives"];
+const DOT_ORDER = ["O", "Mg"], DOT_Z = { O: 8, Mg: 12 }, SLOTS = ["A", "B"], KINDS = ["even", "uneven", "gives"];
 const NAMED = { a1: { A: 11 }, a2: { A: 11 }, a3: { A: 17 }, a4: { A: 10 }, b1: { A: 11, B: 17 }, b2: { A: 11, B: 19 } };   // the guided steps name the atom to use
 const D_LOAD = [[11, 17], [6, 8], [7, 17]];   // Part D pages: Na and Cl (worked), C and O (typed), N and Cl (classify)
 const BLUE = "#2a6fb5", AMBER = "#c07a00", AMBER_DOT = "#e0a020", GREY = "#7a8a99", RED = "#d9480f";
@@ -26,7 +26,7 @@ export const fresh = () => ({
   huddle1: true, h1Forced: true, forced1: true, huddle2: true, h2Auto: true, forced2: true,   // no huddle on this lab: both are marked done
   A: 0, B: 0, slot: "A", ringsA: null, moved: null, tug: 0, map: "size", mapSet: false, picked: [], meas: {}, tried: {}, cmp: [],
   cp: Object.fromEntries(L.CK_TYPES.map((t) => [t, CK.track()])), lock: null, locks: [], helps: [], cpDots: [0, 0, 0, 0], cpKind: "",
-  dots: { O: D0(), Mg: D0(), Si: D0() }, en: { page: 0, val: "", tries: 0, att: [], hint: "", ok1: false, pick: "", pickTries: 0, pickHint: "" },
+  dots: { O: D0(), Mg: D0() }, en: { page: 0, val: "", tries: 0, att: [], hint: "", ok1: false, pick: "", pickTries: 0, pickHint: "" },
   rec: [], finding: "", handed: false, hovHelp: false
 });
 function merge(d, g) { for (const k in d) { if (g[k] === undefined) g[k] = d[k]; else if (d[k] && typeof d[k] === "object" && !Array.isArray(d[k]) && typeof g[k] === "object" && g[k]) merge(d[k], g[k]); } return g; }
@@ -46,6 +46,7 @@ function atomG(rg, cx, cy, k, o) {
   rg.forEach((c, i) => {
     const r = (28 + i * 30) * k, outer = i === n - 1;
     s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${outer ? AMBER : GREY}" stroke-width="${outer ? 3 : 1.6}"/>`;
+    if (o.Z !== "?" && k >= 0.8) s += `<text x="${(cx + r * 0.72 + 3).toFixed(1)}" y="${(cy + r * 0.72 + 10).toFixed(1)}" font-size="9" fill="#556372" stroke="#f4f7fb" stroke-width="3" paint-order="stroke">shell ${i + 1}</text>`;
     for (let q = 0; q < c; q++) {
       const ang = (2 * Math.PI * q) / c - Math.PI / 2 + (i % 2) * 0.35; let rr = r, op = 1;
       if (outer && o.leave !== undefined && q === c - 1) { rr = r + o.leave * 95 * k; op = 1 - o.leave; }
@@ -63,7 +64,7 @@ function pairSvg(A, B, o) {
   if (two) {
     s += atomG(B.rings, bx, 128, k, { Z: B.Z }) + `<text x="${bx}" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="${AMBER}">B  ${cap1(B.name)}</text>`;
     s += `<line x1="${ax + 80}" y1="128" x2="${bx - 80}" y2="128" stroke="#9fb3c8" stroke-width="2" stroke-dasharray="5 5"/>`;
-    if (o.share !== undefined) s += `<circle cx="${(ax + 80 + (bx - ax - 160) * o.share).toFixed(1)}" cy="128" r="8" fill="#1d5fa8"/>`;
+    if (o.share !== undefined) { const px = (ax + 80 + (bx - ax - 160) * o.share).toFixed(1); s += `<circle cx="${px}" cy="128" r="10" fill="#1d5fa8" stroke="#fff" stroke-width="2"/><text x="${px}" y="104" text-anchor="middle" font-size="12" font-weight="700" fill="#1d5fa8">shared electron</text>`; }
     else if (o.noShare) s += `<text x="250" y="122" text-anchor="middle" font-size="12" fill="#6a7787">no pull</text>`;
   } else if (o.pull !== undefined) { const w = 2 + 7 * o.pull, x0 = 250 + 118, x1 = 250 + 62; s += `<circle cx="${x0 + 8}" cy="128" r="5" fill="#1d5fa8"/><line x1="${x0}" y1="128" x2="${x1}" y2="128" stroke="#1d5fa8" stroke-width="${w.toFixed(1)}"/><polygon points="${x1 + 2},${128 - w / 2 - 5} ${x1 - 10},128 ${x1 + 2},${128 + w / 2 + 5}" fill="#1d5fa8"/>`; }
   else if (o.nopull) s += `<circle cx="${250 + 126}" cy="128" r="5" fill="#1d5fa8"/><text x="${250 + 70}" y="118" text-anchor="middle" font-size="11" fill="#6a7787">no pull</text>`;
@@ -116,7 +117,7 @@ export function create(ctx) {
     if (!cmpHas("11-17")) return "b1"; if (!cmpHas("11-19")) return "b2"; if (g.cmp.length < 3) return "b3"; if (!g.cp.trend.passed) return "cp1";
     if (!dotsDone()) return "c"; if (!g.cp.dots.passed) return "cp2"; if (g.en.page < 3) return "d"; if (!g.cp.bond.passed) return "cp3"; if (!eDone()) return "e"; return "done";
   }
-  const stepIdx = () => STEPS.indexOf(stepId()), shown = (tool) => gate() || stepIdx() >= { tug: 1, add: 2, pull: 5, slotB: 5, map: 7, rec: 13 }[tool];
+  const stepIdx = () => STEPS.indexOf(stepId()), shown = (tool) => gate() || stepIdx() >= { tug: 1, add: 2, pull: 1, slotB: 5, map: 7, rec: 13 }[tool];
   const enMode = () => gate() || stepIdx() >= STEPS.indexOf("d");   // from Part D the table and the bars show the EN numbers
   function questState() {
     const g = G(), t = (z) => g.tried[z] || {}, gl = goals();
@@ -158,7 +159,7 @@ export function create(ctx) {
   function putBack() { const g = G(); if (!g.moved) return; g.ringsA = null; g.moved = null; anim = null; say2(""); render(); }
   function pullGo() {   // measures every loaded atom; with two loaded the shared electron moves toward the stronger pull
     const g = G(); if (!live() || blocked() || !g.A || !shown("pull")) return; const a = atomOf(g.A), p = L.pullBar(a); measOf(g.A).pulls = true; if (g.B) measOf(g.B).pulls = true; anim = { kind: "pull", t: 0 }; pullShown = { Z: g.A, p };
-    ev("ab_pull", { Z: g.A, B: g.B, pull: p }); say2(g.B ? U.pullPair : p == null ? U.pullNone : U.pullYes, g.B ? true : p != null); checkCmp(); render(); changed();
+    ev("ab_pull", { Z: g.A, B: g.B, pull: p }); say2(g.B ? fmt(U.pullPair, { name: cap1(atomOf(g.A).en != null && atomOf(g.B).en != null && atomOf(g.B).en > atomOf(g.A).en ? atomOf(g.B).name : atomOf(g.A).name) }) : p == null ? U.pullNone : U.pullYes, g.B ? true : p != null); checkCmp(); render(); changed();
   }
   function recordRow() {
     const g = G(); if (!live() || blocked() || !g.A || !shown("rec")) return false; const m = measOf(g.A); if (!m.pulls || g.rec.some((r) => r.Z === g.A) || g.rec.length >= 12) return false;
@@ -244,7 +245,7 @@ export function create(ctx) {
       c.style.background = bg; c.style.color = fg; c.classList.toggle("on", g.A === z); c.classList.toggle("onB", g.B === z); c.classList.toggle("num", showEn); c.setAttribute("aria-label", at.name); c.querySelector("small").textContent = showEn ? en2(at) : String(z);
       c.disabled = !live() || blocked() || !allowPick(z, g.slot); }
     for (const s of SLOTS) { const b = $("abSlot_" + s); if (b) b.setAttribute("aria-pressed", String(g.slot === s)); }
-    els.slotRow.hidden = !shown("slotB"); els.mapRow.hidden = !shown("map"); els.tugTool.hidden = !shown("tug"); els.addBtn.hidden = !shown("add"); els.pullBtn.hidden = !shown("pull"); els.recBtn.hidden = !shown("rec");
+    els.slotRow.hidden = !shown("slotB"); els.mapRow.hidden = !shown("map"); els.tugTool.hidden = !shown("tug"); els.addBtn.hidden = !shown("add"); els.pullBtn.hidden = !shown("pull"); els.recBtn.hidden = !shown("rec"); els.clearB.hidden = !(g.B && shown("slotB") && !["d", "cp3"].includes(stepId())); els.notes.textContent = [shown("add") ? U.addNote : "", shown("pull") ? U.pullNote : "", shown("rec") ? U.recNote : ""].filter(Boolean).join(" ");
     for (const m of ["size", "pull"]) { const b = $("abMap_" + m); if (b) b.setAttribute("aria-pressed", String(g.map === m)); }
     const has = !!g.A, off = !live() || blocked(); els.tug.value = g.tug; els.tugRead.textContent = fmt(U.tugRead, { lvl: Math.round(g.tug / 10) });
     els.tugBtn.disabled = off || !has || !!g.moved; els.addBtn.disabled = off || !has || !!g.moved; els.pullBtn.disabled = off || !has; els.backBtn.hidden = !g.moved; els.recBtn.disabled = off || !has || !(g.A && measOf(g.A).pulls) || g.rec.some((r) => r.Z === g.A);
@@ -292,7 +293,7 @@ export function create(ctx) {
       const inp = h("input", { id: "abAnswer", type: "text", inputmode: "decimal", autocomplete: "off", style: "width:5em", "aria-label": U.diffWord });
       const kinds = KINDS.map((k) => h("button", { type: "button", class: "abCard", id: "abKind_" + k, "aria-pressed": String(g.cpKind === k), onclick: () => { g.cpKind = k; KINDS.forEach((x) => { const e = $("abKind_" + x); if (e) e.setAttribute("aria-pressed", String(g.cpKind === x)); }); } }, U["kind_" + k]));
       const go = () => submit("bond", { diff: inp.value, kind: g.cpKind }); inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
-      out.push(h("p", {}, fmt(U.cpBondQ, { a: cap1(A1.name), b: cap1(B1.name) })), h("div", { class: "row" }, U.diffWord, inp), h("div", { class: "abOpt" }, ...kinds), h("button", { id: "abCheck", class: "primary", onclick: go }, U.cpCheck));
+      out.push(h("p", {}, fmt(U.cpBondQ, { a: cap1(A1.name) + (L.roleOf(A1) === "metal" ? " (a metal)" : ""), b: cap1(B1.name) + (L.roleOf(B1) === "metal" ? " (a metal)" : "") })), h("div", { class: "row" }, U.diffWord, inp), h("div", { class: "abOpt" }, ...kinds), h("button", { id: "abCheck", class: "primary", onclick: go }, U.cpCheck));
     }
     return out;
   }
@@ -305,7 +306,7 @@ export function create(ctx) {
     const bx = h("div", { id: "abDots" }); bx.innerHTML = dotSvg(at.sym, d.counts, { edit: true });
     bx.querySelectorAll(".abPad").forEach((p) => { const f = () => dotPad(k, +p.dataset.i); p.addEventListener("click", f); p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); f(); } }); });
     const cmpBox = h("div", { id: "abReal" }); if (d.compared) { const real = L.dotsCanonical(at.valence); cmpBox.innerHTML = dotSvg(at.sym, real, { marks: real.map((x, i) => (x === d.counts[i] ? "ok" : "bad")), w: 160, h: 145 }); }
-    out.push(h("div", { class: "row", style: "align-items:flex-start" }, bx, h("div", {}, h("div", { class: "row" }, h("button", { id: "abDotsCheck", class: "primary", onclick: () => checkDots(k) }, U.dotsCheck), h("button", { id: "abDotsCompare", disabled: d.ok ? null : "", onclick: () => compareDots(k) }, U.dotsCompare), h("button", { id: "abDotsClear", onclick: () => { d.counts = [0, 0, 0, 0]; d.ok = false; d.compared = false; d.hint = ""; render(); } }, U.clearBtn), d.compared ? h("button", { id: "abDotsNext", class: "primary", onclick: () => { d.next = true; ev("ab_dots_next", { el: k }); render(); changed(); } }, k === "Si" ? U.dotsDone : U.dotsNext) : null)), cmpBox));
+    out.push(h("div", { class: "row", style: "align-items:flex-start" }, bx, h("div", {}, h("div", { class: "row" }, h("button", { id: "abDotsCheck", class: "primary", onclick: () => checkDots(k) }, U.dotsCheck), h("button", { id: "abDotsCompare", disabled: d.ok ? null : "", onclick: () => compareDots(k) }, U.dotsCompare), h("button", { id: "abDotsClear", onclick: () => { d.counts = [0, 0, 0, 0]; d.ok = false; d.compared = false; d.hint = ""; render(); } }, U.clearBtn), d.compared ? h("button", { id: "abDotsNext", class: "primary", onclick: () => { d.next = true; ev("ab_dots_next", { el: k }); render(); changed(); } }, k === DOT_ORDER[DOT_ORDER.length - 1] ? U.dotsDone : U.dotsNext) : null)), cmpBox));
     return out;
   }
   // Part D: three short pages. The numbers are in the table (Pull map). Page 0 shows the idea, page 1 the subtraction with one to try, page 2 the rule with one to classify.
@@ -345,15 +346,15 @@ export function create(ctx) {
     els.mapRow = h("div", { class: "abRow" }, U.mapHead, ...[["size", U.sizeWord], ["pull", U.pullsWord]].map(([m, t]) => h("button", { id: "abMap_" + m, type: "button", onclick: () => { G().map = m; render(); } }, t)));
     els.tug = h("input", { type: "range", id: "abTug", min: 0, max: 1000, step: 1, "aria-label": U.tugHead, oninput: (e) => { G().tug = +e.target.value; els.tugRead.textContent = fmt(U.tugRead, { lvl: Math.round(G().tug / 10) }); } });
     els.tugRead = h("span", { class: "abNote", id: "abTugRead" }); els.tugBtn = h("button", { id: "abTugBtn", class: "primary", onclick: tugGo }, U.tugBtn);
-    els.tugTool = h("div", { class: "abTool" }, h("h3", {}, U.tugHead), els.tug, els.tugRead, h("div", { class: "abRow" }, els.tugBtn));
-    els.addBtn = h("button", { id: "abAddBtn", onclick: addGo }, U.addBtn); els.pullBtn = h("button", { id: "abPullBtn", onclick: pullGo }, U.pullBtn); els.backBtn = h("button", { id: "abBackBtn", onclick: putBack }, U.backBtn); els.recBtn = h("button", { id: "abRecBtn", onclick: recordRow }, U.recBtn);
+    els.tugTool = h("div", { class: "abTool" }, h("h3", {}, U.tugHead), h("p", { class: "abNote" }, U.tugNote), els.tug, els.tugRead, h("div", { class: "abRow" }, els.tugBtn));
+    els.addBtn = h("button", { id: "abAddBtn", title: U.addNote, onclick: addGo }, U.addBtn); els.clearB = h("button", { id: "abClearB", type: "button", onclick: () => { const g = G(); g.B = 0; g.slot = "A"; dirty = true; render(); } }, U.clearBBtn); els.notes = h("p", { class: "abNote", id: "abNotes" }); els.pullBtn = h("button", { id: "abPullBtn", onclick: pullGo }, U.pullBtn); els.backBtn = h("button", { id: "abBackBtn", onclick: putBack }, U.backBtn); els.recBtn = h("button", { id: "abRecBtn", title: U.recNote, onclick: recordRow }, U.recBtn);
     els.help = h("button", { id: "abHelp", onclick: helpNow }, U.helpBtn); els.stepCard = h("div", { id: "abStep", class: "abStep" }); els.lock = h("div", { id: "abLock", class: "abLock", hidden: "" });
     els.close = h("button", { class: "x", "data-close": "", style: "position:absolute;right:0;top:-8px;z-index:4" }, U.closeWord);
     const cell = (z) => h("button", { id: "abCell_" + z, type: "button", onclick: () => pick(z) }, h("b", {}, L.SYM[z]), h("small", {}, z)), gs = [1, 2, 13, 14, 15, 16, 17, 18];
     const rowOf = (label, zs) => [h("span", { class: "pl" }, label), ...gs.map((gp) => { const z = zs.find((q) => L.atom(q).group === gp); return z ? cell(z) : h("span", {}); })];
     const tab = h("div", { class: "abTab", id: "abGrid" }, h("span", {}), ...gs.map((gp) => h("span", { class: "gl" }, gp)), ...rowOf(2, [3, 4, 5, 6, 7, 8, 9, 10]), ...rowOf(3, [11, 12, 13, 14, 15, 16, 17, 18]), ...rowOf(4, [19, 20]));
     els.root = h("div", { class: "abRoot" }, els.close,
-      h("div", { class: "abLeft" }, h("h3", {}, U.tableHead), els.slotRow, tab, els.mapRow, els.tugTool, h("div", { class: "abRow" }, els.addBtn, els.pullBtn, els.backBtn, els.recBtn)),
+      h("div", { class: "abLeft" }, h("h3", {}, U.tableHead), els.slotRow, tab, els.mapRow, els.tugTool, h("div", { class: "abRow" }, els.addBtn, els.pullBtn, els.backBtn, els.recBtn, els.clearB), els.notes),
       h("div", { class: "abMain" }, els.picBox, h("div", { class: "abRow", style: "margin:0" }, els.meterTxt, els.cloudBtn, els.cloudNote), els.msg, els.bars), els.stepCard, els.lock);
     els.root.addEventListener("mouseover", (e) => { if (e.target.closest && e.target.closest("#abHelp") && !G().hovHelp) { G().hovHelp = true; changed(); } });
     return els.root;
@@ -393,7 +394,7 @@ export function create(ctx) {
       case "a_tug": return g.A !== 11 ? E2($("abCell_11"), A.pickNa) : g.tug < 380 ? E2($("abTug"), A.dial) : g.moved ? null : E2($("abTugBtn"), A.tug);
       case "a_add": return g.A !== 17 ? E2($("abCell_17"), A.pickCl) : g.moved ? E2($("abBackBtn"), A.back) : E2($("abAddBtn"), A.add);
       case "b_cmp1": case "b_cmp2": { const want = id === "b_cmp1" ? 17 : 19; if (st !== (id === "b_cmp1" ? "b1" : "b2")) return null; if (g.A !== 11) return E2($("abCell_11"), A.pickNa); if (g.slot !== "B") return E2($("abSlot_B"), A.slotB); if (g.B !== want) return E2($("abCell_" + want), fmt(A.pickB, { sym: L.SYM[want] })); return E2($("abPullBtn"), A.pull); }
-      case "cp1": return st === "cp1" ? E2($("abCheck") || $("abStep"), A.check) : null;
+      case "cp1": return st === "cp1" ? E2(document.querySelector("#abStep .abCard") || $("abStep"), A.check) : null;
       case "c_dots": return st === "c" ? E2($("abPad_top") || $("abStep"), A.pad) : null;
       case "d_en": return st === "d" ? E2($("abEnNext") || $("abEnVal") || $("abStep"), A.en) : null;
       case "e_goals": return st === "e" ? E2($("abRecBtn"), A.rec) : null;
@@ -404,7 +405,7 @@ export function create(ctx) {
   const tr = (th, ...tds) => h("tr", {}, h("th", {}, th), ...tds.map((t) => h("td", {}, t)));
   function key() {
     const rows = [], cut = Math.round(LEN * 0.55);
-    rows.push(tr(`Timing (this run is ${LEN} minutes; change it with ?min=NN on the address)`, h("ol", {}, [`0 to 3: intro, three cards, walk in.`, `3 to ${Math.round(LEN * 0.3)}: Part A (Remove and Add on Na, Cl, Ne, one more) and Part B (compare Na and Cl, Na and K, one more pair).`, `${Math.round(LEN * 0.3)} to ${cut}: Checkpoint 1; Part C dot symbols for O, Mg, Si (with unpaired counts); Checkpoint 2.`, `${cut} to ${Math.round(LEN * 0.8)}: Part D (EN numbers, the difference, what the pair does); Checkpoint 3.`, `${Math.round(LEN * 0.8)} to ${LEN}: Part E sandbox and the finding.`, `There is no huddle on this lab: the checkpoints are the concept checks. The paper practice the next day is the graded record.`].map((t) => h("li", {}, t)))));
+    rows.push(tr(`Timing (this run is ${LEN} minutes; change it with ?min=NN on the address)`, h("ol", {}, [`0 to 3: intro, three cards, walk in.`, `3 to ${Math.round(LEN * 0.3)}: Part A (Remove and Add on Na, Cl, Ne, one more) and Part B (compare Na and Cl, Na and K, one more pair).`, `${Math.round(LEN * 0.3)} to ${cut}: Checkpoint 1; Part C dot symbols for O and Mg (with unpaired counts); Checkpoint 2.`, `${cut} to ${Math.round(LEN * 0.8)}: Part D (EN numbers, the difference, what the pair does); Checkpoint 3.`, `${Math.round(LEN * 0.8)} to ${LEN}: Part E sandbox and the finding.`, `There is no huddle on this lab: the checkpoints are the concept checks. The paper practice the next day is the graded record.`].map((t) => h("li", {}, t)))));
     rows.push(tr("Part A moves", "Remove an electron takes the outermost one when the force is at or above that atom's hold (potassium goes with the lightest force, neon needs it all the way up). Add puts one electron on the outer ring if there is room. The line under the picture counts the outer ring against what that ring holds (2 for the first ring, 8 for the others). Sodium: Remove fills the ring (8 of 8), Add does not. Chlorine: Add fills it. Neon: no room, and Remove leaves 7 of 8."));
     rows.push(tr("Pull and EN", "The pull reading is electronegativity (the Unit 4 values in trends-data.js). With two atoms loaded, the test puts the shared electron closer to the stronger pull. Real atom: the cloud view (Trends Lab picture) is for one atom only, not the pair."));
     rows.push(tr("Checkpoints", "1 trend: pick the atom (bigger, or the harder pull), then the reason (more shells, more protons on the same shell, or more electrons). 2 dots: build the symbol for the atom shown; one dot on each side first, then pair up from the top. 3 bond: read the two EN numbers in the table, subtract, and say what the pair does (shares evenly under 0.4, shares unevenly at 0.4 or more, a metal with a gap of 1.0 or more hands an electron over). Three right in a row passes each. A miss shows a hint that points at what the student did, then a new question. Three misses in a row, or I need the teacher, locks the screen."));
@@ -422,7 +423,8 @@ export function create(ctx) {
       dots: Object.fromEntries(DOT_ORDER.map((k) => [k, { ok: g.dots[k].ok, compared: g.dots[k].compared, next: g.dots[k].next, tries: g.dots[k].tries, attempts: g.dots[k].att }])), en: g.en, notebook: g.rec, finding: g.finding, findingOk: findingOk(), handed: g.handed, step: stepId() } };
   }
   // ---------- the demo: walk in, load an atom, real-atom view, remove, add, pair and test the pull, build dots, the EN part, the checks ----------
-  async function demo({ say: cap, walk, wait, api }) {
+  async function demo({ say, walk, wait: w0, api }) {
+    const cap = (n, t, ms) => say(n, t, Math.max(ms * 2, t.split(" ").length * 450 + 3000)), wait = (ms) => w0(Math.round(ms * 1.7));   // slow enough to read each caption
     const T = lab.demo, g = () => G(), force = (z, slot) => { setBench(z, slot); render(); };
     await cap(1, T[0], 5000);
     await cap(2, T[1], 3000); await walk("UUUUUURRU"); api.interact(); await wait(2200);

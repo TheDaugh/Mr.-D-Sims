@@ -1,6 +1,10 @@
 {
  "id": "atom-bench",
- "checkpoints": ["trend", "dots", "bond"],
+ "checkpoints": [
+  "trend",
+  "dots",
+  "bond"
+ ],
  "kind": "atombench",
  "title": "The Atom Bench: What Will This Atom Do?",
  "badgeTitle": "The Atom Bench",
@@ -10,7 +14,9 @@
  "carry": 1,
  "lengthMin": 40,
  "minActiveMin": 20,
- "tutorial": { "atombench": true },
+ "tutorial": {
+  "atombench": true
+ },
  "intro": "Shells, protons and the outer shell decide how big an atom is, how hard it pulls on electrons and what it does when it meets another atom.",
  "introSteps": [
   "Read three short cards.",
@@ -19,17 +25,45 @@
   "At three checkpoints, three right in a row passes. Stuck? Press I need the teacher."
  ],
  "keyRows": [
-  ["← ↑ → ↓ or W A S D", "Walk."],
-  ["E", "Use what you face."],
-  ["Esc", "Close a window."],
-  ["Hover", "See a name."]
+  [
+   "← ↑ → ↓ or W A S D",
+   "Walk."
+  ],
+  [
+   "E",
+   "Use what you face."
+  ],
+  [
+   "Esc",
+   "Close a window."
+  ],
+  [
+   "Hover",
+   "See a name."
+  ]
  ],
- "hook": { "Z": 17, "ask": "What will this atom do?", "note": "Only its shells show. By the end you can read it." },
+ "hook": {
+  "Z": 17,
+  "ask": "What will this atom do?",
+  "note": "Only its shells show. By the end you can read it."
+ },
  "goal": "Goal: read an atom's shells, protons and outer shell, and say what it does.",
  "cards": [
-  { "id": "shells", "term": "Shells and protons", "body": "Each ring is a shell. More shells put the outer electrons farther out. More protons pull the shells in." },
-  { "id": "valence", "term": "Valence electrons", "body": "The outer shell is the one that counts. Its electrons are the valence electrons. Atoms lose, gain or share them." },
-  { "id": "octet", "term": "A full outer shell", "body": "A full outer shell is stable: 8 electrons, or 2 in the first shell. That is the octet. Atoms bond to get it." }
+  {
+   "id": "shells",
+   "term": "Shells and protons",
+   "body": "Each ring is a shell. More shells put the outer electrons farther out. More protons pull the shells in."
+  },
+  {
+   "id": "valence",
+   "term": "Valence electrons",
+   "body": "The outer shell is the one that counts. Its electrons are the valence electrons. Atoms lose, gain or share them."
+  },
+  {
+   "id": "octet",
+   "term": "A full outer shell",
+   "body": "A full outer shell is stable: 8 electrons, or 2 in the first shell. That is the octet. Atoms bond to get it."
+  }
  ],
  "ui": {
   "welcome": "Walk to the atom bench, the long bench with the dial, and press E.",
@@ -50,31 +84,31 @@
   "sizeWord": "Size",
   "pullsWord": "Pull (EN)",
   "tugHead": "Remove an electron",
-  "tugRead": "Force {lvl} of 100",
+  "tugRead": "Energy {lvl} of 100",
   "tugBtn": "Remove it",
   "addBtn": "Add an electron",
   "pullBtn": "Test the pull",
   "backBtn": "Put it back",
-  "recBtn": "Record",
+  "recBtn": "Save to notebook",
   "pickFirst": "Click an atom in the table.",
   "noneWord": "none",
   "notYet": "not tested yet",
   "fullWord": "full",
   "notFullWord": "not full",
   "meter": "Outer shell: {have} of {cap} {full}",
-  "tugNo": "It stayed. Raise the force and press Remove it again.",
-  "tugYes": "The outer electron left. Outer shell: {have} of {cap}, {full}.",
+  "tugNo": "Not enough energy. The nucleus holds this outer electron too tightly. Raise the energy and try again.",
+  "tugYes": "Your energy beat the nucleus's pull, so the outer electron left. Outer shell: {have} of {cap}, {full}.",
   "addYes": "One electron joined. Outer shell: {have} of {cap}, {full}.",
   "addFull": "No room. The outer shell is already full.",
   "pullYes": "The arrow shows the pull. Thicker is harder.",
-  "pullPair": "The shared electron moved toward the harder pull.",
+  "pullPair": "The blue shared electron moved toward {name}. That atom has the higher EN, so it pulls harder.",
   "pullNone": "No pull. The outer shell is already full.",
   "cloudOn": "See the real atom",
   "cloudOff": "Back to shells",
-  "cloudNote": "A real atom is a cloud, not rings. Dense means an electron is likely there.",
+  "cloudNote": "A real atom is a cloud, not rings. Each dense layer of cloud is a shell, from shell 1 outward.",
   "stepUp": "You step up to the atom bench.",
   "useNamed": "Use the atom the step names.",
-  "a2Again": "Raise the force a little.",
+  "a2Again": "Raise the energy a little.",
   "b3Count": "Pairs compared: {n} of 3.",
   "cpRow": "In a row: {s} of {n}.",
   "cpRight": "Right.",
@@ -121,7 +155,7 @@
   "nextBtn": "Next",
   "en0a": "Pull has a number: electronegativity, EN. It is in the table now.",
   "en0b": "A bigger number pulls harder on a shared electron.",
-  "en1a": "The difference is the bigger EN minus the smaller EN.",
+  "en1a": "The difference is the bigger EN minus the smaller EN. Here Cl is 3.16 and Na is 0.93. Na is a metal and the difference is over 1.0, so Na hands its electron over.",
   "en1b": "Your turn: {a} and {b}.",
   "enHint_num": "Type a number like 0.75.",
   "enHint_oneValue": "That is one atom's EN. The difference needs both.",
@@ -140,13 +174,21 @@
   "goalPeriod": "two atoms from one period",
   "goalLose": "one atom closer to losing",
   "goalGain": "one atom closer to gaining",
-  "nbHead": ["Atom", "Shells", "Protons", "Valence", "Size", "EN", "Closer to"],
+  "nbHead": [
+   "Atom",
+   "Shells",
+   "Protons",
+   "Valence",
+   "Size",
+   "EN",
+   "Closer to"
+  ],
   "closer_gain": "gaining",
   "closer_lose": "losing",
   "closer_either": "either",
   "closer_none": "neither",
   "findingHead": "Your finding",
-  "findingAsk": "Two or three sentences. Use shell, proton, valence and octet, and name an atom from your notebook.",
+  "findingAsk": "Two or three sentences. Try: ___ is bigger than ___ because ___. ___ pulls harder than ___ because ___. Use shell, proton, valence and octet, and name an atom from your notebook.",
   "findingHold": "Type your finding here.",
   "citesWord": "names a notebook atom",
   "longWord": "15 words or more",
@@ -160,11 +202,16 @@
   "lockHelp": "You asked for the teacher.",
   "lockBody": "Wait quietly and keep this page open. The teacher will unlock it.",
   "unlockWord": "Teacher: enter the unlock code",
-  "pinWrong": "That code is not right."
+  "pinWrong": "That code is not right.",
+  "tugNote": "Slide to give the outer electron more energy. It leaves when your energy beats the nucleus's pull on it. That pull is stronger with more protons and weaker when the electron is farther out.",
+  "addNote": "Add an electron: does the outer shell have room? A full shell is stable.",
+  "pullNote": "Test the pull: how hard the atom pulls on an electron it shares.",
+  "recNote": "Save to notebook keeps this atom's row (shells, protons, size, EN) for Part E.",
+  "clearBBtn": "Clear B"
  },
  "steps": {
-  "a1": "A1. Click Na.",
-  "a2": "A2. Set the force to the middle, then press Remove it.",
+  "a1": "A1. Click Na, then press See the real atom.",
+  "a2": "A2. Set the energy to the middle, then press Remove it.",
   "a3": "A3. Click Cl, then press Add an electron.",
   "a4": "A4. Click Ne, then press Add an electron.",
   "a5": "A5. Try Remove and Add on one atom you pick.",
@@ -180,15 +227,15 @@
   "done": "All steps done. Hand in."
  },
  "demo": [
-  "Welcome. This tour shows every control. None of it counts.",
+  "Welcome. This tour shows every control. None of it counts toward your lab.",
   "Walk with the arrow keys or WASD. Press E at the atom bench.",
-  "Click an atom in the table. The red circle is the nucleus; each ring is a shell.",
-  "A real atom is a cloud, not rings. See the real atom shows one.",
-  "Raise the force, then press Remove it. The outer electron leaves.",
-  "Press Add an electron on chlorine. It fills the outer shell.",
-  "With two atoms side by side, Test the pull moves the shared electron toward the harder pull.",
-  "In Part C, click the pads to build a dot symbol.",
-  "In Part D, the table shows EN numbers. Subtract them to see what a pair does.",
+  "Click an atom in the table. The red circle is the nucleus. Each ring is a shell, numbered from the nucleus out.",
+  "See the real atom shows what the shells really look like: a cloud, denser where an electron is likely.",
+  "Raise the energy, then press Remove it. If your energy beats the nucleus's pull on the electron, it leaves.",
+  "Press Add an electron on chlorine. The outer shell gets one more and fills.",
+  "Press B and click a second atom. Test the pull moves the shared electron toward the atom with the higher EN.",
+  "In Part C, click the pads to build a dot symbol: one dot per side first, then pair up.",
+  "In Part D, the table shows EN numbers. Subtract the smaller from the bigger to see what a pair does.",
   "That is the tour. Checkpoints give a fresh question each time. Yellow arrows guide you in the lab."
  ],
  "arrows": {
@@ -197,8 +244,8 @@
   "open": "Open the atom bench.",
   "pickNa": "Click Na.",
   "pickCl": "Click Cl.",
-  "dial": "Drag the force to the middle.",
-  "tug": "Press Remove it. If it stays, raise the force.",
+  "dial": "Drag the energy to the middle.",
+  "tug": "Press Remove it. If it stays, raise the energy.",
   "add": "Press Add an electron.",
   "back": "Press Put it back first.",
   "slotB": "Press B. Your next click goes to B.",
@@ -209,26 +256,152 @@
   "en": "Read the numbers, then go on.",
   "rec": "Press Record to save this atom."
  },
- "content": { "exit": { "prompt": "Do the paper practice next." } },
+ "content": {
+  "exit": {
+   "prompt": "Do the paper practice next."
+  }
+ },
  "clock": {},
  "quests": [
-  { "id": "door", "text": "Walk through the lab door.", "hint": "Walk to the door at the bottom and keep going.", "tutorial": true, "state": "entered_lab" },
-  { "id": "bench", "text": "Step up to the atom bench and press E.", "hint": "The long bench with the dial.", "tutorial": true, "event": "ab_open", "count": 1 },
-  { "id": "a_pick", "text": "Part A: click sodium (Na).", "hint": "Click Na in the table.", "state": "flame", "rule": "a_pick", "tutorial": true },
-  { "id": "a_tug", "text": "Remove sodium's outer electron.", "hint": "Raise the force a little at a time.", "state": "flame", "rule": "a_tug", "tutorial": true },
-  { "id": "a_add", "text": "Add an electron to chlorine (Cl).", "hint": "Click Cl, then press Add an electron.", "state": "flame", "rule": "a_add", "tutorial": true },
-  { "id": "a_ne", "text": "Try to add an electron to neon (Ne).", "hint": "Click Ne, then press Add an electron.", "state": "flame", "rule": "a_ne" },
-  { "id": "a_free", "text": "Try Remove and Add on one more atom.", "hint": "Press Put it back between moves.", "state": "flame", "rule": "a_free", "count": 1 },
-  { "id": "b_cmp1", "text": "Part B: test the pull of sodium and chlorine.", "hint": "Press B, click Cl, then press Test the pull.", "state": "flame", "rule": "b_cmp1", "tutorial": true },
-  { "id": "b_cmp2", "text": "Test sodium and potassium.", "hint": "Press B, click K, then press Test the pull.", "state": "flame", "rule": "b_cmp2", "tutorial": true },
-  { "id": "b_free", "text": "Compare three pairs in all.", "hint": "Pick two atoms and press Test the pull.", "state": "flame", "rule": "b_free", "count": 3 },
-  { "id": "cp1", "text": "Checkpoint 1: pick the atom and the reason.", "hint": "Three right in a row.", "state": "flame", "rule": "cp1", "tutorial": true },
-  { "id": "c_dots", "text": "Part C: build and compare dots for O, Mg and Si.", "hint": "One dot on each side first, then pair up from the top.", "state": "flame", "rule": "c_dots", "count": 3, "tutorial": true },
-  { "id": "cp2", "text": "Checkpoint 2: build a dot symbol.", "hint": "Three right in a row.", "state": "flame", "rule": "cp2" },
-  { "id": "d_en", "text": "Part D: learn the EN difference.", "hint": "Bigger EN minus smaller EN.", "state": "flame", "rule": "d_en", "tutorial": true },
-  { "id": "cp3", "text": "Checkpoint 3: subtract the EN numbers.", "hint": "Three right in a row.", "state": "flame", "rule": "cp3" },
-  { "id": "e_goals", "text": "Part E: meet the four goals.", "hint": "Test an atom's pull, then press Record.", "state": "flame", "rule": "e_goals", "count": 4, "tutorial": true },
-  { "id": "e_finding", "text": "Write your finding.", "hint": "Use shell, proton, valence and octet, and name a notebook atom.", "state": "flame", "rule": "e_finding" },
-  { "id": "handin", "text": "Hand in: download your record.", "hint": "Open Hand in and download.", "state": "flame", "rule": "handed" }
+  {
+   "id": "door",
+   "text": "Walk through the lab door.",
+   "hint": "Walk to the door at the bottom and keep going.",
+   "tutorial": true,
+   "state": "entered_lab"
+  },
+  {
+   "id": "bench",
+   "text": "Step up to the atom bench and press E.",
+   "hint": "The long bench with the dial.",
+   "tutorial": true,
+   "event": "ab_open",
+   "count": 1
+  },
+  {
+   "id": "a_pick",
+   "text": "Part A: click sodium (Na).",
+   "hint": "Click Na in the table.",
+   "state": "flame",
+   "rule": "a_pick",
+   "tutorial": true
+  },
+  {
+   "id": "a_tug",
+   "text": "Remove sodium's outer electron.",
+   "hint": "Raise the energy a little at a time.",
+   "state": "flame",
+   "rule": "a_tug",
+   "tutorial": true
+  },
+  {
+   "id": "a_add",
+   "text": "Add an electron to chlorine (Cl).",
+   "hint": "Click Cl, then press Add an electron.",
+   "state": "flame",
+   "rule": "a_add",
+   "tutorial": true
+  },
+  {
+   "id": "a_ne",
+   "text": "Try to add an electron to neon (Ne).",
+   "hint": "Click Ne, then press Add an electron.",
+   "state": "flame",
+   "rule": "a_ne"
+  },
+  {
+   "id": "a_free",
+   "text": "Try Remove and Add on one more atom.",
+   "hint": "Press Put it back between moves.",
+   "state": "flame",
+   "rule": "a_free",
+   "count": 1
+  },
+  {
+   "id": "b_cmp1",
+   "text": "Part B: test the pull of sodium and chlorine.",
+   "hint": "Press B, click Cl, then press Test the pull.",
+   "state": "flame",
+   "rule": "b_cmp1",
+   "tutorial": true
+  },
+  {
+   "id": "b_cmp2",
+   "text": "Test sodium and potassium.",
+   "hint": "Press B, click K, then press Test the pull.",
+   "state": "flame",
+   "rule": "b_cmp2",
+   "tutorial": true
+  },
+  {
+   "id": "b_free",
+   "text": "Compare three pairs in all.",
+   "hint": "Pick two atoms and press Test the pull.",
+   "state": "flame",
+   "rule": "b_free",
+   "count": 3
+  },
+  {
+   "id": "cp1",
+   "text": "Checkpoint 1: pick the atom and the reason.",
+   "hint": "Three right in a row.",
+   "state": "flame",
+   "rule": "cp1",
+   "tutorial": true
+  },
+  {
+   "id": "c_dots",
+   "text": "Part C: build and compare dots for O and Mg.",
+   "hint": "One dot on each side first, then pair up from the top.",
+   "state": "flame",
+   "rule": "c_dots",
+   "count": 2,
+   "tutorial": true
+  },
+  {
+   "id": "cp2",
+   "text": "Checkpoint 2: build a dot symbol.",
+   "hint": "Three right in a row.",
+   "state": "flame",
+   "rule": "cp2"
+  },
+  {
+   "id": "d_en",
+   "text": "Part D: learn the EN difference.",
+   "hint": "Bigger EN minus smaller EN.",
+   "state": "flame",
+   "rule": "d_en",
+   "tutorial": true
+  },
+  {
+   "id": "cp3",
+   "text": "Checkpoint 3: subtract the EN numbers.",
+   "hint": "Three right in a row.",
+   "state": "flame",
+   "rule": "cp3"
+  },
+  {
+   "id": "e_goals",
+   "text": "Part E: meet the four goals.",
+   "hint": "Test an atom's pull, then press Record.",
+   "state": "flame",
+   "rule": "e_goals",
+   "count": 4,
+   "tutorial": true
+  },
+  {
+   "id": "e_finding",
+   "text": "Write your finding.",
+   "hint": "Use shell, proton, valence and octet, and name a notebook atom.",
+   "state": "flame",
+   "rule": "e_finding"
+  },
+  {
+   "id": "handin",
+   "text": "Hand in: download your record.",
+   "hint": "Open Hand in and download.",
+   "state": "flame",
+   "rule": "handed"
+  }
  ]
 }
