@@ -46,7 +46,7 @@ function atomG(rg, cx, cy, k, o) {
   rg.forEach((c, i) => {
     const r = (28 + i * 30) * k, outer = i === n - 1;
     s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${outer ? AMBER : GREY}" stroke-width="${outer ? 3 : 1.6}"/>`;
-    if (o.Z !== "?" && k >= 0.8) s += `<text x="${(cx + r * 0.72 + 3).toFixed(1)}" y="${(cy + r * 0.72 + 10).toFixed(1)}" font-size="9" fill="#556372">shell ${i + 1}</text>`;
+    if (o.Z !== "?" && k >= 0.8) s += `<text x="${(cx + r * 0.72 + 3).toFixed(1)}" y="${(cy + r * 0.72 + 10).toFixed(1)}" font-size="9" fill="#556372" stroke="#f4f7fb" stroke-width="3" paint-order="stroke">shell ${i + 1}</text>`;
     for (let q = 0; q < c; q++) {
       const ang = (2 * Math.PI * q) / c - Math.PI / 2 + (i % 2) * 0.35; let rr = r, op = 1;
       if (outer && o.leave !== undefined && q === c - 1) { rr = r + o.leave * 95 * k; op = 1 - o.leave; }
@@ -293,7 +293,7 @@ export function create(ctx) {
       const inp = h("input", { id: "abAnswer", type: "text", inputmode: "decimal", autocomplete: "off", style: "width:5em", "aria-label": U.diffWord });
       const kinds = KINDS.map((k) => h("button", { type: "button", class: "abCard", id: "abKind_" + k, "aria-pressed": String(g.cpKind === k), onclick: () => { g.cpKind = k; KINDS.forEach((x) => { const e = $("abKind_" + x); if (e) e.setAttribute("aria-pressed", String(g.cpKind === x)); }); } }, U["kind_" + k]));
       const go = () => submit("bond", { diff: inp.value, kind: g.cpKind }); inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
-      out.push(h("p", {}, fmt(U.cpBondQ, { a: cap1(A1.name), b: cap1(B1.name) })), h("div", { class: "row" }, U.diffWord, inp), h("div", { class: "abOpt" }, ...kinds), h("button", { id: "abCheck", class: "primary", onclick: go }, U.cpCheck));
+      out.push(h("p", {}, fmt(U.cpBondQ, { a: cap1(A1.name) + (L.roleOf(A1) === "metal" ? " (a metal)" : ""), b: cap1(B1.name) + (L.roleOf(B1) === "metal" ? " (a metal)" : "") })), h("div", { class: "row" }, U.diffWord, inp), h("div", { class: "abOpt" }, ...kinds), h("button", { id: "abCheck", class: "primary", onclick: go }, U.cpCheck));
     }
     return out;
   }
