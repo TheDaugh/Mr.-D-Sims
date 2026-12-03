@@ -27,7 +27,7 @@ export const fresh = () => ({
   A: 0, B: 0, slot: "A", ringsA: null, moved: null, tug: 0, map: "size", mapSet: false, picked: [], meas: {}, tried: {}, cmp: [],
   cp: Object.fromEntries(L.CK_TYPES.map((t) => [t, CK.track()])), lock: null, locks: [], helps: [], cpDots: [0, 0, 0, 0], cpKind: "",
   dots: { O: D0(), Mg: D0() }, en: { page: 0, val: "", tries: 0, att: [], hint: "", ok1: false, pick: "", pickTries: 0, pickHint: "" },
-  rec: [], finding: "", handed: false, hovHelp: false
+  rec: [], finding: "", findingDone: false, fitb: { a1: "", b1: "", w1: "", a2: "", b2: "", w2: "", z3: "", v3: "", d3: "" }, coached: { trend: true, dots: true, bond: true }, showHow: "", handed: false, hovHelp: false
 });
 function merge(d, g) { for (const k in d) { if (g[k] === undefined) g[k] = d[k]; else if (d[k] && typeof d[k] === "object" && !Array.isArray(d[k]) && typeof g[k] === "object" && g[k]) merge(d[k], g[k]); } return g; }
 export const fix = (g) => merge(fresh(), g);
@@ -72,7 +72,7 @@ function pairSvg(A, B, o) {
 }
 function dotSvg(sym, counts, o = {}) {   // the dot-symbol builder: the symbol in the middle, a pad on each side; a pad shows 0, 1 or 2 dots
   const pads = [[110, 24, 60, 40], [172, 70, 40, 60], [110, 136, 60, 40], [8, 70, 40, 60]], P = ["top", "right", "bottom", "left"], dots = (i, c) => {
-    const [x, y, w, hh] = pads[i], horiz = i % 2 === 0, pts = c === 1 ? [0.5] : [0.3, 0.7];
+    const [x, y, w, hh] = pads[i], horiz = i % 2 === 0, pts = c === 1 ? [0.5] : c === 2 ? [0.3, 0.7] : [];
     return pts.map((t) => `<circle cx="${horiz ? x + w * t : x + w / 2}" cy="${horiz ? y + hh / 2 : y + hh * t}" r="6" fill="#1e2630" pointer-events="none"/>`).join("");
   };
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 200" role="img" aria-label="Dot symbol for ${sym}" style="width:${o.w || 220}px;height:${o.h || 200}px"><rect width="220" height="200" fill="var(--stage,#f4f7fb)" rx="8"/>`;
@@ -80,6 +80,50 @@ function dotSvg(sym, counts, o = {}) {   // the dot-symbol builder: the symbol i
   pads.forEach(([x, y, w, hh], i) => { const m = o.marks && o.marks[i]; s += `<rect ${o.edit ? `class="abPad" id="abPad_${P[i]}" data-i="${i}" tabindex="0" role="button" aria-label="${P[i]} side, ${counts[i]} dots"` : ""} x="${x}" y="${y}" width="${w}" height="${hh}" rx="6" fill="${m === "ok" ? "rgba(31,157,85,.18)" : m === "bad" ? "rgba(217,72,15,.18)" : "rgba(42,111,181,.08)"}" stroke="${m === "ok" ? "#1f9d55" : m === "bad" ? RED : "#9fb3c8"}" stroke-dasharray="${o.edit ? "4 3" : "0"}" ${o.edit ? 'style="cursor:pointer"' : ""}/>${dots(i, counts[i])}`; });
   return s + "</svg>";
 }
+// ---------- teaching pictures ----------
+const svgWrap = (w, hh, body, alt) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${hh}" role="img" aria-label="${alt}" style="width:100%;max-width:${w}px"><rect width="${w}" height="${hh}" fill="#f4f7fb" rx="8"/>${body}</svg>`;
+// why we do each move: a before and after picture for Remove, Add and the pull test
+function explainSvg(kind) {
+  const T = (x, y, t, c = "#1e2630", sz = 12, w = 600) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${sz}" font-weight="${w}" fill="${c}">${t}</text>`;
+  const arrow = (x1, x2, y) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#1d5fa8" stroke-width="3"/><polygon points="${x2 + 8},${y} ${x2 - 2},${y - 6} ${x2 - 2},${y + 6}" fill="#1d5fa8"/>`;
+  if (kind === "pull") { const a = L.atom(11), b = L.atom(17);
+    return svgWrap(440, 130, atomG(a.rings, 70, 62, 0.5, { Z: 11 }) + atomG(b.rings, 370, 62, 0.5, { Z: 17 }) + `<line x1="120" y1="62" x2="320" y2="62" stroke="#9fb3c8" stroke-dasharray="5 5"/><circle cx="268" cy="62" r="8" fill="#1d5fa8"/>` + arrow(262, 300, 40) + T(70, 116, "Na: EN 0.93, weak pull") + T(370, 116, "Cl: EN 3.16, strong pull") + T(220, 30, "tug of war for the shared electron", "#1d5fa8", 12, 700), "Two atoms pulling on a shared electron");
+  }
+  const A = kind === "remove" ? L.atom(11) : L.atom(17);
+  const after = kind === "remove" ? [2, 8] : [2, 8, 8], pa = kind === "remove" ? "outer shell now 8 of 8: full, stable" : "outer shell now 8 of 8: full, stable", pb = kind === "remove" ? "outer shell was 1 of 8" : "outer shell was 7 of 8";
+  return svgWrap(440, 130, atomG(A.rings, 70, 62, 0.5, { Z: A.Z }) + arrow(150, 215, 62) + atomG(after, 320, 62, 0.5, { Z: A.Z }) + T(70, 120, pb) + T(320, 120, pa) + T(183, 50, kind === "remove" ? "lose 1" : "gain 1", "#1d5fa8", 12, 700), kind === "remove" ? "Sodium loses one electron and has a full outer shell" : "Chlorine gains one electron and has a full outer shell");
+}
+// EN bars for two atoms; gap draws the difference
+function enChart(a, b, gap) {
+  const X = (v) => 40 + (v / 4) * 300, row = (at, y, col) => `<text x="8" y="${y + 15}" font-size="14" font-weight="700" fill="#1e2630">${at.sym}</text><rect x="40" y="${y}" width="${(X(at.en) - 40).toFixed(0)}" height="22" rx="4" fill="${col}"/><text x="${(X(at.en) + 6).toFixed(0)}" y="${y + 16}" font-size="13" font-weight="700" fill="#1e2630">${en2(at)}</text>`;
+  const lo = Math.min(a.en, b.en), hi = Math.max(a.en, b.en); let body = row(a, 8, "#4f9bd9") + row(b, 40, AMBER_DOT);
+  if (gap) body += `<line x1="${X(lo)}" y1="76" x2="${X(hi)}" y2="76" stroke="${RED}" stroke-width="3"/><line x1="${X(lo)}" y1="70" x2="${X(lo)}" y2="82" stroke="${RED}" stroke-width="2"/><line x1="${X(hi)}" y1="70" x2="${X(hi)}" y2="82" stroke="${RED}" stroke-width="2"/><text x="${((X(lo) + X(hi)) / 2).toFixed(0)}" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="${RED}">difference ${hi.toFixed(2)} − ${lo.toFixed(2)} = ${L.bondDiff(a, b).toFixed(2)}</text>`;
+  return svgWrap(420, gap ? 112 : 72, body, `EN bars for ${a.name} and ${b.name}`);
+}
+// what the difference means: the two rows of the rule on one number line, plus where the shared electron sits
+function behaviorSvg(diff) {
+  const X = (v) => 20 + (Math.min(v, 3.5) / 3.5) * 420, seg = (v0, v1, y, col, t, tc = "#1e2630") => `<rect x="${X(v0)}" y="${y}" width="${X(v1) - X(v0)}" height="24" fill="${col}"/><text x="${((X(v0) + X(v1)) / 2).toFixed(0)}" y="${y + 16}" text-anchor="middle" font-size="11" font-weight="700" fill="${tc}">${t}</text>`;
+  let b = `<text x="230" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="#1e2630">EN difference</text>` + seg(0, 0.4, 24, "#bfe6c9", "even") + seg(0.4, 3.5, 24, "#ffe3a3", "two nonmetals: shares unevenly") + seg(0, 1, 54, "#e6eaef", "metal: no handover") + seg(1, 3.5, 54, "#f4b9a6", "metal and nonmetal: hands an electron over");
+  [0, 0.4, 1, 2, 3].forEach((v) => { b += `<text x="${X(v)}" y="96" text-anchor="middle" font-size="10" fill="#556372">${v}</text><line x1="${X(v)}" y1="80" x2="${X(v)}" y2="86" stroke="#556372"/>`; });
+  if (diff != null) b += `<polygon points="${X(diff)},84 ${X(diff) - 6},96 ${X(diff) + 6},96" fill="${RED}"/><text x="${X(diff)}" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="${RED}">${diff.toFixed(2)}</text>`;
+  const pic = (cx, off, t, extra) => `<circle cx="${cx - 30}" cy="150" r="14" fill="#c9d3de"/><circle cx="${cx + 30}" cy="150" r="14" fill="#c9d3de"/><circle cx="${cx + off}" cy="150" r="5" fill="#1d5fa8"/><text x="${cx}" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#1e2630">${t}</text>${extra || ""}`;
+  b += pic(80, 0, "shares evenly") + pic(230, 16, "shares unevenly") + pic(380, 34, "hands it over", `<text x="${380 + 30}" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="${RED}">−</text><text x="${380 - 30}" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="${RED}">+</text>`);
+  return svgWrap(460, 192, b, "What the EN difference means");
+}
+// a small movable calculator: + − × ÷ = C, drag the title bar
+function calcPanel(host, onClose) {
+  let cur = "0", acc = null, op = null, fresh = true; const disp = h("input", { id: "abCalcDisp", readonly: "", value: "0", "aria-label": "Calculator display", style: "width:100%;box-sizing:border-box;text-align:right;font:700 20px system-ui,sans-serif;margin-bottom:4px" });
+  const show = () => { disp.value = cur; }, run = () => { const a = Number(acc), b = Number(cur); const v = op === "+" ? a + b : op === "−" ? a - b : op === "×" ? a * b : op === "÷" ? (b ? a / b : NaN) : b; cur = Number.isFinite(v) ? String(+v.toFixed(8)) : "error"; };
+  const press = (k) => { if (cur === "error" && k !== "C") return; if (k === "C") { cur = "0"; acc = null; op = null; fresh = true; } else if (/[0-9.]/.test(k)) { if (fresh) { cur = k === "." ? "0." : k; fresh = false; } else if (!(k === "." && cur.includes("."))) cur += k; } else if (k === "=") { if (op) { run(); acc = null; op = null; fresh = true; } } else { if (op && !fresh) run(); acc = cur; op = k; fresh = true; } show(); };
+  const keys = ["7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "=", "+"], grid = h("div", { style: "display:grid;grid-template-columns:repeat(4,1fr);gap:3px" }, ...keys.map((k) => h("button", { type: "button", class: "abCalcKey", "data-k": k, style: "padding:6px 0;font:700 16px system-ui,sans-serif", onclick: () => press(k) }, k)), h("button", { type: "button", id: "abCalcC", style: "grid-column:1 / 5;padding:4px", onclick: () => press("C") }, "Clear"));
+  const bar = h("div", { id: "abCalcBar", style: "cursor:move;font-weight:700;margin:-6px -8px 6px;padding:4px 8px;background:#dfe7f0;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;touch-action:none" }, "Calculator ", h("button", { type: "button", id: "abCalcX", "aria-label": "Close calculator", style: "border:0;background:transparent;font-weight:700", onclick: () => { box.hidden = true; onClose(); } }, "✕"));
+  const box = h("div", { id: "abCalc", hidden: "", style: "position:absolute;right:16px;top:70px;width:180px;z-index:8;background:#fff;color:#1e2630;border:2px solid #8fa0b3;border-radius:10px;padding:6px 8px;box-shadow:0 4px 14px #0005" }, bar, disp, grid);
+  let drag = null; bar.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; const r = box.getBoundingClientRect(), hr = host().getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, hr }; bar.setPointerCapture(e.pointerId); });
+  bar.addEventListener("pointermove", (e) => { if (!drag) return; const hr = host().getBoundingClientRect(), sc = hr.width / host().offsetWidth || 1; box.style.left = Math.max(0, Math.min((e.clientX - hr.left - drag.dx) / sc, host().offsetWidth - 180)) + "px"; box.style.top = Math.max(0, Math.min((e.clientY - hr.top - drag.dy) / sc, host().offsetHeight - 60)) + "px"; box.style.right = "auto"; });
+  bar.addEventListener("pointerup", () => { drag = null; });
+  return box;
+}
+
 const CSS = `.abRoot{display:grid;grid-template-columns:262px 1fr;grid-template-rows:352px 1fr;gap:8px 12px;height:620px;position:relative;font-size:13px}.abRoot h3{margin:0 0 4px;font-size:13px}
 .abLeft{grid-row:1 / 3;overflow:auto;padding-right:2px}.abMain{display:flex;flex-direction:column;gap:4px;min-width:0}.abPicBox{height:215px;position:relative;border-radius:10px;overflow:hidden;flex:none}.abPicBox>*{width:100%;height:100%}.abPicBox canvas{display:block;background:#0b1020}
 .abRoot .abEmpty{display:flex;align-items:center;justify-content:center;border:1px dashed #9fb3c8;border-radius:10px;color:#6a7787;text-align:center;padding:14px}
@@ -92,7 +136,7 @@ const CSS = `.abRoot{display:grid;grid-template-columns:262px 1fr;grid-template-
 .abPM{margin:5px 0;font-weight:600}.abPM.ok{color:#58d68d}.abPM.no{color:#ffb454}.abOpt{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}.abCard{border:2px solid #c9d3de;border-radius:10px;padding:4px 10px;background:#f7fafd;cursor:pointer;color:#1e2630;text-align:center;font-weight:600}.abCard[aria-pressed=true]{border-color:${BLUE};box-shadow:0 0 0 2px ${BLUE}}
 .abLock{position:absolute;inset:0;background:#0f1620;color:#fff;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border-radius:10px}.abLock[hidden]{display:none}.abLock h2{font-size:26px;margin:0}.abLock .pin{font-size:20px;width:7em;text-align:center}.abLock .pesMsg{color:#ffb4a8}
 .abRoot .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.abRoot textarea{width:100%;height:64px;font:14px system-ui,sans-serif;background:#fff;color:#1e2630;border:1px solid #8fa0b3;border-radius:6px;padding:6px}.abNb{border-collapse:collapse;font-size:11.5px}.abNb th,.abNb td{border:1px solid #c9d3de;padding:2px 6px;text-align:center}
-.abRoot input[type=text],.abRoot input[type=number]{background:#fff;color:#1e2630;border:1px solid #8fa0b3;border-radius:6px;padding:4px 6px;font:600 15px system-ui,sans-serif}.abTick{display:inline-block;margin-right:12px}.abTick.on{color:#58d68d;font-weight:700}.abBig{font-size:18px;font-weight:700;margin:4px 0}`;
+.abRoot input[type=text],.abRoot input[type=number]{background:#fff;color:#1e2630;border:1px solid #8fa0b3;border-radius:6px;padding:4px 6px;font:600 15px system-ui,sans-serif}.abWhy{font-size:12.5px;font-style:italic;margin:3px 0;color:#34495e}.abBig2{font-size:15px;font-weight:600;margin:6px 0}.abStepNo{font-size:11px;opacity:.75;margin:0}.abFitb{line-height:2.1}.abFitb select{font:600 13px system-ui,sans-serif;background:#fff;color:#1e2630;border:1px solid #8fa0b3;border-radius:6px;padding:2px 4px}.abExpl svg{display:block}.abTick{display:inline-block;margin-right:12px}.abTick.on{color:#58d68d;font-weight:700}.abBig{font-size:18px;font-weight:700;margin:4px 0}`;
 
 export function create(ctx) {
   const { lab, S, log, say, onChange } = ctx, U = lab.ui, A = lab.arrows, G = () => S.flame, $ = (id) => document.getElementById(id);
@@ -110,7 +154,7 @@ export function create(ctx) {
   // ---------- which step ----------
   const dotsDone = () => DOT_ORDER.every((k) => G().dots[k].ok && G().dots[k].compared && G().dots[k].next);
   const freeN = () => Object.entries(G().tried).filter(([z, t]) => ![11, 17, 10].includes(+z) && (t.tugOk || t.tugNo || t.addOk || t.addFull)).length;
-  const goals = () => L.sandboxGoals(G().rec), findingOk = () => L.findingCheck(G().finding, G().rec).ok, eDone = () => Object.values(goals()).every(Boolean) && findingOk();
+  const goals = () => L.sandboxGoals(G().rec), findingOk = () => !!G().findingDone, eDone = () => Object.values(goals()).every(Boolean) && findingOk();
   function stepId() {
     const g = G(), t = (z) => g.tried[z] || {};
     if (!g.picked.includes(11)) return "a1"; if (!t(11).tugOk) return "a2"; if (!t(17).addOk) return "a3"; if (!(t(10).addFull)) return "a4"; if (freeN() < 1) return "a5";
@@ -186,7 +230,7 @@ export function create(ctx) {
     if (ok) { e.page = 3; e.pickHint = ""; } else e.pickHint = U.enKindHint; render(); changed();
   }
   // ----- checkpoints: three right in a row, a hint after a miss that never gives the answer, three misses lock (shared/virtual-lab/checkpoint.js) -----
-  let cpNote = null, trendPick = { z: 0, reason: "" };
+  let cpNote = null, trendPick = { z: 0, reason: "" }, coachPage = 0, calcOpen = false;
   const curType = () => redoType() || CP_OF[stepId()] || null;
   function submit(type, attempt) {
     const g = G(); if (!live() || g.lock || curType() !== type) return; const t = g.cp[type], item = qOf(type), ok = L.gradeAnswer(item, attempt), code = ok ? null : L.diagnose(item, attempt);
@@ -205,7 +249,7 @@ export function create(ctx) {
   function helpNow() { if (!live() || G().lock) return; const g = G(); g.helps.push({ step: stepId(), at: new Date().toISOString() }); ev("ab_help", { step: stepId() }); lockNow(LOCK_TYPE[stepId()], "help"); }
   function tryUnlock(code) { const ok = CK.codeOk(code); ev("ab_unlock_try", { ok }); if (ok) realUnlock(); return ok; }
   function realUnlock() {
-    const g = G(), L0 = g.lock; if (!L0) return; CK.unlockTrack(g.cp[L0.type]); const last = [...g.locks].reverse().find((x) => !x.unlockedAt); if (last) last.unlockedAt = new Date().toISOString();
+    const g = G(), L0 = g.lock; if (!L0) return; CK.unlockTrack(g.cp[L0.type]); g.cp[L0.type].need = CK.REDO_NEED * 2; g.coached[L0.type] = false; coachPage = 0; const last = [...g.locks].reverse().find((x) => !x.unlockedAt); if (last) last.unlockedAt = new Date().toISOString();
     g.lock = null; cpNote = null; ev("ab_unlock", { type: L0.type }); if (!ctx.isDemo()) CK.mirrorClear(lab.id); render(); changed();
   }
   function ensureLockMirror() { if (ctx.isDemo() || G().lock || S.stage !== "lab") return; const m = CK.mirrorGet(lab.id); if (m) { G().lock = { type: m.type, reason: m.reason, step: stepId(), at: m.at }; G().locks.push({ type: m.type, reason: m.reason, step: stepId(), at: m.at, unlockedAt: null, restored: true }); } }
@@ -245,7 +289,7 @@ export function create(ctx) {
       c.style.background = bg; c.style.color = fg; c.classList.toggle("on", g.A === z); c.classList.toggle("onB", g.B === z); c.classList.toggle("num", showEn); c.setAttribute("aria-label", at.name); c.querySelector("small").textContent = showEn ? en2(at) : String(z);
       c.disabled = !live() || blocked() || !allowPick(z, g.slot); }
     for (const s of SLOTS) { const b = $("abSlot_" + s); if (b) b.setAttribute("aria-pressed", String(g.slot === s)); }
-    els.slotRow.hidden = !shown("slotB"); els.mapRow.hidden = !shown("map"); els.tugTool.hidden = !shown("tug"); els.addBtn.hidden = !shown("add"); els.pullBtn.hidden = !shown("pull"); els.recBtn.hidden = !shown("rec"); els.clearB.hidden = !(g.B && shown("slotB") && !["d", "cp3"].includes(stepId())); els.notes.textContent = [shown("add") ? U.addNote : "", shown("pull") ? U.pullNote : "", shown("rec") ? U.recNote : ""].filter(Boolean).join(" ");
+    els.slotRow.hidden = !shown("slotB"); els.mapRow.hidden = !shown("map"); els.tugTool.hidden = !shown("tug"); els.addBtn.hidden = !shown("add"); els.pullBtn.hidden = !shown("pull"); els.recBtn.hidden = !shown("rec"); els.calcBtn.hidden = !enMode(); if (!enMode()) { els.calc.hidden = true; calcOpen = false; } els.clearB.hidden = !(g.B && shown("slotB") && !["d", "cp3"].includes(stepId())); els.notes.textContent = [shown("add") ? U.addNote : "", shown("pull") ? U.pullNote : "", shown("rec") ? U.recNote : ""].filter(Boolean).join(" ");
     for (const m of ["size", "pull"]) { const b = $("abMap_" + m); if (b) b.setAttribute("aria-pressed", String(g.map === m)); }
     const has = !!g.A, off = !live() || blocked(); els.tug.value = g.tug; els.tugRead.textContent = fmt(U.tugRead, { lvl: Math.round(g.tug / 10) });
     els.tugBtn.disabled = off || !has || !!g.moved; els.addBtn.disabled = off || !has || !!g.moved; els.pullBtn.disabled = off || !has; els.backBtn.hidden = !g.moved; els.recBtn.disabled = off || !has || !(g.A && measOf(g.A).pulls) || g.rec.some((r) => r.Z === g.A);
@@ -258,11 +302,13 @@ export function create(ctx) {
     els.lock.replaceChildren(...CK.lockScreen(Lk, { head: U.lockHead, miss: U.lockMiss, help: U.lockHelp, body: U.lockBody, word: U.unlockWord, wrong: U.pinWrong }, { pin: "abPin", go: "abPinGo", msg: "abPinMsg" }, () => tryUnlock(CK.todayCode())));
   }
   // ---------- step card ----------
-  const sigNow = () => { const g = G(); return [stepId(), !!g.lock, redoType(), g.cp.trend.n, g.cp.dots.n, g.cp.bond.n, g.cp.trend.streak, g.cp.dots.streak, g.cp.bond.streak, cpNote && cpNote.text, JSON.stringify(g.dots), JSON.stringify(g.en), g.cpDots.join(""), g.cpKind, g.rec.length, g.A, g.B, g.moved, Object.keys(g.tried).length, g.cmp.length, g.picked.length].join("|"); };
+  const sigNow = () => { const g = G(); return [stepId(), !!g.lock, redoType(), g.cp.trend.n, g.cp.dots.n, g.cp.bond.n, g.cp.trend.streak, g.cp.dots.streak, g.cp.bond.streak, cpNote && cpNote.text, JSON.stringify(g.dots), JSON.stringify(g.en), g.cpDots.join(""), g.rec.length, coachPage, g.coached.trend, g.coached.dots, g.coached.bond, g.showHow, g.findingDone, g.A, g.B, g.moved, Object.keys(g.tried).length, g.cmp.length, g.picked.length].join("|"); };
   function renderStep() {
     const g = G(), st = stepId(), rt = redoType(); if (!els.stepCard) return; const kids = [];
-    if (rt && !g.lock) kids.push(h("h3", {}, fmt(U.redoNote, { n: g.cp[rt].need })), ...cpBody(rt));
-    else if (CP_OF[st]) kids.push(h("h3", {}, lab.steps[st]), ...cpBody(CP_OF[st]));
+    const coachT = g.lock ? "" : rt && !g.coached[rt] ? rt : g.showHow;
+    if (coachT) kids.push(...coachBody(coachT));
+    else if (rt && !g.lock) kids.push(h("h3", {}, fmt(U.redoNote, { n: g.cp[rt].need })), ...cpBody(rt));
+    else if (CP_OF[st]) kids.push(h("h3", {}, lab.steps[st]), whyLine(st), ...cpBody(CP_OF[st]));
     else if (st === "c") kids.push(...dotsBody());
     else if (st === "d") kids.push(...enBody());
     else if (st === "e") kids.push(...eBody());
@@ -271,16 +317,29 @@ export function create(ctx) {
     if (st !== "done") kids.push(h("div", { class: "row", style: "margin-top:8px" }, els.help, h("span", { class: "abNote" }, U.helpNote)));
     els.stepCard.replaceChildren(...kids); sig = sigNow();   // after the bodies: the dots and EN pages load their atoms while they build
   }
+  const whyLine = (st) => (U["why_" + st] ? h("p", { class: "abWhy" }, U["why_" + st]) : null);
+  const EXPL = { a2: "remove", a3: "add", a4: "add", b1: "pull", b2: "pull" };
   function partABody(st) {
     const g = G(), ex = [];
+    if (EXPL[st]) { const d = h("div", { class: "abExpl", id: "abExpl" }); d.innerHTML = explainSvg(EXPL[st]); ex.push(h("div", { class: "row", style: "align-items:center" }, d, h("p", { class: "abWhy", style: "flex:1" }, U["expl_" + EXPL[st]]))); }
+    else if (whyLine(st)) ex.push(whyLine(st));
     if (st === "b3") ex.push(h("p", { class: "abNote" }, fmt(U.b3Count, { n: Math.min(3, g.cmp.length) })));
     if (st === "a2" && (g.tried[11] || {}).tugNo) ex.push(h("p", { class: "abNote" }, U.a2Again));
     return ex;
+  }
+  // a worked example for a checkpoint type, one page at a time (shown first after a lock, and on request after two misses)
+  function coachBody(type) {
+    const g = G(), pages = U["coach_" + type], pg = Math.min(coachPage, pages.length - 1), vis = h("div", { class: "abExpl", id: "abCoachPic", style: "max-width:460px" });
+    vis.innerHTML = type === "trend" ? pairSvg(atomOf(11), atomOf(19), { alt: "Sodium and potassium", rgA: atomOf(11).rings }) : type === "dots" ? dotSvg("Mg", L.dotsCanonical(2), { w: 190, h: 170 }) : pg < 2 ? enChart(atomOf(11), atomOf(17), pg >= 1) : behaviorSvg(L.bondDiff(atomOf(11), atomOf(17)));
+    const last = pg === pages.length - 1, fin = () => { g.coached[type] = true; g.showHow = ""; ev("ab_coach_done", { type }); render(); changed(); };
+    return [h("h3", {}, U.coachHead), h("p", { class: "abNote" }, fmt(U.coachNote, { n: g.cp[type].need })), vis, h("p", { class: "abBig2", id: "abCoachText" }, pages[pg]), h("div", { class: "row" }, pg > 0 ? h("button", { id: "abCoachBack", onclick: () => { coachPage--; sig = ""; render(); } }, U.backWord) : null, last ? h("button", { id: "abCoachGo", class: "primary", onclick: fin }, U.coachGo) : h("button", { id: "abCoachNext", class: "primary", onclick: () => { coachPage++; sig = ""; render(); } }, U.nextBtn))];
   }
   function cpBody(type) {
     const g = G(), t = g.cp[type], item = qOf(type), a = item.Z ? atomOf(item.Z) : null, out = [];
     if (cpNote && cpNote.type === type) out.push(h("p", { class: "abPM " + (cpNote.ok ? "ok" : "no"), role: "status" }, cpNote.text));
     out.push(h("p", { class: "abNote" }, fmt(U.cpRow, { s: t.streak, n: t.need })));
+    const trail = (() => { let n = 0; for (let i = t.att.length - 1; i >= 0 && !t.att[i].ok; i--) n++; return n; })();
+    if (trail >= 2) out.push(h("button", { id: "abShowHow", type: "button", onclick: () => { g.showHow = type; coachPage = 0; ev("ab_show_how", { type }); sig = ""; render(); } }, U.showHow));
     if (type === "trend") {
       const A1 = atomOf(item.A), B1 = atomOf(item.B), cards = [A1, B1].map((at) => h("button", { type: "button", class: "abCard", id: "abCk_" + at.sym, "aria-pressed": String(trendPick.z === at.Z), onclick: () => { trendPick.z = at.Z; cards.forEach((c, i) => c.setAttribute("aria-pressed", String(trendPick.z === [A1, B1][i].Z))); } }, cap1(at.name)));
       const reasons = ["shells", "protons", "electrons"].map((r) => h("label", { class: "abTick" }, h("input", { type: "radio", name: "abReason", id: "abReason_" + r, value: r, onchange: () => { trendPick.reason = r; } }), " " + U["reason_" + r]));
@@ -293,7 +352,8 @@ export function create(ctx) {
       const inp = h("input", { id: "abAnswer", type: "text", inputmode: "decimal", autocomplete: "off", style: "width:5em", "aria-label": U.diffWord });
       const kinds = KINDS.map((k) => h("button", { type: "button", class: "abCard", id: "abKind_" + k, "aria-pressed": String(g.cpKind === k), onclick: () => { g.cpKind = k; KINDS.forEach((x) => { const e = $("abKind_" + x); if (e) e.setAttribute("aria-pressed", String(g.cpKind === x)); }); } }, U["kind_" + k]));
       const go = () => submit("bond", { diff: inp.value, kind: g.cpKind }); inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
-      out.push(h("p", {}, fmt(U.cpBondQ, { a: cap1(A1.name) + (L.roleOf(A1) === "metal" ? " (a metal)" : ""), b: cap1(B1.name) + (L.roleOf(B1) === "metal" ? " (a metal)" : "") })), h("div", { class: "row" }, U.diffWord, inp), h("div", { class: "abOpt" }, ...kinds), h("button", { id: "abCheck", class: "primary", onclick: go }, U.cpCheck));
+      const ref = h("div", { id: "abRef", style: "max-width:460px" }); ref.innerHTML = behaviorSvg(null);
+      out.push(h("p", {}, fmt(U.cpBondQ, { a: cap1(A1.name) + (L.roleOf(A1) === "metal" ? " (a metal)" : ""), b: cap1(B1.name) + (L.roleOf(B1) === "metal" ? " (a metal)" : "") })), h("div", { class: "row" }, U.diffWord, inp), h("div", { class: "abOpt" }, ...kinds), h("button", { id: "abCheck", class: "primary", onclick: go }, U.cpCheck), ref);
     }
     return out;
   }
@@ -301,7 +361,7 @@ export function create(ctx) {
   function dotsBody() {
     const g = G(), k = DOT_ORDER.find((x) => !(g.dots[x].ok && g.dots[x].compared && g.dots[x].next)), d = g.dots[k], at = atomOf(DOT_Z[k]), out = [];
     if (g.A !== at.Z || g.B) { setBench(at.Z, "A"); g.B = 0; dirty = true; }
-    out.push(h("h3", {}, fmt(lab.steps.c, { name: at.name, sym: at.sym })), h("p", { class: "abNote" }, U.cNote));
+    out.push(h("h3", {}, fmt(lab.steps.c, { name: at.name, sym: at.sym })), whyLine("c"), h("p", { class: "abNote" }, U.cNote));
     if (d.hint) out.push(h("p", { class: "abPM no", role: "status" }, d.hint)); if (d.ok && !d.compared) out.push(h("p", { class: "abPM ok" }, fmt(U.dotsRight, { sym: at.sym, n: L.unpaired(at.valence) })));
     const bx = h("div", { id: "abDots" }); bx.innerHTML = dotSvg(at.sym, d.counts, { edit: true });
     bx.querySelectorAll(".abPad").forEach((p) => { const f = () => dotPad(k, +p.dataset.i); p.addEventListener("click", f); p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); f(); } }); });
@@ -309,33 +369,39 @@ export function create(ctx) {
     out.push(h("div", { class: "row", style: "align-items:flex-start" }, bx, h("div", {}, h("div", { class: "row" }, h("button", { id: "abDotsCheck", class: "primary", onclick: () => checkDots(k) }, U.dotsCheck), h("button", { id: "abDotsCompare", disabled: d.ok ? null : "", onclick: () => compareDots(k) }, U.dotsCompare), h("button", { id: "abDotsClear", onclick: () => { d.counts = [0, 0, 0, 0]; d.ok = false; d.compared = false; d.hint = ""; render(); } }, U.clearBtn), d.compared ? h("button", { id: "abDotsNext", class: "primary", onclick: () => { d.next = true; ev("ab_dots_next", { el: k }); render(); changed(); } }, k === DOT_ORDER[DOT_ORDER.length - 1] ? U.dotsDone : U.dotsNext) : null)), cmpBox));
     return out;
   }
-  // Part D: three short pages. The numbers are in the table (Pull map). Page 0 shows the idea, page 1 the subtraction with one to try, page 2 the rule with one to classify.
+  // Part D: three short pages with pictures. Page 0: what EN is. Page 1: the difference, one worked and one to type (calculator open). Page 2: what the difference means, one to classify.
   function enBody() {
-    const g = G(), e = g.en, p = Math.min(e.page, 2), [x, y] = D_LOAD[p], a = atomOf(x), b = atomOf(y), out = [];
+    const g = G(), e = g.en, p = Math.min(e.page, 2), [x, y] = D_LOAD[p], a = atomOf(x), b = atomOf(y), out = [], pic = (html, id) => { const d = h("div", { class: "abExpl", id: id || "abEnPic", style: "max-width:430px" }); d.innerHTML = html; return d; };
     if (g.A !== x || g.B !== y) { setBench(x, "A"); setBench(y, "B"); g.slot = "A"; dirty = true; }
-    out.push(h("h3", {}, lab.steps.d));
-    if (p === 0) out.push(h("p", {}, U.en0a), h("p", { class: "abBig" }, `${a.sym} ${en2(a)}    ${b.sym} ${en2(b)}`), h("p", {}, U.en0b), h("div", { class: "row" }, h("button", { id: "abEnNext", class: "primary", onclick: enGo0 }, U.nextBtn)));
+    out.push(h("h3", {}, lab.steps.d), h("p", { class: "abStepNo" }, fmt(U.enPageNo, { n: p + 1 })));
+    if (p === 0) out.push(h("div", { class: "row", style: "align-items:flex-start" }, pic(explainSvg("pull")), pic(enChart(a, b, false), "abEnPic2")), h("p", {}, U.en0a), h("p", {}, U.en0b), h("div", { class: "row" }, h("button", { id: "abEnNext", class: "primary", onclick: enGo0 }, U.nextBtn)));
     else if (p === 1) {
       const inp = h("input", { id: "abEnVal", type: "text", inputmode: "decimal", autocomplete: "off", style: "width:5em", value: e.val, "aria-label": U.diffWord }); inp.addEventListener("keydown", (ev2) => { if (ev2.key === "Enter") enCheck1(inp.value); });
-      out.push(h("p", {}, U.en1a), h("p", { class: "abBig" }, `Cl 3.16 − Na 0.93 = 2.23`), h("p", {}, fmt(U.en1b, { a: cap1(a.name), b: cap1(b.name) })));
+      out.push(h("div", { class: "row", style: "align-items:flex-start" }, pic(enChart(a, b, false)), pic(enChart(atomOf(11), atomOf(17), true), "abEnPic2")), h("p", {}, U.en1a), h("p", {}, fmt(U.en1b, { a: cap1(a.name), b: cap1(b.name) })));
       if (e.hint) out.push(h("p", { class: "abPM no", role: "status" }, e.hint));
       out.push(h("div", { class: "row" }, `${a.sym} ${en2(a)}, ${b.sym} ${en2(b)}:  ${U.diffWord}`, inp, h("button", { id: "abEnCheck", class: "primary", onclick: () => enCheck1(inp.value) }, U.cpCheck)));
     } else {
-      out.push(h("p", { class: "abPM ok" }, fmt(U.en2ok, { d: L.bondDiff(atomOf(6), atomOf(8)).toFixed(2) })), h("p", {}, h("b", {}, U.ruleHead)), h("p", { class: "abNote" }, `• ${U.rule_even}`), h("p", { class: "abNote" }, `• ${U.rule_uneven}`), h("p", { class: "abNote" }, `• ${U.rule_gives}`));
+      out.push(h("p", { class: "abPM ok" }, fmt(U.en2ok, { d: L.bondDiff(atomOf(6), atomOf(8)).toFixed(2) })), pic(behaviorSvg(L.bondDiff(atomOf(6), atomOf(8))), "abEnMeter"), h("p", { class: "abNote" }, U.ruleRead));
       if (e.pickHint) out.push(h("p", { class: "abPM no", role: "status" }, e.pickHint));
       out.push(h("p", {}, fmt(U.en2q, { a: cap1(a.name), b: cap1(b.name), d: L.bondDiff(a, b).toFixed(2) })), h("div", { class: "abOpt" }, ...KINDS.map((k) => h("button", { type: "button", class: "abCard", id: "abEnKind_" + k, onclick: () => enCheck2(k) }, U["kind_" + k]))));
     }
     return out;
   }
-  // Part E: the sandbox
+  // Part E: the sandbox, and a fill-in-the-blank finding graded against the student's own notebook
+  const fitbText = (f) => { const n = (z) => (z ? cap1(atomOf(+z).name) : "___"); return [`${n(f.a1)} is bigger than ${n(f.b1)} because it has ${f.w1 === "shells" ? "more shells" : f.w1 === "protons" ? "fewer protons pulling on the same shells" : "___"}.`, `${n(f.a2)} pulls harder than ${n(f.b2)} on a shared electron because its outer electrons are ${f.w2 === "closer" ? "closer to" : f.w2 === "farther" ? "farther from" : "___"} the nucleus.`, `${n(f.z3)} has ${f.v3 || "___"} valence electrons, so it ${f.d3 === "gain" ? "gains" : f.d3 === "lose" ? "loses" : "___"} electrons to reach a full outer shell, an octet.`]; };
   function eBody() {
-    const g = G(), gl = goals(), fc = L.findingCheck(g.finding, g.rec), tick = (ok, t) => h("span", { class: "abTick" + (ok ? " on" : "") }, (ok ? "✔ " : "○ ") + t), out = [h("h3", {}, lab.steps.e)];
+    const g = G(), gl = goals(), tick = (ok, t) => h("span", { class: "abTick" + (ok ? " on" : "") }, (ok ? "✔ " : "○ ") + t), out = [h("h3", {}, lab.steps.e), whyLine("e")];
     out.push(h("p", {}, tick(gl.group, U.goalGroup), tick(gl.period, U.goalPeriod), tick(gl.lose, U.goalLose), tick(gl.gain, U.goalGain)));
     const rows = g.rec.map((r) => { const a = atomOf(r.Z); return h("tr", {}, h("td", {}, a.sym), h("td", {}, r.shells), h("td", {}, r.protons), h("td", {}, r.valence), h("td", {}, a.r), h("td", {}, en2(a)), h("td", {}, U["closer_" + r.closer])); });
     out.push(h("table", { class: "abNb", id: "abNotebook" }, h("tr", {}, ...U.nbHead.map((t) => h("th", {}, t))), ...rows));
-    const ta = h("textarea", { id: "abFinding", "aria-label": U.findingHead, placeholder: U.findingHold }); ta.value = g.finding; ta.addEventListener("input", () => { g.finding = ta.value; const c = L.findingCheck(g.finding, g.rec); $("abFindTicks") && $("abFindTicks").replaceChildren(...findTicks(c)); changed(); });
-    const findTicks = (c) => [...L.FINDING_WORDS.map((w) => tick(c.words[w], w)), tick(c.cites, U.citesWord), tick(c.long, U.longWord)];
-    out.push(h("h3", { style: "margin-top:8px" }, U.findingHead), h("p", { class: "abNote" }, U.findingAsk), ta, h("p", { id: "abFindTicks" }, ...findTicks(fc))); return out;
+    const zs = [...new Set(g.rec.map((r) => r.Z))], atoms = zs.map((z) => [String(z), cap1(atomOf(z).name)]), nums = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => [String(n), String(n)]), ticks = h("p", { id: "abFitbTicks" }), fin = h("button", { id: "abFinish", class: "primary", onclick: () => { if (!L.fitbCheck(g.rec, g.fitb).ok || !Object.values(goals()).every(Boolean)) return; g.finding = fitbText(g.fitb).join(" "); g.findingDone = true; ev("ab_finding", { fitb: g.fitb }); render(); changed(); } }, U.finishBtn);
+    const upd = () => { const c = L.fitbCheck(g.rec, g.fitb), set = (k) => Object.values(g.fitb).length && ["a1", "b1", "w1", "a2", "b2", "w2", "z3", "v3", "d3"].filter((q) => (k === 1 ? ["a1", "b1", "w1"] : k === 2 ? ["a2", "b2", "w2"] : ["z3", "v3", "d3"]).includes(q)).every((q) => g.fitb[q]);
+      ticks.replaceChildren(tick(c.s1, U.s1Name), tick(c.s2, U.s2Name), tick(c.s3, U.s3Name), ...(!c.ok && set(1) && set(2) && set(3) ? [h("span", { class: "abNote" }, " " + U.fitbCheckHint)] : [])); fin.disabled = !(c.ok && Object.values(goals()).every(Boolean)); };
+    const sel = (k, opts) => { const e = h("select", { id: "abF_" + k, "aria-label": k }, h("option", { value: "" }, "…"), ...opts.map(([v, t]) => h("option", { value: v }, t))); e.value = g.fitb[k] || ""; e.addEventListener("change", () => { g.fitb[k] = e.value; upd(); changed(); }); return e; };
+    out.push(h("h3", { style: "margin-top:8px" }, U.findingHead), h("p", { class: "abNote" }, U.findingAsk),
+      h("p", { class: "abFitb" }, sel("a1", atoms), " is bigger than ", sel("b1", atoms), " because it has ", sel("w1", [["shells", "more shells"], ["protons", "fewer protons pulling on the same shells"]]), "."),
+      h("p", { class: "abFitb" }, sel("a2", atoms), " pulls harder than ", sel("b2", atoms), " on a shared electron because its outer electrons are ", sel("w2", [["closer", "closer to"], ["farther", "farther from"]]), " the nucleus."),
+      h("p", { class: "abFitb" }, sel("z3", atoms), " has ", sel("v3", nums), " valence electrons, so it ", sel("d3", [["gain", "gains"], ["lose", "loses"]]), " electrons to reach a full outer shell, an octet."), ticks, h("div", { class: "row" }, fin)); upd(); return out;
   }
   function build() {
     if (!styleOn) { styleOn = true; document.head.append(h("style", {}, CSS)); }
@@ -347,15 +413,15 @@ export function create(ctx) {
     els.tug = h("input", { type: "range", id: "abTug", min: 0, max: 1000, step: 1, "aria-label": U.tugHead, oninput: (e) => { G().tug = +e.target.value; els.tugRead.textContent = fmt(U.tugRead, { lvl: Math.round(G().tug / 10) }); } });
     els.tugRead = h("span", { class: "abNote", id: "abTugRead" }); els.tugBtn = h("button", { id: "abTugBtn", class: "primary", onclick: tugGo }, U.tugBtn);
     els.tugTool = h("div", { class: "abTool" }, h("h3", {}, U.tugHead), h("p", { class: "abNote" }, U.tugNote), els.tug, els.tugRead, h("div", { class: "abRow" }, els.tugBtn));
-    els.addBtn = h("button", { id: "abAddBtn", title: U.addNote, onclick: addGo }, U.addBtn); els.clearB = h("button", { id: "abClearB", type: "button", onclick: () => { const g = G(); g.B = 0; g.slot = "A"; dirty = true; render(); } }, U.clearBBtn); els.notes = h("p", { class: "abNote", id: "abNotes" }); els.pullBtn = h("button", { id: "abPullBtn", onclick: pullGo }, U.pullBtn); els.backBtn = h("button", { id: "abBackBtn", onclick: putBack }, U.backBtn); els.recBtn = h("button", { id: "abRecBtn", title: U.recNote, onclick: recordRow }, U.recBtn);
+    els.addBtn = h("button", { id: "abAddBtn", title: U.addNote, onclick: addGo }, U.addBtn); els.calcBtn = h("button", { id: "abCalcBtn", type: "button", onclick: () => { calcOpen = !calcOpen; els.calc.hidden = !calcOpen; } }, U.calcBtn); els.calc = calcPanel(() => els.root, () => { calcOpen = false; }); els.clearB = h("button", { id: "abClearB", type: "button", onclick: () => { const g = G(); g.B = 0; g.slot = "A"; dirty = true; render(); } }, U.clearBBtn); els.notes = h("p", { class: "abNote", id: "abNotes" }); els.pullBtn = h("button", { id: "abPullBtn", onclick: pullGo }, U.pullBtn); els.backBtn = h("button", { id: "abBackBtn", onclick: putBack }, U.backBtn); els.recBtn = h("button", { id: "abRecBtn", title: U.recNote, onclick: recordRow }, U.recBtn);
     els.help = h("button", { id: "abHelp", onclick: helpNow }, U.helpBtn); els.stepCard = h("div", { id: "abStep", class: "abStep" }); els.lock = h("div", { id: "abLock", class: "abLock", hidden: "" });
     els.close = h("button", { class: "x", "data-close": "", style: "position:absolute;right:0;top:-8px;z-index:4" }, U.closeWord);
     const cell = (z) => h("button", { id: "abCell_" + z, type: "button", onclick: () => pick(z) }, h("b", {}, L.SYM[z]), h("small", {}, z)), gs = [1, 2, 13, 14, 15, 16, 17, 18];
     const rowOf = (label, zs) => [h("span", { class: "pl" }, label), ...gs.map((gp) => { const z = zs.find((q) => L.atom(q).group === gp); return z ? cell(z) : h("span", {}); })];
     const tab = h("div", { class: "abTab", id: "abGrid" }, h("span", {}), ...gs.map((gp) => h("span", { class: "gl" }, gp)), ...rowOf(2, [3, 4, 5, 6, 7, 8, 9, 10]), ...rowOf(3, [11, 12, 13, 14, 15, 16, 17, 18]), ...rowOf(4, [19, 20]));
     els.root = h("div", { class: "abRoot" }, els.close,
-      h("div", { class: "abLeft" }, h("h3", {}, U.tableHead), els.slotRow, tab, els.mapRow, els.tugTool, h("div", { class: "abRow" }, els.addBtn, els.pullBtn, els.backBtn, els.recBtn, els.clearB), els.notes),
-      h("div", { class: "abMain" }, els.picBox, h("div", { class: "abRow", style: "margin:0" }, els.meterTxt, els.cloudBtn, els.cloudNote), els.msg, els.bars), els.stepCard, els.lock);
+      h("div", { class: "abLeft" }, h("h3", {}, U.tableHead), els.slotRow, tab, els.mapRow, els.tugTool, h("div", { class: "abRow" }, els.addBtn, els.pullBtn, els.backBtn, els.recBtn, els.clearB, els.calcBtn), els.notes),
+      h("div", { class: "abMain" }, els.picBox, h("div", { class: "abRow", style: "margin:0" }, els.meterTxt, els.cloudBtn, els.cloudNote), els.msg, els.bars), els.stepCard, els.calc, els.lock);
     els.root.addEventListener("mouseover", (e) => { if (e.target.closest && e.target.closest("#abHelp") && !G().hovHelp) { G().hovHelp = true; changed(); } });
     return els.root;
   }
@@ -420,7 +486,7 @@ export function create(ctx) {
   function record(base) {
     const g = G(), cp = (t) => ({ passed: g.cp[t].passed, attempts: g.cp[t].att, unlocks: g.cp[t].unlocks, helps: g.cp[t].helps, redo: g.cp[t].redo });
     return { ...base, prelab: { cards: lab.cards.map((c) => c.id) }, submitted: g.handed, atombench: { lengthMin: LEN, tried: g.tried, measured: g.meas, compared: g.cmp, checks: Object.fromEntries(L.CK_TYPES.map((t) => [t, cp(t)])), locks: g.locks, helps: g.helps,
-      dots: Object.fromEntries(DOT_ORDER.map((k) => [k, { ok: g.dots[k].ok, compared: g.dots[k].compared, next: g.dots[k].next, tries: g.dots[k].tries, attempts: g.dots[k].att }])), en: g.en, notebook: g.rec, finding: g.finding, findingOk: findingOk(), handed: g.handed, step: stepId() } };
+      dots: Object.fromEntries(DOT_ORDER.map((k) => [k, { ok: g.dots[k].ok, compared: g.dots[k].compared, next: g.dots[k].next, tries: g.dots[k].tries, attempts: g.dots[k].att }])), en: g.en, notebook: g.rec, finding: g.finding, fitb: g.fitb, findingOk: findingOk(), coached: g.coached, handed: g.handed, step: stepId() } };
   }
   // ---------- the demo: walk in, load an atom, real-atom view, remove, add, pair and test the pull, build dots, the EN part, the checks ----------
   async function demo({ say, walk, wait: w0, api }) {
@@ -439,7 +505,7 @@ export function create(ctx) {
   }
   // hooks stay undefined on the returned object: demo.js sends any kind that has them to the photoelectron script; the test handle is hk
   const hooks = { reset() { anim = null; pullShown = null; cloudOn = false; msg = { text: "", ok: true }; cpNote = null; dirty = true; render(); }, pick: (z, slot) => { const g = G(), was = g.slot; if (slot) g.slot = slot; const r = pick(z, slot); g.slot = was; return r; }, setSlot, tugGo, addGo, pullGo, putBack, record: recordRow, dial(v) { G().tug = v; render(); },
-    submit, helpNow, tryUnlock, checkDots, compareDots, dotPad, enGo0, enCheck1, enCheck2, toggleCloud, question: qOf, state: G, stepId, handIn, len: LEN, canPick: (z, s) => allowPick(z, s || G().slot), renderStep: () => render() };
+    submit, helpNow, tryUnlock, setFitb(k, v) { G().fitb[k] = String(v); render(); }, finish() { const g = G(); if (L.fitbCheck(g.rec, g.fitb).ok) { g.finding = fitbText(g.fitb).join(" "); g.findingDone = true; render(); } }, coachGo() { const g = G(); for (const t of L.CK_TYPES) g.coached[t] = true; g.showHow = ""; render(); }, checkDots, compareDots, dotPad, enGo0, enCheck1, enCheck2, toggleCloud, question: qOf, state: G, stepId, handIn, len: LEN, canPick: (z, s) => allowPick(z, s || G().slot), renderStep: () => render() };
   return { atombench: true, hooks: undefined, hk: hooks, sheet, step, refresh, draw: () => {}, station, canOpen: () => live(), showTab: () => {}, hintPicture: () => null, guide, key, print: () => [], record, questState, visible: () => true, unlocked: () => true,
     syncSources: () => {}, answered: () => [], evidence: () => [], recordComplete: () => true, renderPrelab, renderIntro, text: (k) => U[k] || "", holding: () => false, clock: { huddle1AtMin: 999, huddle2AtMin: 999 }, bottles: [], huddle: (n, hx) => hx.finish(), panel: () => ({ title: "", items: [] }),
     controls: h("div", { id: "abControls" }), demo };

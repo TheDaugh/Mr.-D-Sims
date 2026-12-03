@@ -63,3 +63,18 @@ Pick the interaction from the idea, not from a menu habit. One or two per lab is
 | **Free play with a goal-free sandbox** | The first minutes: let them see what the controls do before any task | The lab is short; spend the time on the tasks |
 
 Rules for all of them: the control says what it does; one idea per screen; every action is logged for the record; show results as pictures first and numbers second; a wrong move gives a hint that points at the student's own data, never the answer; nothing student-facing says extension, challenge, optional or stars.
+
+## Lessons from the first class to test Lab 7 (Ian, 2026-12-03): check these before any lab goes to students
+
+Students found these in a live class. Each is now a rule.
+
+1. **A tutorial arrow never blocks and never lingers.** It lets clicks through, has its own close button, and hides when the student presses the thing it points at. This lives in `guide.js`, so every lab gets it. Test: press the target and press the close button; the arrow is hidden both times.
+2. **Every step says why and how.** One line of why (the idea) and one line of how (the control), above the action. A student who is stuck on the interface or on the concept needs to find help on the card without asking.
+3. **Test every picker from blank.** A dot builder, grid or slider starts empty, shows empty, and shows what a press did. Test the first screen with no input, not only after the happy path.
+4. **A lock teaches.** The first time a student is locked on a type, the unlock opens with a slow worked example of that type (same pictures, same steps), then asks for double the usual run of fresh questions. After two misses a "Show me how" button replays it. A lock that only repeats the question frustrates students.
+5. **A concept part needs a guided visual, not text.** If the lab introduces a number or a rule (for example EN and the difference), give a page for each idea with a picture, one worked example, one for the student, and a plain instruction on each page. A reference picture of the rule stays on screen in the checkpoint, so nobody has to guess.
+6. **Never put typed input or a pressed button's state in the render signature**, and never re-render while a student is typing. Numbers, pictures and the meter stay on screen after any button. Test: type, press a button, check the typed value and the picture are still there.
+7. **A tool that is usually blocked explains itself the first time it is needed.** "Add an electron" and "Pull" show a picture of why and what, and say why they are off when they are off.
+8. **Written findings are fill-in-the-blank**, graded against the student's own notebook, with an explicit Finish button. Typing the last keyword never advances or closes the tab.
+9. **A calculation part has a movable calculator**, on screen for the whole part.
+10. **Run a first-class test before the first class.** One person who has never seen the lab does the whole route with no help and reads every card out loud. Fix every place they pause. Do not use the first class as the test.

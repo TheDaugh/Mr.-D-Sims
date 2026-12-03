@@ -78,6 +78,15 @@ test("the finding needs the four words, a recorded atom and 15 words; the sandbo
   const more = [...rows, ...[17, 9, 16].map((z) => L.rowOf(L.atom(z)))]; assert.deepEqual(L.sandboxGoals(more), { group: true, period: true, lose: true, gain: true });
   assert.deepEqual(L.sandboxGoals([]), { group: false, period: false, lose: false, gain: false });
 });
+test("the fill-in-the-blank finding is graded against the notebook and fitbSolve finds a right fill", () => {
+  const rows = [3, 11, 17, 8].map((z) => L.rowOf(L.atom(z)));
+  assert.equal(L.fitbCheck(rows, {}).ok, false);
+  const f = L.fitbSolve(rows); assert.ok(f); assert.ok(L.fitbCheck(rows, f).ok);
+  assert.ok(!L.fitbCheck(rows, { ...f, w2: f.w2 === "closer" ? "farther" : "closer" }).ok);
+  assert.ok(!L.fitbCheck(rows, { ...f, v3: String(+f.v3 + 1) }).ok);
+  assert.ok(!L.fitbCheck(rows, { ...f, a1: "99" }).ok, "an atom that is not in the notebook fails");
+  assert.equal(L.fitbSolve([]), null);
+});
 test("length is Ian's call: the lab's lengthMin, overridden by ?min", () => {
   assert.equal(L.lengthOf(lab, ""), lab.lengthMin); assert.equal(L.lengthOf(lab, "?lab=atombench&min=30"), 30); assert.equal(L.lengthOf(lab, "?min=2"), lab.lengthMin); assert.equal(L.lengthOf(lab, "?min=99"), lab.lengthMin);
 });
