@@ -122,3 +122,8 @@ dialog.chest .controls { justify-content: center; }
 .pic { margin: 8px 0; } .pic svg { color: var(--ink); background: var(--panel); border-radius: 8px; } .swrow { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
 .hintline { background: var(--note-bg); border-radius: 8px; padding: 6px 10px; margin: 6px 0; } .opts button.opt { text-align: left; } .opts button.picked { border-color: var(--accent); background: var(--note-bg); }
 #tut2Body .frame { display: flex; flex-direction: column; align-items: center; gap: 10px; } #tut2Body .cap { font-size: 1.15rem; text-align: center; }
+#demoCursor { position: absolute; z-index: 95; width: 30px; height: 36px; pointer-events: none; transition: left .85s ease-in-out, top .85s ease-in-out; filter: drop-shadow(0 2px 3px #0008); }
+#demoCursor .dcRing { position: absolute; left: -4px; top: -4px; width: 22px; height: 22px; border-radius: 50%; border: 3px solid #ffd23f; opacity: 0; }
+#demoCursor.press .dcRing { animation: dcPress .45s ease-out; } @keyframes dcPress { 0% { opacity: 1; transform: scale(.5); } 100% { opacity: 0; transform: scale(1.8); } }
+.demoPress { outline: 4px solid #ffd23f !important; outline-offset: 2px; filter: brightness(1.15); }
+#demoKeys { position: absolute; z-index: 95; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 8px 18px; background: #1d2a36; color: #ffd23f; border: 2px solid #ffd23f; border-radius: 10px; font: 700 22px system-ui, sans-serif; letter-spacing: .12em; pointer-events: none; }

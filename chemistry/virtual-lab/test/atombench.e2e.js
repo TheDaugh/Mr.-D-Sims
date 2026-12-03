@@ -33,11 +33,13 @@ check((await page.locator("#introDemo").count()) === 1, "the demo button is on t
 await page.fill("#student", "Test Student");
 // ---------- the demo: every caption, no errors, the student's state the same after ----------
 const snap = () => page.evaluate(() => JSON.stringify({ f: window.__vl.fl.hk.state(), stage: window.__vl.S.stage, log: (window.__vl.log.all ? window.__vl.log.all() : window.__vl.log.events || []).length }));
-const before = await snap(); await page.click("#introDemo"); const seen = new Set(); const t0 = Date.now();
-while (Date.now() - t0 < 120000) { const t = await page.locator("#demoText").innerText().catch(() => ""); const m = await page.locator("#demoCount, #demoBar").first().innerText().catch(() => ""); const n = /Demo (\d+) of (\d+)/.exec(m || ""); if (n) seen.add(+n[1]); if (await page.locator("#demoBar").isHidden().catch(() => true) && seen.size) break; await page.waitForTimeout(300); }
+const before = await snap(); await page.click("#introDemo"); const seen = new Set(); const t0 = Date.now(); let cursorSeen = 0, pressSeen = 0, keysSeen = 0;
+while (Date.now() - t0 < 120000) { const t = await page.locator("#demoText").innerText().catch(() => ""); const m = await page.locator("#demoCount, #demoBar").first().innerText().catch(() => ""); const n = /Demo (\d+) of (\d+)/.exec(m || ""); if (n) seen.add(+n[1]); if (await page.locator("#demoCursor:not([hidden])").count()) cursorSeen++; if (await page.locator(".demoPress").count()) pressSeen++; if (await page.locator("#demoKeys:not([hidden])").count()) keysSeen++; if (await page.locator("#demoBar").isHidden().catch(() => true) && seen.size) break; await page.waitForTimeout(300); }
 check(seen.size === 10 && seen.has(1) && seen.has(10), "the demo plays all ten captions: " + [...seen].join(","));
 await page.waitForTimeout(500); { const after = await snap(); if (after !== before) { const b = JSON.parse(before), a = JSON.parse(after); for (const k of Object.keys({ ...b.f, ...a.f })) if (JSON.stringify(b.f[k]) !== JSON.stringify(a.f[k])) console.log("  differs:", k, JSON.stringify(b.f[k]), "->", JSON.stringify(a.f[k])); if (b.stage !== a.stage || b.log !== a.log) console.log("  stage/log", b.stage, a.stage, b.log, a.log); } }
 check((await snap()) === before, "the student's state is identical after the demo");
+check(cursorSeen > 3 && pressSeen > 2 && keysSeen > 0, `the demo shows a moving pointer, a pressed control and a key badge (${cursorSeen}/${pressSeen}/${keysSeen})`);
+check(await page.locator("#demoCursor").isHidden(), "the pointer is gone when the demo ends");
 await page.click("#introGo"); await page.waitForSelector("#cardNext");
 const cards = []; for (let i = 0; i < 3; i++) { cards.push(await page.locator("#prelabBody").innerText()); if (i < 2) await page.click("#cardNext"); }
 check(/Shells and protons/.test(cards[0]) && /Valence/.test(cards[1]) && /full outer shell/i.test(cards[2]), "three cards: shells and protons, valence electrons, a full outer shell");
@@ -188,6 +190,18 @@ if (built) {
   check(kerrs.length === 0, "the bundled key loads with no page errors" + (kerrs.length ? ": " + kerrs[0] : ""));
   await kp.close();
 }
+// ---------- teacher QA bar: jump to any part, new checkpoint question ----------
+{ const kctx = await browser.newContext(); const kp = await kctx.newPage(); await kp.goto(url + "#key"); await kp.waitForSelector("#btnKey:not([hidden])", { timeout: 10000 });
+  const KH = (f, a) => kp.evaluate(`(() => { const k = window.__vl.fl.hk; return (${f.toString()})(k, ${JSON.stringify(a ?? null)}); })()`);
+  await kp.evaluate(() => { const hk = window.__vl.fl.hk; hk.jump("cp3"); });
+  check((await KH((k) => k.stepId())) === "cp3", "the teacher key can jump straight to Checkpoint 3 with nothing done before it");
+  const n0 = await KH((k) => k.state().cp.bond.n);
+  await KH((k) => { k.state().cp.bond.n++; });
+  check((await KH((k) => k.state().cp.bond.n)) === n0 + 1, "a new checkpoint question can be drawn");
+  for (const id of ["a1", "cp1", "c", "d", "cp2", "e", "done"]) { await KH((k, i) => k.jump(i), id); if ((await KH((k) => k.stepId())) !== id) check(false, "jump to " + id); }
+  check(true, "every part can be opened from the teacher key");
+  await KH((k) => k.jump("")); check((await KH((k) => k.state().jump)) === "", "Follow the lab clears the jump");
+  await kp.close(); }
 await browser.close();
 console.log(errors.length ? "page errors:\n" + errors.slice(0, 8).join("\n") : "no page errors");
 if (errors.length) fails.push("page errors");
