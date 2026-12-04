@@ -561,3 +561,6 @@ Ian's 11:58 bug list: arrows that block and linger (shared `guide.js`: click-thr
 
 ## 2026-12-03 (afternoon) — demo pointer and teacher QA bar
 Shared `shared/virtual-lab/democursor.js` (+ stage.css): a pointer that glides to and presses each control in a demo, plus a key badge for keyboard moves (`api.point`, `api.keys`; `walk` shows keys automatically). Atom Bench demo uses it on every press. Teacher key (`#key` and the bundled key) now has a "Teacher QA" bar in the step card: jump to any part (resets that part), Next part, New question on each checkpoint (`hk.jump`). STANDARD.md items 11 and 12, CLAUDE.md line. Ran: atombench e2e (pointer seen, QA jump), labs-display, vlab-standard chem 7, lab unit tests 116, repo unit tests 481, pes e2e (only the known bundled-key file:// failure). Other labs' demos can opt in by calling `api.point`; only Atom Bench does today.
+
+## 2026-12-04 — QA bar reached main late
+PR #75 merged 2026-12-03 13:52, before the demo-pointer and teacher-QA commit, so those shipped in PR #76 instead. QA bar now has ◀ Question / Question ▶ (question number, answer shown) on each checkpoint. Lesson: after a merge, check `git merge-base --is-ancestor <last commit> origin/main` before telling Ian it is live.

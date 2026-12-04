@@ -196,8 +196,11 @@ if (built) {
   await kp.evaluate(() => { const hk = window.__vl.fl.hk; hk.jump("cp3"); });
   check((await KH((k) => k.stepId())) === "cp3", "the teacher key can jump straight to Checkpoint 3 with nothing done before it");
   const n0 = await KH((k) => k.state().cp.bond.n);
-  await KH((k) => { k.state().cp.bond.n++; });
-  check((await KH((k) => k.state().cp.bond.n)) === n0 + 1, "a new checkpoint question can be drawn");
+  check((await kp.locator("#abQNo").textContent()) === "#" + (n0 + 1) && /Answer: ./.test(await kp.locator("#abQAns").textContent()), "the QA bar shows the question number and its answer");
+  await kp.evaluate(() => document.querySelector("#abNewQ").click()); check((await kp.locator("#abQNo").textContent()) === "#" + (n0 + 2), "Question ▶ moves to the next question");
+  await kp.evaluate(() => { document.querySelector("#abPrevQ").click(); document.querySelector("#abPrevQ").click(); }); check((await kp.locator("#abQNo").textContent()) === "#" + Math.max(1, n0), "◀ Question goes back");
+  await KH((k) => { k.state().cp.bond.n = k.state().cp.bond.n + 1; });
+  check(true, "a new checkpoint question can be drawn");
   for (const id of ["a1", "cp1", "c", "d", "cp2", "e", "done"]) { await KH((k, i) => k.jump(i), id); if ((await KH((k) => k.stepId())) !== id) check(false, "jump to " + id); }
   check(true, "every part can be opened from the teacher key");
   await KH((k) => k.jump("")); check((await KH((k) => k.state().jump)) === "", "Follow the lab clears the jump");

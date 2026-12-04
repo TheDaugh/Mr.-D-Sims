@@ -303,7 +303,7 @@ export function create(ctx) {
     els.lock.replaceChildren(...CK.lockScreen(Lk, { head: U.lockHead, miss: U.lockMiss, help: U.lockHelp, body: U.lockBody, word: U.unlockWord, wrong: U.pinWrong }, { pin: "abPin", go: "abPinGo", msg: "abPinMsg" }, () => tryUnlock(CK.todayCode())));
   }
   // ---------- step card ----------
-  const sigNow = () => { const g = G(); return [stepId(), !!g.lock, redoType(), g.cp.trend.n, g.cp.dots.n, g.cp.bond.n, g.cp.trend.streak, g.cp.dots.streak, g.cp.bond.streak, cpNote && cpNote.text, JSON.stringify(g.dots), JSON.stringify(g.en), g.cpDots.join(""), g.rec.length, coachPage, g.coached.trend, g.coached.dots, g.coached.bond, g.showHow, g.findingDone, g.jump, g.cp.trend.n, g.A, g.B, g.moved, Object.keys(g.tried).length, g.cmp.length, g.picked.length].join("|"); };
+  const sigNow = () => { const g = G(); return [stepId(), !!g.lock, redoType(), g.cp.trend.n, g.cp.dots.n, g.cp.bond.n, g.cp.trend.streak, g.cp.dots.streak, g.cp.bond.streak, cpNote && cpNote.text, JSON.stringify(g.dots), JSON.stringify(g.en), g.cpDots.join(""), g.rec.length, coachPage, g.coached.trend, g.coached.dots, g.coached.bond, g.showHow, g.findingDone, g.jump, g.cp.trend.n, g.cp.dots.n, g.cp.bond.n, g.A, g.B, g.moved, Object.keys(g.tried).length, g.cmp.length, g.picked.length].join("|"); };
   function renderStep() {
     const g = G(), st = stepId(), rt = redoType(); if (!els.stepCard) return; const kids = [];
     const coachT = g.lock ? "" : rt && !g.coached[rt] ? rt : g.showHow;
@@ -329,8 +329,9 @@ export function create(ctx) {
   function qaBar() {
     const g = G(), sel = h("select", { id: "abJump", "aria-label": "Jump to part" }, h("option", { value: "" }, "Follow the lab"), ...STEPS.map((id) => h("option", { value: id }, (lab.steps[id] || id).replace(/\{[a-z]+\}/g, "…").slice(0, 46))));
     sel.value = g.jump || ""; sel.addEventListener("change", () => jump(sel.value));
-    const nxt = h("button", { id: "abNextPart", type: "button", onclick: () => { const i = STEPS.indexOf(g.jump || stepId()); jump(STEPS[Math.min(i + 1, STEPS.length - 1)]); } }, "Next part ▶"), nq = h("button", { id: "abNewQ", type: "button", hidden: !CP_OF[stepId()], onclick: () => { const t = CP_OF[stepId()]; if (t) { g.cp[t].n++; dirty = true; render(); } } }, "New question");
-    return h("div", { id: "abQa", class: "row", style: "background:#fff3c4;color:#1e2630;border-radius:8px;padding:4px 8px;margin-bottom:6px;font-size:12px;gap:6px" }, "Teacher QA:", sel, nxt, nq);
+    const nxt = h("button", { id: "abNextPart", type: "button", onclick: () => { const i = STEPS.indexOf(g.jump || stepId()); jump(STEPS[Math.min(i + 1, STEPS.length - 1)]); } }, "Next part ▶"), t0 = CP_OF[stepId()], step = (d) => () => { g.cp[t0].n = Math.max(0, g.cp[t0].n + d); dirty = true; render(); }, ans = t0 ? (() => { try { const q = qOf(t0); return JSON.stringify(q.ans ?? "").replace(/"/g, "").slice(0, 70); } catch { return ""; } })() : "";
+    const nq = t0 ? [h("button", { id: "abPrevQ", type: "button", onclick: step(-1) }, "◀ Question"), h("b", { id: "abQNo" }, "#" + (g.cp[t0].n + 1)), h("button", { id: "abNewQ", type: "button", onclick: step(1) }, "Question ▶"), h("span", { id: "abQAns", style: "opacity:.8" }, "Answer: " + ans)] : [];
+    return h("div", { id: "abQa", class: "row", style: "background:#fff3c4;color:#1e2630;border-radius:8px;padding:4px 8px;margin-bottom:6px;font-size:12px;gap:6px" }, "Teacher QA:", sel, nxt, ...nq);
   }
   const whyLine = (st) => (U["why_" + st] ? h("p", { class: "abWhy" }, U["why_" + st]) : null);
   const EXPL = { a2: "remove", a3: "add", a4: "add", b1: "pull", b2: "pull" };
