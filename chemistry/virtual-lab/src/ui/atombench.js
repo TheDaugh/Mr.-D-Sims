@@ -27,7 +27,7 @@ export const fresh = () => ({
   A: 0, B: 0, slot: "A", ringsA: null, moved: null, tug: 0, map: "size", mapSet: false, picked: [], meas: {}, tried: {}, cmp: [],
   cp: Object.fromEntries(L.CK_TYPES.map((t) => [t, CK.track()])), lock: null, locks: [], helps: [], cpDots: [0, 0, 0, 0], cpKind: "",
   dots: { O: D0(), Mg: D0() }, en: { page: 0, val: "", tries: 0, att: [], hint: "", ok1: false, pick: "", pickTries: 0, pickHint: "" },
-  rec: [], finding: "", findingDone: false, fitb: { a1: "", b1: "", w1: "", a2: "", b2: "", w2: "", z3: "", v3: "", d3: "" }, coached: { trend: true, dots: true, bond: true }, showHow: "", handed: false, hovHelp: false
+  jump: "", rec: [], finding: "", findingDone: false, fitb: { a1: "", b1: "", w1: "", a2: "", b2: "", w2: "", z3: "", v3: "", d3: "" }, coached: { trend: true, dots: true, bond: true }, showHow: "", handed: false, hovHelp: false
 });
 function merge(d, g) { for (const k in d) { if (g[k] === undefined) g[k] = d[k]; else if (d[k] && typeof d[k] === "object" && !Array.isArray(d[k]) && typeof g[k] === "object" && g[k]) merge(d[k], g[k]); } return g; }
 export const fix = (g) => merge(fresh(), g);
@@ -157,6 +157,7 @@ export function create(ctx) {
   const goals = () => L.sandboxGoals(G().rec), findingOk = () => !!G().findingDone, eDone = () => Object.values(goals()).every(Boolean) && findingOk();
   function stepId() {
     const g = G(), t = (z) => g.tried[z] || {};
+    if (g.jump && god() && !ctx.isDemo()) return g.jump;   // teacher QA: show this part whatever the student state is
     if (!g.picked.includes(11)) return "a1"; if (!t(11).tugOk) return "a2"; if (!t(17).addOk) return "a3"; if (!(t(10).addFull)) return "a4"; if (freeN() < 1) return "a5";
     if (!cmpHas("11-17")) return "b1"; if (!cmpHas("11-19")) return "b2"; if (g.cmp.length < 3) return "b3"; if (!g.cp.trend.passed) return "cp1";
     if (!dotsDone()) return "c"; if (!g.cp.dots.passed) return "cp2"; if (g.en.page < 3) return "d"; if (!g.cp.bond.passed) return "cp3"; if (!eDone()) return "e"; return "done";
@@ -302,7 +303,7 @@ export function create(ctx) {
     els.lock.replaceChildren(...CK.lockScreen(Lk, { head: U.lockHead, miss: U.lockMiss, help: U.lockHelp, body: U.lockBody, word: U.unlockWord, wrong: U.pinWrong }, { pin: "abPin", go: "abPinGo", msg: "abPinMsg" }, () => tryUnlock(CK.todayCode())));
   }
   // ---------- step card ----------
-  const sigNow = () => { const g = G(); return [stepId(), !!g.lock, redoType(), g.cp.trend.n, g.cp.dots.n, g.cp.bond.n, g.cp.trend.streak, g.cp.dots.streak, g.cp.bond.streak, cpNote && cpNote.text, JSON.stringify(g.dots), JSON.stringify(g.en), g.cpDots.join(""), g.rec.length, coachPage, g.coached.trend, g.coached.dots, g.coached.bond, g.showHow, g.findingDone, g.A, g.B, g.moved, Object.keys(g.tried).length, g.cmp.length, g.picked.length].join("|"); };
+  const sigNow = () => { const g = G(); return [stepId(), !!g.lock, redoType(), g.cp.trend.n, g.cp.dots.n, g.cp.bond.n, g.cp.trend.streak, g.cp.dots.streak, g.cp.bond.streak, cpNote && cpNote.text, JSON.stringify(g.dots), JSON.stringify(g.en), g.cpDots.join(""), g.rec.length, coachPage, g.coached.trend, g.coached.dots, g.coached.bond, g.showHow, g.findingDone, g.jump, g.cp.trend.n, g.cp.dots.n, g.cp.bond.n, g.A, g.B, g.moved, Object.keys(g.tried).length, g.cmp.length, g.picked.length].join("|"); };
   function renderStep() {
     const g = G(), st = stepId(), rt = redoType(); if (!els.stepCard) return; const kids = [];
     const coachT = g.lock ? "" : rt && !g.coached[rt] ? rt : g.showHow;
@@ -315,7 +316,22 @@ export function create(ctx) {
     else if (st === "done") kids.push(h("h3", {}, lab.steps.done), h("p", {}, U.handNote), h("div", { class: "row" }, h("button", { id: "abHand", class: "primary", onclick: handIn }, U.handBtn)));
     else kids.push(h("h3", {}, lab.steps[st]), ...partABody(st));
     if (st !== "done") kids.push(h("div", { class: "row", style: "margin-top:8px" }, els.help, h("span", { class: "abNote" }, U.helpNote)));
+    if (god() && !ctx.isDemo()) kids.unshift(qaBar());
     els.stepCard.replaceChildren(...kids); sig = sigNow();   // after the bodies: the dots and EN pages load their atoms while they build
+  }
+  // teacher key only: jump to any part, or get a new checkpoint question, to QA each section and question type
+  function jump(id) {
+    const g = G(); g.jump = STEPS.includes(id) ? id : ""; const f = fresh();
+    if (CP_OF[id]) { g.cp[CP_OF[id]] = CK.track(); g.lock = null; g.cpDots = [0, 0, 0, 0]; g.cpKind = ""; }
+    if (id === "c") g.dots = f.dots; if (id === "d") g.en = f.en; if (id === "e") { g.findingDone = false; g.fitb = f.fitb; }
+    coachPage = 0; render(); changed();
+  }
+  function qaBar() {
+    const g = G(), sel = h("select", { id: "abJump", "aria-label": "Jump to part" }, h("option", { value: "" }, "Follow the lab"), ...STEPS.map((id) => h("option", { value: id }, (lab.steps[id] || id).replace(/\{[a-z]+\}/g, "…").slice(0, 46))));
+    sel.value = g.jump || ""; sel.addEventListener("change", () => jump(sel.value));
+    const nxt = h("button", { id: "abNextPart", type: "button", onclick: () => { const i = STEPS.indexOf(g.jump || stepId()); jump(STEPS[Math.min(i + 1, STEPS.length - 1)]); } }, "Next part ▶"), t0 = CP_OF[stepId()], step = (d) => () => { g.cp[t0].n = Math.max(0, g.cp[t0].n + d); dirty = true; render(); }, ans = t0 ? (() => { try { const q = qOf(t0); return JSON.stringify(q.ans ?? "").replace(/"/g, "").slice(0, 70); } catch { return ""; } })() : "";
+    const nq = t0 ? [h("button", { id: "abPrevQ", type: "button", onclick: step(-1) }, "◀ Question"), h("b", { id: "abQNo" }, "#" + (g.cp[t0].n + 1)), h("button", { id: "abNewQ", type: "button", onclick: step(1) }, "Question ▶"), h("span", { id: "abQAns", style: "opacity:.8" }, "Answer: " + ans)] : [];
+    return h("div", { id: "abQa", class: "row", style: "background:#fff3c4;color:#1e2630;border-radius:8px;padding:4px 8px;margin-bottom:6px;font-size:12px;gap:6px" }, "Teacher QA:", sel, nxt, ...nq);
   }
   const whyLine = (st) => (U["why_" + st] ? h("p", { class: "abWhy" }, U["why_" + st]) : null);
   const EXPL = { a2: "remove", a3: "add", a4: "add", b1: "pull", b2: "pull" };
@@ -491,21 +507,21 @@ export function create(ctx) {
   // ---------- the demo: walk in, load an atom, real-atom view, remove, add, pair and test the pull, build dots, the EN part, the checks ----------
   async function demo({ say, walk, wait: w0, api }) {
     const cap = (n, t, ms) => say(n, t, Math.max(ms * 2, t.split(" ").length * 450 + 3000)), wait = (ms) => w0(Math.round(ms * 1.7));   // slow enough to read each caption
-    const T = lab.demo, g = () => G(), force = (z, slot) => { setBench(z, slot); render(); };
+    const T = lab.demo, g = () => G(), pt = (sel, press = true) => api.point(sel, { press, wait }), force = (z, slot) => { setBench(z, slot); render(); };
     await cap(1, T[0], 5000);
-    await cap(2, T[1], 3000); await walk("UUUUUURRU"); api.interact(); await wait(2200);
-    await cap(3, T[2], 2800); force(11, "A"); await wait(2400);
-    await cap(4, T[3], 2800); if (cloudOk()) { cloudOn = true; render(); await wait(2800); cloudOn = false; render(); } else await wait(800);
-    await cap(5, T[4], 2200); g().tug = 600; render(); await wait(1000); tugGo(); await wait(2800); putBack();
-    await cap(6, T[5], 2200); force(17, "A"); await wait(900); addGo(); await wait(2800); putBack();
-    await cap(7, T[6], 2800); force(11, "A"); force(17, "B"); g().slot = "B"; render(); pullGo(); await wait(3600);
-    await cap(8, T[7], 2800); { const d = g().dots.O; force(8, "A"); g().B = 0; const keep = d.counts.slice(); d.counts = [1, 1, 1, 1]; renderStep(); await wait(1600); d.counts = [2, 2, 1, 1]; renderStep(); await wait(1600); d.counts = keep; renderStep(); }
-    await cap(9, T[8], 3200); { const e = g().en; force(11, "A"); force(17, "B"); e.page = 1; renderStep(); await wait(3000); e.page = 0; renderStep(); }
+    await cap(2, T[1], 3000); await walk("UUUUUURRU"); api.keys("E"); api.interact(); await wait(2200);
+    await cap(3, T[2], 2800); await pt("#abCell_11"); force(11, "A"); await wait(2400);
+    await cap(4, T[3], 2800); await pt("#abCloudBtn"); if (cloudOk()) { cloudOn = true; render(); await wait(2800); cloudOn = false; render(); } else await wait(800);
+    await cap(5, T[4], 2200); await pt("#abTug", false); g().tug = 600; render(); await wait(600); await pt("#abTugBtn"); tugGo(); await wait(2800); putBack();
+    await cap(6, T[5], 2200); await pt("#abCell_17"); force(17, "A"); await pt("#abAddBtn"); addGo(); await wait(2800); putBack();
+    await cap(7, T[6], 2800); force(11, "A"); await pt("#abSlot_B"); force(17, "B"); g().slot = "B"; render(); await pt("#abCell_17", false); await pt("#abPullBtn"); pullGo(); await wait(3600);
+    await cap(8, T[7], 2800); { const d = g().dots.O; force(8, "A"); g().B = 0; const keep = d.counts.slice(); d.counts = [0, 0, 0, 0]; renderStep(); await pt("#abPad_top"); d.counts = [1, 0, 0, 0]; renderStep(); await pt("#abPad_right"); d.counts = [1, 1, 0, 0]; renderStep(); await wait(900); d.counts = [1, 1, 1, 1]; renderStep(); await wait(900); d.counts = [2, 2, 1, 1]; renderStep(); await wait(1600); d.counts = keep; renderStep(); }
+    await cap(9, T[8], 3200); { const e = g().en; force(11, "A"); force(17, "B"); await pt("#abCalcBtn"); e.page = 1; renderStep(); await wait(3000); e.page = 0; renderStep(); }
     api.closeNotebook(); await cap(10, T[9], 5000);
   }
   // hooks stay undefined on the returned object: demo.js sends any kind that has them to the photoelectron script; the test handle is hk
   const hooks = { reset() { anim = null; pullShown = null; cloudOn = false; msg = { text: "", ok: true }; cpNote = null; dirty = true; render(); }, pick: (z, slot) => { const g = G(), was = g.slot; if (slot) g.slot = slot; const r = pick(z, slot); g.slot = was; return r; }, setSlot, tugGo, addGo, pullGo, putBack, record: recordRow, dial(v) { G().tug = v; render(); },
-    submit, helpNow, tryUnlock, setFitb(k, v) { G().fitb[k] = String(v); render(); }, finish() { const g = G(); if (L.fitbCheck(g.rec, g.fitb).ok) { g.finding = fitbText(g.fitb).join(" "); g.findingDone = true; render(); } }, coachGo() { const g = G(); for (const t of L.CK_TYPES) g.coached[t] = true; g.showHow = ""; render(); }, checkDots, compareDots, dotPad, enGo0, enCheck1, enCheck2, toggleCloud, question: qOf, state: G, stepId, handIn, len: LEN, canPick: (z, s) => allowPick(z, s || G().slot), renderStep: () => render() };
+    jump, submit, helpNow, tryUnlock, setFitb(k, v) { G().fitb[k] = String(v); render(); }, finish() { const g = G(); if (L.fitbCheck(g.rec, g.fitb).ok) { g.finding = fitbText(g.fitb).join(" "); g.findingDone = true; render(); } }, coachGo() { const g = G(); for (const t of L.CK_TYPES) g.coached[t] = true; g.showHow = ""; render(); }, checkDots, compareDots, dotPad, enGo0, enCheck1, enCheck2, toggleCloud, question: qOf, state: G, stepId, handIn, len: LEN, canPick: (z, s) => allowPick(z, s || G().slot), renderStep: () => render() };
   return { atombench: true, hooks: undefined, hk: hooks, sheet, step, refresh, draw: () => {}, station, canOpen: () => live(), showTab: () => {}, hintPicture: () => null, guide, key, print: () => [], record, questState, visible: () => true, unlocked: () => true,
     syncSources: () => {}, answered: () => [], evidence: () => [], recordComplete: () => true, renderPrelab, renderIntro, text: (k) => U[k] || "", holding: () => false, clock: { huddle1AtMin: 999, huddle2AtMin: 999 }, bottles: [], huddle: (n, hx) => hx.finish(), panel: () => ({ title: "", items: [] }),
     controls: h("div", { id: "abControls" }), demo };

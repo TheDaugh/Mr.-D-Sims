@@ -1,5 +1,6 @@
 // Bench + lab sheet for Lab 1. Chemistry comes from the engine and content files, never from this file.
 import { buildWorld, newContainer, add, advance, heat, conductivity, describe, dissolvedGrams, massAccounting } from "../engine/sim.js";
+import { createDemoCursor } from "../../../../shared/virtual-lab/democursor.js";
 import { fingerprint } from "../engine/lab1.js";
 import { Log, downloadJSON } from "../../../../shared/virtual-lab/log.js";
 import { createRenderer, SLOTS } from "./render.js";
@@ -1006,6 +1007,7 @@ function start(speciesData, reactionData, lab, roomDef, hazardData, modeInfo, re
   dlg("dlgMicro").addEventListener("close", () => micro.close());
 
   // scripted demo: runs on the real room and bench, then restores the student's own state
+  const dcur = createDemoCursor($("#stage"));
   const demoApi = {
     demo: { running: false, stop() {} }, kind: KIND ? fl : null, flame: FL && !KIND ? { fl, openNb: (t) => openFlNb(t), closeNb: () => closeDlg("dlgNotebook"), state: () => S.flame, act: { fresh: () => fl.fresh(), dip: (id) => fl.dipIn(id), hold: () => fl.holdStart(), step: (t) => fl.step(t) } } : null, heat: HEAT, scat: SCAT ? scat : null, openScatter: () => openScatter(), closeScatter: () => closeDlg("dlgNotebook"), openScope: () => { openScatter(); }, scope: SCAT ? scat.scope : null,
     freeze() {
@@ -1022,10 +1024,11 @@ function start(speciesData, reactionData, lab, roomDef, hazardData, modeInfo, re
     },
     thaw({ snap, extra }) {
       demoApi.removePractice(); visited.clear(); restore(snap, true); S.feed = extra.feed; renderFeed();
-      S.demo = false; demoApi.demo.running = false; $("#demoBar").hidden = true; document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+      S.demo = false; demoApi.demo.running = false; $("#demoBar").hidden = true; dcur.hide(); document.querySelectorAll("dialog[open]").forEach((d) => d.close());
       { const n = log.events.length; setView(extra.view); if (KIND) log.events.length = n; }   // putting the view back is not the student's action: the lab from another folder keeps its log exactly as it was
       renderPPE(); renderInv(); renderControls(); syncUnit(); qsig = "";
     },
+    point: (t, o) => dcur.point(t, o), keys: (t) => dcur.keys(t),
     caption(n, text) { $("#demoBar").hidden = false; $("#demoText").textContent = `Demo ${n} of ${KIND ? KIND.demoTotal : HEAT ? 10 : SCAT ? 9 : 9} · ${text}`; },
     walk: (d) => walk(d[0], d[1]), interact: () => interact(facingTile(room, P)), closePanel, togglePPE, take,
     addPractice() {
