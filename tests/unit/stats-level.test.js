@@ -1,13 +1,13 @@
 // Level check scoring (stats/shared/checker/level.js): simulated students of known ability should land in their own level.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { eap, B, scale, levelOf } from "../../stats/shared/checker/level.js";
+import { eap, B, scale, levelOf, pickBand } from "../../stats/shared/checker/level.js";
 
 function simulate(trueT, n = 20, seed = 1) {
   let s = seed; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
   const resp = [];
   for (let i = 0; i < n; i++) {
-    const t = eap(resp), band = [1, 2, 3, 4].reduce((a, b) => Math.abs(B[b] - t) < Math.abs(B[a] - t) ? b : a, 1), c = i % 2 ? 0.25 : 0;
+    const band = pickBand(eap(resp), [1, 2, 3, 4]), c = i % 2 ? 0.25 : 0;
     const p = c + (1 - c) / (1 + Math.exp(-(trueT - B[band])));
     resp.push({ b: B[band], c, ok: r() < p });
   }
@@ -27,4 +27,9 @@ test("simulated students land near their true ability on average", () => {
     const mean = sum / 60;
     assert.ok(Math.abs(mean - trueT) < 0.6, `true ${trueT}, mean estimate ${mean.toFixed(2)}`);
   }
+});
+test("questions are picked one step easy, so a typical student gets most of them right", () => {
+  assert.equal(pickBand(0.5, [1, 2, 3, 4]), 2);    // an on-target student is mostly asked band 2
+  assert.equal(pickBand(-1.5, [1, 2, 3]), 1);
+  assert.equal(pickBand(3, [1, 2, 3]), 3);         // no star rung: the top band it has
 });

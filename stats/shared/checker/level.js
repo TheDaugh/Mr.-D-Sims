@@ -8,6 +8,10 @@
    Model: 3-parameter logistic, P(right) = c + (1 - c) / (1 + e^-(θ - b)), c = 1 / options for multiple choice, 0 for typed.
    Band difficulty b: 1 = -1.5, 2 = -0.5, 3 = 0.5, 4 (star) = 1.5. Estimates are EAP on a grid with a normal prior.
    Scale: 200 + 20θ, clamped 140-260, so each band is 20 points and the regular-level standard (band 3) sits at 210.
+   Questions are picked one step easy (Ian, 2026-12-04): the band nearest θ - 1, so a student gets about 3 in 4 right, not 1 in 2.
+   Student end screen (Ian, 2026-12-04): can-do statements and one next step only; no number, level word or bar, because the
+   class sits at one table and low students should not be ranked. The number, levels and "up from last time" are behind
+   today's MrD.codes.override() ("For your teacher"), and in #key. A rise since the last level check is told to the student.
    No feedback during the check (a hint would change what is measured); "I don't know yet" counts as a miss, not a guess.
    Locked mode from the Begin click (shared/lock.js). #key: answers, band and the live estimate on every question. */
 import { h, shuffle } from "./util.js";
@@ -15,6 +19,9 @@ import { h, shuffle } from "./util.js";
 export const B = { 1: -1.5, 2: -0.5, 3: 0.5, 4: 1.5 };
 export const LEVELS = [[-Infinity, "Starting"], [-1.5, "Building"], [-0.5, "Nearly there"], [0.5, "On target"], [1.5, "Beyond"]];
 const GRID = Array.from({ length: 121 }, (_, i) => -4 + i / 15);
+export const EASY = 1;
+/* the band nearest θ - EASY, among the bands a target has */
+export const pickBand = (t, have) => have.reduce((best, b) => Math.abs(B[b] - (t - EASY)) < Math.abs(B[best] - (t - EASY)) ? b : best, have[0]);
 export const scale = (t) => Math.max(140, Math.min(260, Math.round(200 + 20 * t)));
 export const levelOf = (t) => LEVELS.filter(([cut]) => t >= cut).pop()[1];
 const p3 = (t, b, c) => c + (1 - c) / (1 + Math.exp(-(t - b)));
@@ -45,8 +52,7 @@ export function run(LV) {
   const thetaOf = (tid) => eap(ST.resp.filter(r => r.target === tid), overall(), 0.8);
   /* the band whose difficulty is nearest the estimate, among bands this target has */
   function bandFor(tg) {
-    const t = thetaOf(tg.id), have = Object.keys(tg.types).map(Number).filter(b => tg.types[b].length);
-    return have.reduce((best, b) => Math.abs(B[b] - t) < Math.abs(B[best] - t) ? b : best, have[0]);
+    return pickBand(thetaOf(tg.id), Object.keys(tg.types).map(Number).filter(b => tg.types[b].length));
   }
   /* rounds go through every target once, in a fresh order each round */
   function nextTarget() {
@@ -65,7 +71,7 @@ export function run(LV) {
     if (ST.resp.length >= LEN) { ST.ended = true; save(); return finish(); }
     const tg = nextTarget(), band = bandFor(tg), T = shuffle(tg.types[band].slice())[0];
     const q = T.make(Math.min(band, 3)); window.__lvQ = q;
-    header("Answer what you can. There are no hints and no right or wrong marks until the end. If you do not know, say so.");
+    header("Answer what you can. There are no hints and no right or wrong marks. If you do not know, say so.");
     const card = h("div", { class: "card" }), c = T.input === "mc" ? 1 / q.opts.length : 0;
     (Array.isArray(q.pic) ? q.pic : q.pic ? [q.pic] : []).filter(Boolean).forEach(n => card.append(n));
     card.append(h("div", { class: "q" }, q.text));
@@ -113,23 +119,63 @@ export function run(LV) {
     return svg;
   }
 
+  /* each student's earlier level checks, kept on this device: { id: [{ lesson, day, score }] } */
+  const HKEY = "lv:history";
+  const hist = () => { try { return JSON.parse(localStorage.getItem(HKEY)) || {}; } catch (e) { return {}; } };
+  function lastTime() { const H = hist()[ST.id] || []; return H.filter(x => !(x.lesson === LV.id && x.day === MrD.bell.dayKey())).pop() || null; }
+  function remember(score) {
+    if (KEY) return; const H = hist(), L = (H[ST.id] = H[ST.id] || []), day = MrD.bell.dayKey();
+    const i = L.findIndex(x => x.lesson === LV.id && x.day === day), rec = { lesson: LV.id, title: LV.title, day, score };
+    if (i >= 0) L[i] = rec; else L.push(rec);
+    try { localStorage.setItem(HKEY, JSON.stringify(H)); } catch (e) { }
+  }
+
+  /* what the student sees: what they showed they can do, and one next step */
+  function studentResult(t) {
+    const rows = LV.targets.map(tg => ({ tg, i: LEVELS.findIndex(L => L[1] === levelOf(thetaOf(tg.id))), tt: thetaOf(tg.id) }));
+    /* claim a band only where the estimate says about 3 in 4 right there (θ ≥ b + 1); "Building" still gets the first, earned */
+    const can = rows.filter(r => r.i >= 1).map(r => r.tg.can[Math.min(Math.max(1, [1, 2, 3, 4].filter(k => r.tt >= B[k] + 1).length), r.tg.can.length) - 1]);
+    const low = rows.slice().sort((p, q) => p.tt - q.tt)[0], prev = lastTime(), up = prev && scale(t) > prev.score;
+    const card = h("div", { class: "card" }, h("h3", {}, "What you showed today"));
+    if (can.length) card.append(h("ul", { style: "list-style:none;padding-left:0;font-size:1.1em;line-height:1.8" }, ...can.map(c => h("li", {}, "✔ You can " + c + "."))));
+    else card.append(h("p", {}, "You worked through every question. Your teacher will pick your next step with you."));
+    if (up) card.append(h("p", { class: "fb ok" }, "You are up from last time. Keep going."));
+    card.append(h("h3", {}, "Your next step"), h("p", {}, low.tg.next[Math.max(0, low.i)]));
+    return card;
+  }
+  /* what the teacher sees: the number, the level, the bar and each target */
+  function teacherResult(t) {
+    const prev = lastTime(), wrap = h("div");
+    wrap.append(h("div", { class: "card", style: "text-align:center" },
+      h("div", { class: "sub" }, "Stats Level"),
+      h("div", { style: "font-size:3.2em;font-weight:700;line-height:1.1" }, String(scale(t))),
+      h("div", { style: "font-size:1.3em;margin-bottom:.4em" }, levelOf(t)), scaleBar(t),
+      h("p", { class: "sub" }, prev ? `Last level check (${prev.title}, ${prev.day}): ${prev.score}.` : "No earlier level check on this computer."),
+      h("p", { class: "sub" }, `Right first time: ${ST.resp.filter(r => r.ok).length} of ${ST.resp.length}, at mostly easier-than-estimate questions (the check aims for about 3 in 4).`)));
+    const rows = LV.targets.map(tg => {
+      const tt = thetaOf(tg.id), lv = levelOf(tt), i = LEVELS.findIndex(L => L[1] === lv), mine = ST.resp.filter(r => r.target === tg.id);
+      return h("tr", {}, h("td", {}, h("b", {}, tg.name), h("div", { class: "sub" }, tg.lt)), h("td", {}, `${lv} (${scale(tt)})`), h("td", {}, mine.map(r => r.band + (r.ok ? "✔" : r.idk ? "?" : "✖")).join(" ")), h("td", {}, tg.next[i]));
+    });
+    wrap.append(h("div", { class: "card" }, h("h3", {}, "By learning target"),
+      h("table", { class: "sum" }, h("tr", {}, h("th", {}, "Target"), h("th", {}, "Level"), h("th", {}, "Band and result"), h("th", {}, "Next step")), ...rows)));
+    return wrap;
+  }
+
   function finish() {
     if (lockArmed) { LessonLock.finish(); lockArmed = false; }
     const t = overall();
     header();
-    app.append(h("div", { class: "card", style: "text-align:center" },
-      h("div", { class: "sub" }, "Your Stats Level"),
-      h("div", { style: "font-size:3.2em;font-weight:700;line-height:1.1" }, String(scale(t))),
-      h("div", { style: "font-size:1.3em;margin-bottom:.4em" }, levelOf(t)),
-      scaleBar(t),
-      h("p", { class: "sub" }, "This is not a grade. It shows where your understanding is today, and it moves as you learn. 210 means you are on target for the unit.")));
-    const rows = LV.targets.map(tg => {
-      const tt = thetaOf(tg.id), lv = levelOf(tt), i = LEVELS.findIndex(L => L[1] === lv);
-      return h("tr", {}, h("td", {}, h("b", {}, tg.name), h("div", { class: "sub" }, tg.lt)), h("td", {}, lv), h("td", {}, tg.next[i]));
-    });
-    app.append(h("div", { class: "card" }, h("h3", {}, "By learning target"),
-      h("table", { class: "sum" }, h("tr", {}, h("th", {}, "Target"), h("th", {}, "Level"), h("th", {}, "Next step")), ...rows)));
-    record(t);
+    app.append(studentResult(t));
+    const host = h("div");
+    if (KEY) host.append(teacherResult(t));
+    else {
+      const inp = h("input", { type: "password", inputmode: "numeric", "aria-label": "Teacher code" }), msg = h("span", { class: "sub" });
+      const open = () => { if (String(inp.value).trim() === String(MrD.codes.override())) host.replaceChildren(teacherResult(t)); else msg.textContent = " Not the code."; };
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") open(); });
+      host.append(h("details", { class: "card" }, h("summary", {}, "For your teacher"), h("div", { class: "row" }, inp, h("button", { class: "btn ghost", onclick: open }, "Show"), msg)));
+    }
+    app.append(host);
+    record(t); remember(scale(t));
   }
   function record(t) {
     if (KEY || !ST.resp.length || ST.recorded) return;
@@ -146,7 +192,7 @@ export function run(LV) {
     if (!deskEl) {
       const tbl = (head, rows) => h("table", {}, h("tr", {}, ...head.map(x => h("th", {}, x))), ...rows.map(r => h("tr", {}, ...r.map(c => h("td", {}, String(c))))));
       deskEl = h("details", { class: "card kt", id: "keydesk" }, h("summary", {}, h("b", {}, "Teacher key: how the level is worked out")),
-        h("p", {}, `${LEN} questions, ${LV.perTarget} per target, about 20-25 minutes. Each answer updates an ability estimate; the next question for that target is the band nearest it. No hints or marks until the end; "I don't know yet" counts as a miss. A two-choice question counts for less, because a guess is right half the time.`),
+        h("p", {}, `${LEN} questions, ${LV.perTarget} per target, about 20-25 minutes. Each answer updates an ability estimate; the next question for that target is one step easier than the estimate, so students get about 3 in 4 right. Students see only can-do statements and a next step; the number is behind "For your teacher" (today's unlock code). No hints or marks until the end; "I don't know yet" counts as a miss. A two-choice question counts for less, because a guess is right half the time.`),
         h("p", {}, h("b", {}, "Unlock code: "), MrD.codes.override()),
         tbl(["Level", "Stats Level", "Roughly means"], [["Starting", "below 170", "Band 1 items are still shaky"], ["Building", "170-189", "Band 1 solid, band 2 about half"], ["Nearly there", "190-209", "Band 2 solid, band 3 about half"], ["On target", "210-229", "Band 3 (the test's form) about half or better"], ["Beyond", "230+", "Star (extension) items about half or better"]]),
         tbl(["Target", "Band 1", "Band 2", "Band 3", "Star"], LV.targets.map(tg => [tg.name, ...[1, 2, 3, 4].map(b => (tg.types[b] || []).map(T => T.title).join(", ") || "-")])));
@@ -160,7 +206,7 @@ export function run(LV) {
     header(); app.replaceChildren();
     const idHost = h("div"), msg = h("p", { class: "pesMsg no" }), btn = h("button", { class: "btn big", id: "bBegin", disabled: "" }, ST.started ? "Continue →" : "Begin →");
     app.append(h("div", { class: "card", id: "start" }, h("h2", {}, LV.title), h("p", {}, LV.intro),
-      h("p", {}, `${LEN} questions. The questions change with your answers: they get harder when you are right and easier when you are not, so everyone gets some hard ones. You will not see right or wrong until the end. Then you get your Stats Level.`),
+      h("p", {}, `${LEN} questions. The questions change with your answers: they get harder when you are right and easier when you are not. You will not see right or wrong. At the end you see what you showed you can do, and your next step.`),
       clk().lockOn && NOLOCK !== LessonLock.offCode() ? h("p", {}, h("b", {}, "This runs full screen. Leaving it is counted.")) : null, idHost, btn, msg));
     const askId = MrD.ids.ask(idHost, { id: ST.id, period: ST.period, onChange: (i) => { btn.disabled = !i.valid; msg.textContent = ""; } });
     btn.onclick = () => {
