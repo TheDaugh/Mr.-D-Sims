@@ -2,6 +2,15 @@
 
 Update this at the end of every session. Newest entry first.
 
+## 2026-12-04: Day 5 springs trailer and two board sims (branch `physics-forces-day5-trailer-sim`)
+
+- Ian asked for a very exaggerated myth-buster trailer for Day 5, and a whiteboard simulation based on what the springs board already had: a spring with its graph, then the connected spring system.
+- `physics/springs-trailer.html`: 80 s, pixel opener to full resolution and back to pixels for the title card. Myth "twice the stretch, twice the pull", bricks, then a bowling ball, anvil, piano, cow and elephant, a straight-line graph, one more elephant snaps it (elastic limit), CONFIRMED and BUSTED stamps, "A spring is a force meter." Hub card in `physics/sims.js`, teacher row in `teacher/index.html`.
+- Springs board now has 8 frames. Frame 6: hanging mass on a spring (mass slider, spring choice, Record) drawing the F-vs-x graph live. Frame 7: Day 4 cart and hanging mass with a spring in the rope, Release shows the held stretch mg/k shrink to T/k once it moves. The board app got a small sim layer (`sim-*` element ids patched without touching student ink; panel above the frame buttons). Service-worker cache bumped in physics, chemistry and stats.
+- Checks run: trailer every-frame run 0 to 80 s every 0.25 s (no throws), 40+ stills viewed, controls (play, +5, pause stays paused, back while paused, scrubber drag, arrow key), offline audio render (80 s, not silent; not listened to). Board frames 6 and 7 driven in Chromium (sliders, Record, Release).
+- Not run or not verified: listening to the audio; the live site (not reachable from the sandbox). `tests/lesson-board.e2e.js` always fails one check on a Chromium "unload" message, which was true before this change.
+- Not on the site until Ian merges.
+
 ## 2026-12-04: Level Check for stats 4.1 to 4.3, a new adaptive scaled-score format (branch `stats-level-check-4-1-4-3`)
 
 - Ian asked for a concept checker for 4.1-4.3 that is not graded on right/wrong but gives a level, like the elementary-school online tests (MAP / i-Ready), with questions tied to learning targets and changing with how the student is scoring. Not linked from the hub on purpose: Ian does not want it published for students yet. Direct URL only once merged: `stats/unit-4-two-variable/level-4-1-4-3.html`.

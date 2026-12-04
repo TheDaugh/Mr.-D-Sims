@@ -121,6 +121,8 @@ Four parts (systems, a table and a hanging mass, the Atwood machine, friction on
 | Cornell notes | `day-05-springs-notes.docx`, `day-05-springs-notes-key.docx`, previews `.pdf`; source `src/day-05-notes/` (`python3 figs.py`, then `node make.js` and `node make.js key`) |
 | Lesson board | `physics/whiteboard/index.html#lesson=springs` (`tools/whiteboard/src/lessons/physics-springs.js`) |
 | Board script | `day-05-springs-board-script.pdf` (source `.tex`, xelatex) |
+| Trailer | `physics/springs-trailer.html` (80 s, pure canvas, `#key` jumps scenes): the myth "twice the stretch, twice the pull", bricks to elephant, one more elephant snaps the spring |
+| Board sims | `#lesson=springs&frame=6` (hanging mass on a spring with the force-stretch graph and a Record button) and `frame=7` (the Day 4 cart with a spring in the rope: Release and watch the spring shorten). Sim panel code is in `tools/whiteboard/src/app.jsx`, motion in `SIM` at the end of `physics-springs.js` |
 
 Four parts (Hooke's law, k from a graph, a hanging mass, a spring in a system), a check at the foot of each, an exit check and a summary. Part 4 puts a spring in the Day 4 carts' rope, so the spring reads the tension students already found. Numbers: 80 N/m and 0.15 m (12 N); 3 N per 0.025 m (120 N/m); 0.60 kg on it (0.049 m); a 200 N/m spring in the carts' rope (0.020 m). The exit uses 250 N/m, 80 N/m and 0.50 kg. None is a test number. The elevator spring scale (the 3.14 stretch) is only an "ahead" question in the script.
 
