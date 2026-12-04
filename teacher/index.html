@@ -61,7 +61,7 @@ tr.stuck td{background:rgba(184,59,36,.15)}tr.idle td{color:var(--muted)}tr.done
   <section class="card" style="margin-bottom:14px"><h2>Student IDs</h2>
     <p class="hint">Paste your roster, one student per line: <code>Name, period</code> (or paste two spreadsheet columns). Each ID is made from the name and period with a secret that stays in this browser, so nobody can work an ID back to a name without it. Print the cards, hand them out, and grade by ID. <b>Download the backup</b> and keep it somewhere safe: without it you cannot read IDs back.</p>
     <div class="row"><textarea id="ids-in" rows="5" style="width:min(420px,100%)" placeholder="Jane Smith, 3&#10;Sam Lee, 3" aria-label="Roster"></textarea></div>
-    <div class="row"><button class="p" id="ids-make" type="button">Make IDs</button><button id="ids-csv" type="button" disabled>Download CSV</button><button id="ids-print" type="button" disabled>Print ID cards</button><button id="ids-backup" type="button">Download backup</button><label class="hint">Restore backup <input id="ids-restore" type="file" accept="application/json"></label></div>
+    <div class="row"><button class="p" id="ids-make" type="button">Add students</button><button id="ids-csv" type="button" disabled>Download CSV</button><button id="ids-print" type="button" disabled>Print ID cards</button><button id="ids-backup" type="button">Download backup</button><label class="hint">Restore backup <input id="ids-restore" type="file" accept="application/json"></label></div>
     <p class="hint" id="ids-msg" role="status"></p>
     <div style="overflow-x:auto"><table id="ids-out" hidden></table></div>
     <div class="row"><input id="ids-q" type="text" placeholder="Look up an ID, e.g. K7Q-4M2" style="width:240px" aria-label="ID to look up"><button id="ids-find" type="button">Who is this?</button><span id="ids-who" class="hint"></span></div>
@@ -182,8 +182,11 @@ tr.stuck td{background:rgba(184,59,36,.15)}tr.idle td{color:var(--muted)}tr.done
   function msg(t,bad){$("ids-msg").textContent=t;$("ids-msg").style.color=bad?"var(--bad)":""}
   $("ids-make").onclick=function(){
     var rows=ID.parseRoster($("ids-in").value);if(!rows.length){msg("Add at least one line like: Jane Smith, 3",true);return}
-    var had=!!ID.getSecret(),sec=ID.ensureSecret();
-    ID.deriveRoster(rows,sec).then(function(t){table=t;ID.setRoster(t);show();msg(t.length+" IDs made."+(had?"":" A new secret was created in this browser. Download the backup now."))})
+    // add to the saved roster, never replace it; old students come first so their IDs never change
+    function key(r){return(r.name+"|"+r.period).toLowerCase().replace(/\s+/g," ").trim()}
+    var seen={},all=[];table.concat(rows).forEach(function(r){var k=key(r);if(!seen[k]){seen[k]=1;all.push({name:r.name,period:r.period})}});
+    var added=all.length-table.length,had=!!ID.getSecret(),sec=ID.ensureSecret();
+    ID.deriveRoster(all,sec).then(function(t){table=t;ID.setRoster(t);show();$("ids-in").value="";msg(added+" added, "+t.length+" students saved. Download the backup now so you have them on any computer."+(had?"":" (A new secret was made in this browser.)"))})
       .catch(function(e){msg(e.message,true)});
   };
   function save(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
