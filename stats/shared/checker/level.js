@@ -1,0 +1,192 @@
+/* Stats level check: an adaptive, scaled-score concept check (the MAP / i-Ready shape), in stats/shared/checker/.
+   Not graded on right/wrong. Each answer moves an ability estimate; the next question is picked near that estimate, per
+   learning target; the end screen gives a scaled "Stats Level" (140-260, 210 = on target) and a level per target.
+   A page loads the shared classic scripts (as a practice checker does), then:
+     import { run } from "../shared/checker/level.js"; import LV from "./checker/level-4-1-4-3.js"; run(LV);
+   LV = { id, title, intro, perTarget, targets:[{ id, name, lt, types:{1:[type],2:[...],3:[...],4:[...]}, next:[5 strings] }] }
+     type = a checker type: { title, input:"num"|"mc", unit?, tol?, make(band) -> { pic?, text, answer, opts? } }; band 4 types are made at 3.
+   Model: 3-parameter logistic, P(right) = c + (1 - c) / (1 + e^-(θ - b)), c = 1 / options for multiple choice, 0 for typed.
+   Band difficulty b: 1 = -1.5, 2 = -0.5, 3 = 0.5, 4 (star) = 1.5. Estimates are EAP on a grid with a normal prior.
+   Scale: 200 + 20θ, clamped 140-260, so each band is 20 points and the regular-level standard (band 3) sits at 210.
+   No feedback during the check (a hint would change what is measured); "I don't know yet" counts as a miss, not a guess.
+   Locked mode from the Begin click (shared/lock.js). #key: answers, band and the live estimate on every question. */
+import { h, shuffle } from "./util.js";
+
+export const B = { 1: -1.5, 2: -0.5, 3: 0.5, 4: 1.5 };
+export const LEVELS = [[-Infinity, "Starting"], [-1.5, "Building"], [-0.5, "Nearly there"], [0.5, "On target"], [1.5, "Beyond"]];
+const GRID = Array.from({ length: 121 }, (_, i) => -4 + i / 15);
+export const scale = (t) => Math.max(140, Math.min(260, Math.round(200 + 20 * t)));
+export const levelOf = (t) => LEVELS.filter(([cut]) => t >= cut).pop()[1];
+const p3 = (t, b, c) => c + (1 - c) / (1 + Math.exp(-(t - b)));
+/* EAP estimate from responses [{ b, c, ok }] with prior N(m, s) */
+export function eap(resp, m = -0.5, s = 1.2) {
+  let num = 0, den = 0;
+  for (const t of GRID) {
+    let w = Math.exp(-((t - m) ** 2) / (2 * s * s));
+    for (const r of resp) { const p = p3(t, r.b, r.c); w *= r.ok ? p : 1 - p; }
+    num += w * t; den += w;
+  }
+  return den ? num / den : m;
+}
+
+export function run(LV) {
+  const KEY = MrD.isKey(), NOLOCK = (/nolock=(\d+)/.exec(location.hash) || [])[1];
+  const $ = (i) => document.getElementById(i), app = $("app");
+  addEventListener("hashchange", () => location.reload());
+  const SKEY = "lv:" + LV.id + ":" + MrD.bell.dayKey(), LEN = LV.targets.length * LV.perTarget;
+  const clk = () => MrD.bell.clock("stats");
+  let ST = null, lockArmed = false;
+  const fresh = () => ({ id: "", period: "", started: false, ended: false, resp: [], order: [], t0: Date.now() });
+  const save = () => { if (KEY) return; try { localStorage.setItem(SKEY, JSON.stringify(ST)); } catch (e) { } if (lockArmed) LessonLock.save(0, false, null); };
+  const load = () => { try { return JSON.parse(localStorage.getItem(SKEY)); } catch (e) { return null; } };
+
+  const overall = () => eap(ST.resp);
+  /* a target's estimate leans on the overall one until that target has its own answers */
+  const thetaOf = (tid) => eap(ST.resp.filter(r => r.target === tid), overall(), 0.8);
+  /* the band whose difficulty is nearest the estimate, among bands this target has */
+  function bandFor(tg) {
+    const t = thetaOf(tg.id), have = Object.keys(tg.types).map(Number).filter(b => tg.types[b].length);
+    return have.reduce((best, b) => Math.abs(B[b] - t) < Math.abs(B[best] - t) ? b : best, have[0]);
+  }
+  /* rounds go through every target once, in a fresh order each round */
+  function nextTarget() {
+    while (ST.order.length <= ST.resp.length) ST.order.push(...shuffle(LV.targets.map(t => t.id)));
+    return LV.targets.find(t => t.id === ST.order[ST.resp.length]);
+  }
+
+  function header(sub) {
+    app.replaceChildren(); window.scrollTo(0, 0);
+    $("chips").replaceChildren(h("span", { class: "chip" }, ST.ended ? "Finished" : `Question ${Math.min(ST.resp.length + 1, LEN)} of ${LEN}`),
+      lockArmed ? h("span", { class: "chip" }, "🔒 exits " + LessonLock.stats().total) : "");
+    app.append(h("h2", {}, LV.title)); if (sub) app.append(h("p", { class: "sub" }, sub));
+  }
+
+  function ask() {
+    if (ST.resp.length >= LEN) { ST.ended = true; save(); return finish(); }
+    const tg = nextTarget(), band = bandFor(tg), T = shuffle(tg.types[band].slice())[0];
+    const q = T.make(Math.min(band, 3)); window.__lvQ = q;
+    header("Answer what you can. There are no hints and no right or wrong marks until the end. If you do not know, say so.");
+    const card = h("div", { class: "card" }), c = T.input === "mc" ? 1 / q.opts.length : 0;
+    (Array.isArray(q.pic) ? q.pic : q.pic ? [q.pic] : []).filter(Boolean).forEach(n => card.append(n));
+    card.append(h("div", { class: "q" }, q.text));
+    let sent = false;
+    const send = (v) => {
+      if (sent) return; sent = true;
+      const ok = v !== null && (T.input === "num" ? Math.abs(+v - +q.answer) <= (q.tol != null ? q.tol : T.tol || 0) + 1e-9 : String(v) === String(q.answer));
+      ST.resp.push({ target: tg.id, type: T.title, band, b: B[band], c, ok, idk: v === null, at: Date.now() }); save();
+      card.querySelectorAll("button,input").forEach(x => x.disabled = true);
+      setTimeout(ask, 350);
+    };
+    if (T.input === "num") {
+      const inp = h("input", { type: "number", inputmode: "decimal", step: "any", "aria-label": "Your answer" }), go = h("button", { class: "btn" }, "Submit");
+      go.onclick = () => { if (inp.value.trim() !== "") send(inp.value); };
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") go.click(); });
+      card.append(h("div", { class: "row" }, inp, T.unit ? h("b", {}, T.unit) : null, go)); setTimeout(() => inp.focus(), 0);
+    } else q.opts.forEach(o => card.append(h("button", { class: "opt", onclick: () => send(String(o)) }, String(o))));
+    card.append(h("div", { class: "row" }, h("button", { class: "btn ghost", onclick: () => send(null) }, "I don't know yet")));
+    if (KEY) {
+      const t = overall();
+      card.append(h("div", { class: "keyline" }, h("b", {}, `KEY (${tg.name}, band ${band}${band === 4 ? " star" : ""}) `), String(q.answer) + (T.unit || "")),
+        h("div", { class: "keyline" }, `Estimate now: ${scale(t)} (${levelOf(t)}). This target: ${scale(thetaOf(tg.id))}.`),
+        h("div", { class: "row" }, h("button", { class: "btn ghost", onclick: () => send(String(q.answer)) }, "Answer right (key)"),
+          h("button", { class: "btn ghost", onclick: () => send(null) }, "Answer wrong (key)")));
+    }
+    app.append(card);
+    if (KEY) keyDesk();
+  }
+
+  /* a 140-260 bar with the five level zones and a marker */
+  function scaleBar(t) {
+    const W = 520, x = (s) => 10 + (s - 140) / 120 * (W - 20), zones = [140, 170, 190, 210, 230, 260], fill = ["#f3d1d1", "#f6e3c4", "#f2efc0", "#cfe8cf", "#c9ddf3"];
+    const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", `0 0 ${W} 74`); svg.setAttribute("style", "width:100%;max-width:560px"); svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", `Stats Level ${scale(t)}, ${levelOf(t)}`);
+    const el = (tag, a, txt) => { const e = document.createElementNS(ns, tag); Object.entries(a).forEach(([k, v]) => e.setAttribute(k, v)); if (txt != null) e.textContent = txt; svg.append(e); };
+    for (let i = 0; i < 5; i++) {
+      el("rect", { x: x(zones[i]), y: 22, width: x(zones[i + 1]) - x(zones[i]), height: 20, fill: fill[i] });
+      el("text", { x: (x(zones[i]) + x(zones[i + 1])) / 2, y: 58, "font-size": 11, "text-anchor": "middle" }, LEVELS[i][1]);
+    }
+    zones.forEach(z => el("text", { x: x(z), y: 72, "font-size": 9, "text-anchor": "middle", fill: "#666" }, z));
+    const s = scale(t);
+    el("path", { d: `M${x(s)} 20 l-7 -12 h14 z`, fill: "#222" });
+    el("rect", { x: x(s) - 1.5, y: 20, width: 3, height: 24, fill: "#222" });
+    return svg;
+  }
+
+  function finish() {
+    if (lockArmed) { LessonLock.finish(); lockArmed = false; }
+    const t = overall();
+    header();
+    app.append(h("div", { class: "card", style: "text-align:center" },
+      h("div", { class: "sub" }, "Your Stats Level"),
+      h("div", { style: "font-size:3.2em;font-weight:700;line-height:1.1" }, String(scale(t))),
+      h("div", { style: "font-size:1.3em;margin-bottom:.4em" }, levelOf(t)),
+      scaleBar(t),
+      h("p", { class: "sub" }, "This is not a grade. It shows where your understanding is today, and it moves as you learn. 210 means you are on target for the unit.")));
+    const rows = LV.targets.map(tg => {
+      const tt = thetaOf(tg.id), lv = levelOf(tt), i = LEVELS.findIndex(L => L[1] === lv);
+      return h("tr", {}, h("td", {}, h("b", {}, tg.name), h("div", { class: "sub" }, tg.lt)), h("td", {}, lv), h("td", {}, tg.next[i]));
+    });
+    app.append(h("div", { class: "card" }, h("h3", {}, "By learning target"),
+      h("table", { class: "sum" }, h("tr", {}, h("th", {}, "Target"), h("th", {}, "Level"), h("th", {}, "Next step")), ...rows)));
+    record(t);
+  }
+  function record(t) {
+    if (KEY || !ST.resp.length || ST.recorded) return;
+    try {
+      MrD.profile.record({ course: "stats", lesson: LV.id, title: LV.title, first: ST.id, period: ST.period, day: MrD.bell.dayKey(),
+        score: scale(t), level: levelOf(t), targets: Object.fromEntries(LV.targets.map(tg => [tg.id, scale(thetaOf(tg.id))])),
+        items: ST.resp.map(r => ({ skill: r.target, title: r.type, band: r.band, firstTry: true, ok: r.ok })) });
+      ST.recorded = true; save();
+    } catch (e) { }
+  }
+
+  let deskEl = null;
+  function keyDesk() {
+    if (!deskEl) {
+      const tbl = (head, rows) => h("table", {}, h("tr", {}, ...head.map(x => h("th", {}, x))), ...rows.map(r => h("tr", {}, ...r.map(c => h("td", {}, String(c))))));
+      deskEl = h("details", { class: "card kt", id: "keydesk" }, h("summary", {}, h("b", {}, "Teacher key: how the level is worked out")),
+        h("p", {}, `${LEN} questions, ${LV.perTarget} per target, about 20-25 minutes. Each answer updates an ability estimate; the next question for that target is the band nearest it. No hints or marks until the end; "I don't know yet" counts as a miss. A two-choice question counts for less, because a guess is right half the time.`),
+        h("p", {}, h("b", {}, "Unlock code: "), MrD.codes.override()),
+        tbl(["Level", "Stats Level", "Roughly means"], [["Starting", "below 170", "Band 1 items are still shaky"], ["Building", "170-189", "Band 1 solid, band 2 about half"], ["Nearly there", "190-209", "Band 2 solid, band 3 about half"], ["On target", "210-229", "Band 3 (the test's form) about half or better"], ["Beyond", "230+", "Star (extension) items about half or better"]]),
+        tbl(["Target", "Band 1", "Band 2", "Band 3", "Star"], LV.targets.map(tg => [tg.name, ...[1, 2, 3, 4].map(b => (tg.types[b] || []).map(T => T.title).join(", ") || "-")])));
+    }
+    app.append(deskEl);
+  }
+
+  const lockWanted = () => !KEY && !!ST.id && NOLOCK !== LessonLock.offCode() && !!clk().lockOn;
+  function go() { ST.started = true; save(); $("lockres").hidden = true; ask(); }
+  function startCard() {
+    header(); app.replaceChildren();
+    const idHost = h("div"), msg = h("p", { class: "pesMsg no" }), btn = h("button", { class: "btn big", id: "bBegin", disabled: "" }, ST.started ? "Continue →" : "Begin →");
+    app.append(h("div", { class: "card", id: "start" }, h("h2", {}, LV.title), h("p", {}, LV.intro),
+      h("p", {}, `${LEN} questions. The questions change with your answers: they get harder when you are right and easier when you are not, so everyone gets some hard ones. You will not see right or wrong until the end. Then you get your Stats Level.`),
+      clk().lockOn && NOLOCK !== LessonLock.offCode() ? h("p", {}, h("b", {}, "This runs full screen. Leaving it is counted.")) : null, idHost, btn, msg));
+    const askId = MrD.ids.ask(idHost, { id: ST.id, period: ST.period, onChange: (i) => { btn.disabled = !i.valid; msg.textContent = ""; } });
+    btn.onclick = () => {
+      const info = askId.get(); if (!info.valid) return; ST.id = info.id; ST.period = info.period; MrD.ids.setMe(ST.id, ST.period);
+      if (!lockWanted()) return go();
+      LessonLock.enter(ST.id).then(ok => { if (!ok) { msg.textContent = "Full screen did not start. This needs Chrome on your Chromebook. Tell your teacher."; return; } lockArmed = true; go(); });
+    };
+  }
+  function lockResumeCard() {
+    $("lockres").hidden = false;
+    $("lockresTxt").textContent = "You closed the level check. That is lock number " + LessonLock.lockNo() + ". Your teacher needs to see you and give you a code.";
+    const inp = $("lockCode"); inp.focus();
+    const tryIt = () => LessonLock.resume(inp.value).then(r => { if (r === "ok") { lockArmed = true; $("lockMsg").textContent = ""; go(); } else $("lockMsg").textContent = r === "nofs" ? "Full screen did not start. Click again." : "Not the code. Hand up and wait for your teacher."; });
+    $("bUnlock").onclick = tryIt; inp.onkeydown = (e) => { if (e.key === "Enter") tryIt(); };
+  }
+
+  window.__lv = { st: () => ST, overall, thetaOf, LEN };
+  if (KEY) {
+    ST = fresh(); ST.started = true;
+    MrD.teacherBar($("tb"), { course: "stats", lessonId: LV.id, gates: [], teacher: "../teacher.html", root: "../../" });
+    return ask();
+  }
+  LessonLock.init({ id: LV.id, root: app, onChange: () => { } });
+  ST = Object.assign(fresh(), load() || {});
+  const me = MrD.ids.me(); if (me && !ST.id) { ST.id = me.id; ST.period = me.period; }
+  if (NOLOCK !== LessonLock.offCode() && clk().lockOn && LessonLock.pending()) { lockResumeCard(); return; }
+  if (ST.ended) return finish();
+  startCard();
+}
