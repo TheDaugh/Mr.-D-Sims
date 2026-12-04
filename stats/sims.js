@@ -48,7 +48,10 @@
       tags: ["practice day", "locked mode"], teacher: [{ label: "Teacher view (#key)", href: "unit-4-two-variable/practice-4-3-4-4.html#key" }] },
     { type: "lesson", icon: "✅", title: "Practice: 4.5 and 4.6", href: "unit-4-two-variable/practice-4-5-4-6.html",
       blurb: "Concept checker: predict with a line, residuals, fit a line, say the slope, extrapolation and residual plots.",
-      tags: ["practice day", "locked mode"], teacher: [{ label: "Teacher view (#key)", href: "unit-4-two-variable/practice-4-5-4-6.html#key" }] }
+      tags: ["practice day", "locked mode"], teacher: [{ label: "Teacher view (#key)", href: "unit-4-two-variable/practice-4-5-4-6.html#key" }]},
+    { type: "lesson", icon: "📈", title: "Level Check: 4.1 to 4.3", href: "unit-4-two-variable/level-4-1-4-3.html",
+      blurb: "20 questions that change with your answers. At the end you see what you can do and your next step.",
+      tags: ["level check", "locked mode"], teacher: [{ label: "Teacher view (#key)", href: "unit-4-two-variable/level-4-1-4-3.html#key" }] }
   ];
   window.UNITS = [{ id: "unit-3", title: "Unit 3 · The Normal Distribution", blurb: "Guided lessons with hints and a concept sheet at every step. Practice days sit between lessons.", entries: entries }, { id: "unit-3-practice", title: "Unit 3 · Textbook and practice days", blurb: "The chapter to reread at home, and the concept checkers for the days between notes lessons.", entries: unit3practice }, { id: "unit-4", title: "Unit 4 · Two-Variable Data", blurb: "Notes days are on paper. Practice days are concept checkers here.", entries: unit4 }];
 })();
