@@ -220,7 +220,9 @@ window.MRD_BOARD_LESSONS = [
    "2 k from a graph",
    "3 A hanging mass",
    "4 A spring in a system",
-   "5 Exit check"
+   "5 Exit check",
+   "6 Spring sim",
+   "7 Carts sim"
   ]
  },
  {

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Excalidraw, MainMenu, convertToExcalidrawElements, serializeAsJSON, restore } from '@excalidraw/excalidraw';
+import { Excalidraw, MainMenu, CaptureUpdateAction, convertToExcalidrawElements, serializeAsJSON, restore } from '@excalidraw/excalidraw';
 import '@excalidraw/excalidraw/index.css';
 import * as chem from './chem.js';
 import * as stats from './stats.js';
@@ -37,6 +37,8 @@ var buildLibrary = BOARD.lib.buildLibrary, SHELVES = BOARD.lib.SHELVES;
 /* A lesson board is a board with a whole lesson pre-drawn in frames (stats.html#lesson=3.4). It saves under its own key, so the
    plain board and each lesson board never overwrite one another. */
 var LESSONS = { stats: { '3.4': lesson34, '3.5': lesson35, '3.6': lesson36 }, chem: { zeff: lessonZeff, trends: lessonTrends, bonding: lessonBonding, practice3: lessonPractice3, ionic: lessonIonic, formulas: lessonFormulas, practice6: lessonPractice6, covalent: lessonCovalent, naming: lessonNaming, practice9: lessonPractice9 }, physics: { friction: lessonFriction, inclines: lessonInclines, practice3: lessonPhysPractice3, systems: lessonSystems, springs: lessonSprings, practice6: lessonPhysPractice6 } };
+/* A lesson may export SIM = { <frame>: { controls, buttons, step } }: a panel of controls under the board that moves the
+   elements whose ids start with sim- (the springs lesson has two). step(values, state, dt, event) returns { patch, busy }. */
 var LESSON_ID = (location.hash.match(/^#lesson=([\w.]+)/) || [])[1];
 var LESSON = ((LESSONS[window.MRD_BOARD] || {})[LESSON_ID]) || null;
 /* #lesson=<id>&frame=<n> opens the lesson at frame n (teacher/boards.html links straight to a frame). Changing the address
@@ -44,6 +46,7 @@ var LESSON = ((LESSONS[window.MRD_BOARD] || {})[LESSON_ID]) || null;
 var START_FRAME = (location.hash.match(/[&?]frame=(\d+)/) || [])[1];
 START_FRAME = START_FRAME === undefined ? null : Number(START_FRAME);
 window.addEventListener('hashchange', function () { location.reload(); });
+var SIMS = (LESSON && LESSON.SIM) || null;
 var ACTIVE = LESSON ? LESSON.SHELVES.map(function (n) { return SHELVES.filter(function (s) { return s.name === n; })[0]; }).filter(Boolean) : SHELVES;   /* in the lesson's own order */
 var ALL = location.hash === '#all'; /* every stencil laid out in a grid, never saved; for checking and for printing a stencil sheet */
 
@@ -114,9 +117,48 @@ function App() {
     if (LESSON && (START_FRAME !== null || !saved.current)) setTimeout(function () { goFrame(START_FRAME || 0); }, 250);
   }, [show]);
 
+  var raf = useRef(0), simS = useRef({}), simV = useRef({});
+  var [simFrame, setSimFrame] = useState(null);
+  var [simVals, setSimVals] = useState({});
+  function applyPatch(patch) {
+    var api = apiRef.current; if (!api) return;
+    var next = api.getSceneElements().map(function (e) {
+      var p = patch[e.id]; if (!p) return e;
+      var n = Object.assign({}, e, { version: e.version + 1, versionNonce: Math.floor(Math.random() * 2147483647), updated: Date.now() });
+      if (p.x !== undefined) n.x = p.x;
+      if (p.y !== undefined) n.y = p.y;
+      if (p.opacity !== undefined) n.opacity = p.opacity;
+      if (p.pts) { var xs = p.pts.map(function (q) { return q[0]; }), ys = p.pts.map(function (q) { return q[1]; }); n.points = p.pts; n.width = Math.max.apply(null, xs) - Math.min.apply(null, xs); n.height = Math.max.apply(null, ys) - Math.min.apply(null, ys); }
+      if (p.text !== undefined) { n.text = p.text; n.originalText = p.text; n.width = Math.ceil(p.text.length * (e.fontSize || 20) * 0.62); }
+      return n;
+    });
+    api.updateScene({ elements: next, captureUpdate: CaptureUpdateAction.NEVER });
+  }
+  /* run one sim: apply the event once, then keep stepping while it says it is busy */
+  function runSim(frame, ev) {
+    var spec = SIMS && SIMS[frame]; if (!spec) return;
+    var S = simS.current[frame] = simS.current[frame] || {}, last = performance.now(), first = ev;
+    cancelAnimationFrame(raf.current);
+    function tick(now) {
+      var dt = first ? 0 : Math.min(0.03, (now - last) / 1000), r = spec.step(simV.current[frame], S, dt, first);
+      first = undefined; last = now; applyPatch(r.patch);
+      if (r.busy) raf.current = requestAnimationFrame(tick);
+    }
+    tick(performance.now());
+  }
+  function openSim(i) {
+    cancelAnimationFrame(raf.current);
+    if (!SIMS || !SIMS[i]) { setSimFrame(null); return; }
+    if (!simV.current[i]) { simV.current[i] = {}; SIMS[i].controls.forEach(function (c) { simV.current[i][c.key] = c.value; }); }
+    setSimVals(Object.assign({}, simV.current[i])); setSimFrame(i);
+    setTimeout(function () { runSim(i, 'change'); }, 400);
+  }
+  function setVal(i, key, val) { simV.current[i][key] = val; setSimVals(Object.assign({}, simV.current[i])); runSim(i, 'change'); }
+
   /* Lesson boards: jump to a frame (one screen of the lesson). */
   function goFrame(i) {
     var api = apiRef.current; if (!api) return;
+    openSim(i);
     var el = api.getSceneElements().filter(function (e) { return e.id === 'lesson-frame-' + i; })[0];
     if (el) api.scrollToContent(el, { fitToViewport: true, viewportZoomFactor: 0.94, animate: true, duration: 300 });
   }
@@ -232,6 +274,15 @@ function App() {
           <MainMenu.DefaultItems.ChangeCanvasBackground />
         </MainMenu>
       </Excalidraw>
+      {simFrame !== null && SIMS && SIMS[simFrame] && <div className="simpanel" role="group" aria-label="Simulation controls" style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 112, zIndex: 6, whiteSpace: 'nowrap', background: '#fff', border: '2px solid #2f9e44', borderRadius: 10, padding: '8px 14px', display: 'flex', gap: 20, alignItems: 'center', fontSize: 15, boxShadow: '0 2px 8px rgba(0,0,0,.25)' }}>
+        {SIMS[simFrame].controls.map(function (c) {
+          return <label key={c.key} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{c.label}
+            {c.options ? c.options.map(function (o) { return <button key={o} className={simVals[c.key] === o ? 'on' : ''} aria-pressed={simVals[c.key] === o} style={{ padding: '3px 9px', border: '1px solid #2f9e44', borderRadius: 6, background: simVals[c.key] === o ? '#2f9e44' : '#fff', color: simVals[c.key] === o ? '#fff' : '#1e1e1e', cursor: 'pointer' }} onClick={function () { setVal(simFrame, c.key, o); }}>{o}</button>; })
+              : <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><input type="range" aria-label={c.label} min={c.min} max={c.max} step={c.step} value={simVals[c.key] === undefined ? c.value : simVals[c.key]} onChange={function (e) { setVal(simFrame, c.key, Number(e.target.value)); }} /><b style={{ minWidth: 34 }}>{Number(simVals[c.key]).toFixed(c.step < 0.1 ? 2 : 1)}</b></span>}
+          </label>;
+        })}
+        {SIMS[simFrame].buttons.map(function (b) { return <button key={b.label} style={{ padding: '5px 12px', border: '2px solid #1971c2', borderRadius: 6, background: '#e7f5ff', cursor: 'pointer', fontWeight: 700 }} onClick={function () { runSim(simFrame, b.ev); }}>{b.label}</button>; })}
+      </div>}
       {saveErr && <div className="saveerr" role="alert">Not saved: this browser's storage is full or blocked. Use the menu, Save to, so you keep this board.</div>}
       {LESSON && !ALL && <div className="shelves frames" role="toolbar" aria-label="Lesson frames">
         {LESSON.FRAMES.map(function (n, i) { return <button key={n} onClick={function () { goFrame(i); }}>{n}</button>; })}
