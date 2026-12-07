@@ -2,6 +2,13 @@
 
 Update this at the end of every session. Newest entry first.
 
+## 2026-12-04: Physics Forces cycle 1, practice after every notes day and a day-5 quiz (branch `physics-forces-cycle1`)
+
+- Ian: the notes need a clear objective, a hook that works, a method to memorize and practice inside them; the class forgets by day 3, so practice after every day; "quizzes on the 5th day after DI 1 and 2 and practice 1 and 2". His pick: build cycle 1 (friction, inclines) as notes, practice 1, notes, practice 2, quiz.
+- Built: do-now strips for days 2 to 4 (spaced: yesterday, two days ago, earlier), Practice 1 (friction; wet sand and the Egyptian sled) and Practice 2 (inclines; the 1-in-12 wheelchair ramp) sheets, exit slips, key, run sheet, and a 23-point quiz with key. README section; sources in `src/cycle1/`. Every answer recomputed in Python; every page rendered and read.
+- Not built: boards for the two practice days; the rebuilt Day 4 systems notes and the board animations Ian also asked about (still waiting on his go-ahead); the notes-day template (target, hook, method card, practice inside) is not yet applied to Days 1 and 2.
+- Found: the Day 7 commit (quiz, flex sheet, run sheet; f9fd171) is on `physics-forces-day6-scales` on the remote but is not in `main`. Day 6 is in `main`; Day 7 is not live.
+
 ## 2026-12-04: Level Check for stats 4.1 to 4.3, a new adaptive scaled-score format (branch `stats-level-check-4-1-4-3`)
 
 - Ian asked for a concept checker for 4.1-4.3 that is not graded on right/wrong but gives a level, like the elementary-school online tests (MAP / i-Ready), with questions tied to learning targets and changing with how the student is scoring. Not linked from the hub on purpose: Ian does not want it published for students yet. Direct URL only once merged: `stats/unit-4-two-variable/level-4-1-4-3.html`.
