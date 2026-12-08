@@ -31,7 +31,7 @@ function residPlot(L, curved) {
 
 const types = {
   predict: { title: "Predict with the line", sub: "Put x into the line. ŷ is the predicted value.", skill: "stats.4-5.predict", input: "num", tol: 0.05,
-    make(b) { const L = line(b), x = xIn(L, b); return { text: `${L.y} from ${L.x.toLowerCase()}: ${eq(L)}. Predict when x = ${x}.`, answer: yhat(L, x), hint: `Multiply first: ${L.b} × ${x} = ${round(L.b * x, 2)}. Then add ${L.a}.` }; } },
+    make(b) { const L = line(b), x = xIn(L, b); return { text: `${L.y} from ${L.x.toLowerCase().replace("°f", "°F")}: ${eq(L)}. Predict when x = ${x}.`, answer: yhat(L, x), hint: `Multiply first: ${L.b} × ${x} = ${round(L.b * x, 2)}. Then add ${L.a}.` }; } },
   resid: { title: "Find the residual", sub: "residual = actual − predicted", skill: "stats.4-5.residual", input: "num", tol: 0.05,
     make(b) {
       const L = line(b), x = xIn(L, b), p = yhat(L, x), r = b === 1 ? ri(-6, 6) || 3 : round((rnd() - 0.5) * 12, b === 3 ? 1 : 0) || 2, act = round(p + r, 2);
@@ -52,8 +52,8 @@ const types = {
       const right = `For each additional ${L.xs}, the predicted ${L.yn} goes ${up ? "up" : "down"} by ${m} ${L.ys}.`;
       const wrong = [`For each additional ${L.xs}, the predicted ${L.yn} goes ${up ? "down" : "up"} by ${m} ${L.ys}.`,
         `When x is 0, the predicted ${L.yn} is ${m} ${L.ys}.`,
-        b === 3 ? `For each additional ${L.ys.replace(/s$/, "")}, the predicted ${L.x.toLowerCase()} goes ${up ? "up" : "down"} by ${m}.` : `The ${L.yn} is always ${m} ${L.ys}.`];
-      return { text: `${eq(L)}, where x is ${L.x.toLowerCase()}. Which sentence says what the slope means?`, answer: right, opts: shuffle([right, ...wrong]),
+        b === 3 ? `For each additional ${L.ys.replace(/s$/, "")}, the predicted ${L.x.toLowerCase().replace("°f", "°F")} goes ${up ? "up" : "down"} by ${m}.` : `The ${L.yn} is always ${m} ${L.ys}.`];
+      return { text: `${eq(L)}, where x is ${L.x.toLowerCase().replace("°f", "°F")}. Which sentence says what the slope means?`, answer: right, opts: shuffle([right, ...wrong]),
         hint: `The slope is the number with x: ${L.b}. Its sign says up or down; it is the change in predicted y for each 1 more of x.` };
     } },
   trust: { title: "Can you trust it?", sub: "Inside the data's range, and a residual plot with random scatter: trust it.", skill: "stats.4-6.trust", input: "mc",
@@ -72,7 +72,30 @@ const types = {
     make() {
       const L = line(3), right = `When x is 0, the predicted ${L.yn} is ${L.a} ${L.ys}.`;
       const wrong = [`For each additional ${L.xs}, the predicted ${L.yn} changes by ${L.a}.`, `The ${L.yn} can never be more than ${L.a}.`, `When the ${L.yn} is 0, x is ${L.a}.`];
-      return { text: `${eq(L)}, where x is ${L.x.toLowerCase()}. What does ${L.a} mean?`, answer: right, opts: shuffle([right, ...wrong]), hint: "The number alone is where the line crosses the y-axis: the prediction at x = 0." };
+      return { text: `${eq(L)}, where x is ${L.x.toLowerCase().replace("°f", "°F")}. What does ${L.a} mean?`, answer: right, opts: shuffle([right, ...wrong]), hint: "The number alone is where the line crosses the y-axis: the prediction at x = 0." };
+    } },
+  backx: { title: "Work backwards: find x", sub: "Put the prediction in for ŷ, then undo the line one step at a time.", skill: "stats.4-5.findx", input: "num", tol: 0.05,
+    make() {
+      const L = line(1), x = ri(L.lo + 1, L.hi), p = yhat(L, x);
+      return { text: `${eq(L)}, where x is ${L.x.toLowerCase().replace("°f", "°F")}. The line predicts ${p} for ${L.yn}. What is x?`, answer: x,
+        hint: `${p} = ${L.a} + (${L.b})x. First take away ${L.a}: ${p} − (${L.a}) = ${round(p - L.a, 2)}. Then divide by ${L.b}.` };
+    } },
+  jump: { title: "How much does it change?", sub: "The slope is the change for 1 more of x. Several more means several slopes.", skill: "stats.4-5.change", input: "num", tol: 0.05,
+    make() {
+      const L = line(1), k = ri(2, 5);
+      return { text: `${eq(L)}, where x is ${L.x.toLowerCase().replace("°f", "°F")}. If x goes up by ${k}, how much does the predicted ${L.yn} change? Use a negative number for a drop.`, answer: round(L.b * k, 2),
+        hint: `Each 1 more of x changes the prediction by ${L.b}. You have ${k} of those. The starting number ${L.a} does not change anything.` };
+    } },
+  beat: { title: "Who beat the prediction?", sub: "Compare residuals, not actual values.", skill: "stats.4-5.compare-residuals", input: "mc",
+    make() {
+      const [i, who] = pick([[1, "Player"], [4, "Day"], [5, "Plant"]]), L = LINES[i];
+      const xB = ri(L.lo + 3, L.hi - 3), xA = xB + 3, rA = ri(-4, 1), rB = rA + ri(2, 4);
+      const A = yhat(L, xA) + rA, B = yhat(L, xB) + rB, flip = rnd() < 0.5, n = flip ? ["B", "A"] : ["A", "B"];
+      const row = [`${who} ${n[0]}: x = ${xA}, actual ${A}.`, `${who} ${n[1]}: x = ${xB}, actual ${B}.`];
+      if (flip) row.reverse();
+      return { text: `${eq(L)}, where x is ${L.x.toLowerCase().replace("°f", "°F")} and y is ${L.yn}. ${row.join(" ")} Which one did better compared with the line's prediction?`,
+        answer: `${who} ${n[1]}`, opts: [`${who} A`, `${who} B`],
+        hint: `Find each residual, actual − predicted. ${who} ${n[0]}: ${A} − ${yhat(L, xA)} = ${rA}. ${who} ${n[1]}: ${B} − ${yhat(L, xB)} = ${rB}. The bigger residual did better compared with the prediction.` };
     } }
 };
 
@@ -119,17 +142,17 @@ const notes = [
 
 export default {
   id: "stats-4-5-4-6-practice", title: "Practice: 4.5 and 4.6", warmSub: "Three quick review questions.",
-  intro: "A warm-up, picture notes, then six short parts on regression lines, residuals and when to trust a prediction, two star tabs, then mixed practice.",
+  intro: "A warm-up, picture notes, then six short parts on regression lines, residuals and when to trust a prediction, five star tabs, then mixed practice.",
   warm: [
     { text: "30 − 0.2(30) = ?", answer: 24, input: "num" },
     { text: "12 − 15 = ?", answer: -3, input: "num" },
     { text: "r = −0.85. How strong is it?", answer: "strong", opts: ["strong", "moderate", "weak"], input: "mc" }
   ],
-  notes, parts: ["predict", "resid", "sign", "fit", "slope", "trust"], stars: ["undo", "icept"],
+  notes, parts: ["predict", "resid", "sign", "fit", "slope", "trust"], stars: ["undo", "icept", "backx", "jump", "beat"],
   mix: ["predict", "resid", "sign", "slope", "trust"],
   types, sims,
   bands: [[1, "The lesson lines with whole-number x inside the data; residuals from -6 to 6; above or below only; slope sentences that differ only in up/down; trust with extrapolation or not."], [2, "Any x inside the range; more-or-less-than-predicted; curved residual plots added to trust."], [3, "The standard. Lines with decimal intercept and slope; decimal x; slope distractors that swap x and y."]],
   timing: [["Warm-up", "2-3 min", "3 easy review items, no lock."], ["Notes", "6-8 min", "Six picture cards, one question each. A tutorial: no huddle, no code."],
     ["Parts 1-6", "20-25 min", "About 3-4 min a part when the student gets three in a row quickly; fitting two lines about 4 min. Each miss adds a fresh question."],
-    ["★1, ★2", "6-8 min", "Extension. Same rule: three in a row."], ["Practice", "to the mark", "Mixed 4.5-4.6 questions at the standard until the end mark. End opens then."]]
+    ["★1-★5", "15-20 min", "Extension. Same rule: three in a row."], ["Practice", "to the mark", "Mixed 4.5-4.6 questions at the standard until the end mark. End opens then."]]
 };
