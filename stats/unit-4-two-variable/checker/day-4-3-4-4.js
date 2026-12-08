@@ -120,6 +120,41 @@ const types = {
       const ans = Math.abs(a) > Math.abs(b) ? `r = ${a}` : Math.abs(b) > Math.abs(a) ? `r = ${b}` : "They are equally strong";
       return { text: `Which shows the stronger linear relationship?`, answer: ans, opts: [`r = ${a}`, `r = ${b}`, "They are equally strong"],
         hint: "Drop the sign and compare the sizes. The one closer to 1 is stronger; -0.8 is stronger than 0.5." };
+    } },
+  pickplot: { title: "Pick the plot", sub: "Strength is how tightly the dots hug a line, going up or down.", skill: "stats.4-4.pickplot", input: "mc",
+    make() {
+      const c = pick(S), want = pick(["strongest", "weakest"]);
+      const G = shuffle(["strong", "moderate", "weak"]).map(st => plot(c, pick(["positive", "negative"]), st));
+      const size = G.map(g => Math.abs(g.r)), i = size.indexOf(want === "strongest" ? Math.max(...size) : Math.min(...size));
+      return { pic: G.flatMap((g, j) => [h("b", {}, "Plot " + LAB[j]), scatterSvg(g.P, { xlab: c.x, ylab: c.y })]), text: `Which plot shows the ${want} linear relationship?`,
+        answer: "Plot " + LAB[i], opts: LAB.map(l => "Plot " + l), hint: `Ignore up or down. Look at how close the dots stay to one line. Here r is ${G.map((g, j) => LAB[j] + ": " + round(g.r, 2)).join(", ")}. Compare the sizes without the signs.` };
+    } },
+  full: { title: "The whole description", sub: "Check the direction, the form and the outliers, one at a time.", skill: "stats.4-3.full", input: "mc",
+    make() {
+      const c = pick(S), dir = pick(["positive", "negative"]), kind = pick(["line", "outlier", "curve"]);
+      let P = kind === "curve" ? curved(c) : plot(c, "positive", "strong").P;
+      if (dir === "negative") P = P.map(([x, y]) => [x, round(2 * c.ym - y, 1)]);
+      if (kind === "outlier") P = withOutlier(P, c);
+      const say = (d, form, out) => `${d === "positive" ? "Positive" : "Negative"}, ${form} form, ${out ? "one outlier" : "no outlier"}`;
+      const form = kind === "curve" ? "curved" : "linear", out = kind === "outlier", flip = dir === "positive" ? "negative" : "positive";
+      const answer = say(dir, form, out);
+      return { pic: scatterSvg(P, { xlab: c.x, ylab: c.y }), text: "Which description is right?", answer,
+        opts: shuffle([answer, say(flip, form, out), say(dir, form === "linear" ? "curved" : "linear", out), say(dir, form, !out)]),
+        hint: "Direction: left to right, up or down? Form: could a ruler follow the dots, or do they bend? Outlier: is one dot far from the path of the others?" };
+    } },
+  rclaim: { title: "Spot the mistake about r", sub: "Read the student's claim and find what went wrong.", skill: "stats.4-4.claim", input: "mc",
+    make() {
+      const D = { sign: "Strength is the size of r. The sign only gives the direction", cause: "A strong r does not show that one causes the other", curve: "r only measures a straight-line pattern, and these dots make a curve", none: "Nothing is wrong" };
+      const kind = pick(Object.keys(D)), v = round(0.75 + rnd() * 0.2, 2);
+      let claim, pic = null;
+      if (kind === "sign") claim = `r = −${v} is weaker than r = ${round(v - 0.4, 2)}, because it is negative.`;
+      else if (kind === "cause") { const k = pick(CAUSE); claim = `${k.s} (r = ${v}), so one of these causes the other.`; }
+      else if (kind === "curve") {
+        const P = Array.from({ length: 15 }, (_, i) => [i, round(20 + (i - 7) ** 2 + gauss(), 1)]);
+        pic = scatterSvg(P, { xlab: "x", ylab: "y" }); claim = `r = ${round(corr(P).r, 2)}, so x and y have no relationship.`;
+      } else claim = `r = −${v}, so as one variable goes up the other tends to go down, and the linear relationship is fairly strong.`;
+      return { pic, text: `A student says: "${claim}" What is wrong?`, answer: D[kind], opts: shuffle(Object.values(D)),
+        hint: "Check three things: is the student comparing sizes of r without the sign, claiming a cause, or using r on a curved pattern? It is also possible the claim is fine." };
     } }
 };
 
@@ -169,17 +204,17 @@ const notes = [
 
 export default {
   id: "stats-4-3-4-4-practice", title: "Practice: 4.3 and 4.4", warmSub: "Three quick review questions.",
-  intro: "A warm-up, picture notes, then six short parts on scatterplots and correlation, two star tabs, then mixed practice that also brings back 4.1 and 4.2.",
+  intro: "A warm-up, picture notes, then six short parts on scatterplots and correlation, five star tabs, then mixed practice that also brings back 4.1 and 4.2.",
   warm: [
     { text: "Of the 40 seniors, 10 bike to school. What percent?", answer: 25, input: "num", unit: "%" },
     { text: "Point (4, 9): how far across is it?", answer: 4, input: "num" },
     { text: "Which describes dots that rise left to right in a tight line?", answer: "strong, positive", opts: ["strong, positive", "weak, negative", "strong, negative"], input: "mc" }
   ],
-  notes, parts: ["point", "role", "describe", "make", "rmatch", "cause"], stars: ["outlier", "compare"],
+  notes, parts: ["point", "role", "describe", "make", "rmatch", "cause"], stars: ["outlier", "compare", "pickplot", "full", "rclaim"],
   mix: ["point", "role", "describe", "rmatch", "cause", "u41-read", "u41-pct", "u41-assoc", "u41-seg"],
   types: mixed, sims,
   bands: [[1, "Read a y-value on a grid of ones; explanatory only; direction only; r menu of -0.9, 0, 0.9."], [2, "x- or y-values on a grid of twos; strength added; r menu adds ±0.5."], [3, "The standard. Differences between points; which axis; strength, form and outliers; r menu of ±0.3, ±0.6, ±0.9."]],
   timing: [["Warm-up", "2-3 min", "3 easy review items, no lock."], ["Notes", "6-8 min", "Six picture cards, one question each. A tutorial: no huddle, no code."],
     ["Parts 1-6", "20-25 min", "About 3-4 min a part when the student gets three in a row quickly; the scatterplot maker (3 tasks) about 3 min. Each miss adds a fresh question."],
-    ["★1, ★2", "6-8 min", "Extension. Same rule: three in a row."], ["Practice", "to the mark", "Mixed 4.1-4.4 questions at the standard until the end mark. End opens then."]]
+    ["★1-★5", "15-20 min", "Extension. Same rule: three in a row."], ["Practice", "to the mark", "Mixed 4.1-4.4 questions at the standard until the end mark. End opens then."]]
 };

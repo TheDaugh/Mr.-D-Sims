@@ -2,6 +2,12 @@
 
 Update this at the end of every session. Newest entry first.
 
+## 2026-12-08: Three more star questions each in the 4.3-4.4 and 4.5-4.6 checkers (branch `stats-unit4-more-stars`)
+
+- Both now have five star tabs, like 4.1-4.2. 4.3-4.4: Pick the plot, The whole description, Spot the mistake about r. 4.5-4.6: Find x, How much does it change, Who beat the prediction.
+- Also carries the saved-state fix for blank new tabs (commit 9f24b24), pushed after PR #72 merged and so never on main.
+- Checks: each new generator run 400 times; new tabs opened from `#key` and from an old save, no console errors; unit tests 485 pass; `lock.e2e.js stats` pass; check-lessons 0 errors; smoke 3 errors (the three whiteboard pages).
+
 ## 2026-12-04: Physics Forces cycle 1, practice after every notes day and a day-5 quiz (branch `physics-forces-cycle1`)
 
 - Ian: the notes need a clear objective, a hook that works, a method to memorize and practice inside them; the class forgets by day 3, so practice after every day; "quizzes on the 5th day after DI 1 and 2 and practice 1 and 2". His pick: build cycle 1 (friction, inclines) as notes, practice 1, notes, practice 2, quiz.

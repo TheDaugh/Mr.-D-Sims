@@ -243,6 +243,7 @@ export function run(DAY) {
   }
   LessonLock.init({ id: DAY.id, root: app, onChange: () => chips() });
   ST = Object.assign(fresh(), load() || {});
+  { const f = fresh(); ST.cps = Object.assign(f.cps, ST.cps); ST.band = Object.assign(f.band, ST.band); }   // a save from before a tab was added has no entry for it
   const me = MrD.ids.me(); if (me && !ST.id) { ST.id = me.id; ST.period = me.period; }
   const m = CK.mirrorGet(DAY.id); if (m && !ST.lock) ST.lock = m;
   setInterval(() => { if (lockArmed && !clk().lockOn) { lockArmed = false; LessonLock.finish(); } if (ST.started && !(document.activeElement && document.activeElement.matches("input"))) chips(); }, 2000);
