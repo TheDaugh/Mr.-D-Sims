@@ -114,6 +114,16 @@ Sources in `src/day-03-practice/` (`python3 figs.py`, then `node make.js sheet|s
 
 Four parts (systems, a table and a hanging mass, the Atwood machine, friction on the table), a check at the foot of each, an exit check and a summary. System first for a, then one object for T, and every tension is checked from the other object. Numbers: 2.0 + 4.0 kg carts pulled with 12 N; a 5.0 kg cart with a 2.0 kg hanging mass (a 2.8, T 14 N); Atwood 4.0 and 6.0 kg (a 1.96, T 47 N); the cart with μk 0.20 (a 1.4, T 16.8 N). The exit uses 3.0 kg with 1.5 kg and an Atwood of 2.0 and 8.0 kg. None is a test number.
 
+## Day 4A: connected objects, pictures and equations (3.13) - pilot of the slower format
+
+Ian, 2026-12-08: students struggle with tied objects, forget the 2nd law, and find the algebra hard; their level is drawing the picture of the word problem. So the notes are chunked with practice in every part (Example, Finish it, Your turn), have no page cap, and teach one memorized method, **Sketch, Separate, Sum**. Plan: Systems A (this) = picture, one free-body diagram per object, one ΣF = ma line each, find T from one equation when a is given. Systems B (not built) = add the two lines so T cancels, then friction and the Atwood machine. Springs gets the same split (A: Hooke's law and k; B: hanging mass, then a spring in the rope). Each notes day is to be followed by a short practice.
+
+| Piece | File |
+|---|---|
+| Cornell notes and key (3 pages each, no page cap) | `day-04a-systems-picture-notes.docx`, `-key.docx`, `.pdf`; source `src/day-04a-notes/` (`python3 figs.py`, then `node make.js` and `node make.js key`) |
+
+Numbers: 3.0 kg back cart and 2.0 kg front cart with a 10 N pull (a 2.0 m/s², T 6.0 N); 1.5 kg and 2.5 kg with a 3.0 m/s². No board, board script, practice or exit slips yet. The old Day 4 notes (`day-04-systems-notes`) stay until Systems B replaces them.
+
 ## Day 5: springs (3.14)
 
 | Piece | File |

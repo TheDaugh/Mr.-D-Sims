@@ -2,6 +2,13 @@
 
 Update this at the end of every session. Newest entry first.
 
+## 2026-12-08: Systems A notes, pilot of the slower, chunked physics format (branch `physics-forces-day4a-pilot`)
+
+- Ian: physics notes should be chunked with practice as we go, no two-page cap, a slightly lower level, concepts spread out. Students forget the 2nd law, struggle with tied objects (internal and external tension) and algebra; their level is drawing the picture. He chose systems in 2 days and springs in 2 days, and Systems A as the pilot.
+- Built `day-04a-systems-picture-notes` (+ key, pdf): target sentence, a predict-first hook, the Sketch / Separate / Sum method card, six parts each with Example, Finish it and Your turn, exit check, summary. Source `src/day-04a-notes/`. README has a Day 4A section.
+- Checks run: both PDFs rendered and every page read (3 pages each); all answers recomputed by hand. Not run: unit tests and smoke (no site code changed).
+- Not built: Systems A board and script, practice sheet, exit slips, Systems B, Springs A and B, the 5-item daily do-now. The calendar and Day 7 quiz are not moved yet. Not on the site until Ian merges.
+
 ## 2026-12-04: Level Check for stats 4.1 to 4.3, a new adaptive scaled-score format (branch `stats-level-check-4-1-4-3`)
 
 - Ian asked for a concept checker for 4.1-4.3 that is not graded on right/wrong but gives a level, like the elementary-school online tests (MAP / i-Ready), with questions tied to learning targets and changing with how the student is scoring. Not linked from the hub on purpose: Ian does not want it published for students yet. Direct URL only once merged: `stats/unit-4-two-variable/level-4-1-4-3.html`.
