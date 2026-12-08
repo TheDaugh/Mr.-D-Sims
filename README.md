@@ -142,6 +142,6 @@ Older sims are plain HTML with the styles and script inside the file. The physic
 
 ## One clock for every class
 
-`shared/bell.js` knows the periods (physics 9:00; chemistry 10:40 and 1:50; calculus 12:10; Friday 40-minute periods; statistics is a placeholder). Huddle codes are asked for only on weekdays 7:00 AM to 3:00 PM; after 3:00 PM, or at home, none. Today's codes are readable from 7:00 AM. Guided notes end at the 42-minute mark Monday to Thursday and at the bell on Friday. To change a time, edit the SCHEDULE block in that one file.
+`shared/bell.js` knows the periods (physics 9:00; chemistry 10:40 and 1:50; calculus 12:10; Friday 40-minute periods; statistics 1:00, Friday 1:20). Huddle codes are asked for only on weekdays 7:00 AM to 3:00 PM; after 3:00 PM, or at home, none. Today's codes are readable from 7:00 AM. Guided notes end at the 42-minute mark Monday to Thursday and at the bell on Friday. To change a time, edit the SCHEDULE block in that one file.
 
 Newer slots (Standard v3) have two huddle codes a day: huddle 1 at minute 3 and huddle 2 at minute 25. A sim day (virtual lab) has one notes huddle in the middle. Older lessons have one code a day. Read `docs/LESSON-STANDARD.md` and `docs/DAY-RULES.md` before building the next lesson.
