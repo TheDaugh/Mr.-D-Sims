@@ -2,6 +2,10 @@
 
 Update this at the end of every session. Newest entry first.
 
+## 2026-12-08: Real statistics bell (branch `stats-bell-times`)
+
+- Stats is 1:00-1:50 Monday to Thursday and 1:20-2:00 Friday (Ian). The 10:00 placeholder meant stats pages never went full screen in class. Older notes calling the times placeholders are out of date.
+
 ## 2026-12-08: Three more star questions each in the 4.3-4.4 and 4.5-4.6 checkers (branch `stats-unit4-more-stars`)
 
 - Both now have five star tabs, like 4.1-4.2. 4.3-4.4: Pick the plot, The whole description, Spot the mistake about r. 4.5-4.6: Find x, How much does it change, Who beat the prediction.

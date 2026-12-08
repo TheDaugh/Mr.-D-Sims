@@ -35,7 +35,7 @@ module.exports = { tests: {
   },
   'Pace trim: far behind skips Explore and shrinks Build; core tabs stay': async H => {
     const { ctx, page, errs } = await toWarm(H); await warmUp(H, page, true);
-    await page.evaluate(() => { LE.S().step = 'practice'; LE.save(); LE.render(); }); await page.clock.setSystemTime(new Date('2026-10-21T10:17:00-04:00')); await H.tick(page, 2500);   // 17 minutes in: behind, but enough time left to shrink Practice rather than skip it
+    await page.evaluate(() => { LE.S().step = 'practice'; LE.save(); LE.render(); }); await page.clock.setSystemTime(new Date('2026-10-21T13:17:00-04:00')); await H.tick(page, 2500);   // 17 minutes in: behind, but enough time left to shrink Practice rather than skip it
     const S = await page.evaluate(() => ({ skip: LE.S().skip || {}, trim: LE.S().trim || {}, items: LE.items('practice', 12) }));
     H.assert.strictEqual(S.items, 8, 'practice shrinks to 8 of 12'); H.assert.ok(!S.skip.warmup && !S.skip.notes, 'warm-up and wrap-up stay'); H.assert.ok(await page.locator('#pacebar').isVisible()); H.assert.deepStrictEqual(errs, []); await ctx.close();
   },
