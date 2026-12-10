@@ -1,0 +1,396 @@
+{
+ "id": "bond-builder",
+ "checkpoints": [
+  "ion",
+  "formula",
+  "cov"
+ ],
+ "kind": "bondbuilder",
+ "title": "The Bond Builder: How Do These Atoms Join?",
+ "badgeTitle": "The Bond Builder",
+ "roomFile": "bond-builder",
+ "noPPE": true,
+ "lock": true,
+ "carry": 1,
+ "lengthMin": 40,
+ "minActiveMin": 20,
+ "tutorial": {
+  "bondbuilder": true
+ },
+ "intro": "Atoms join in two ways. Metals give electrons to nonmetals and make ions that attract. Nonmetals share electrons and make molecules. You build both.",
+ "introSteps": [
+  "Read three short cards.",
+  "Walk to the bond bench. Yellow arrows show each control.",
+  "Work Part A to Part E in order.",
+  "At three checkpoints, three right in a row passes. Stuck? Press I need the teacher."
+ ],
+ "keyRows": [
+  [
+   "← ↑ → ↓ or W A S D",
+   "Walk."
+  ],
+  [
+   "E",
+   "Use what you face."
+  ],
+  [
+   "Esc",
+   "Close a window."
+  ],
+  [
+   "Hover",
+   "See a name."
+  ]
+ ],
+ "hook": {
+  "Z": 8,
+  "ask": "How do these atoms join?",
+  "note": "By the end you can build the ion, the compound or the molecule."
+ },
+ "goal": "Goal: build ions, ionic compounds and molecules, and say what the charges and shared pairs are.",
+ "cards": [
+  {
+   "id": "ion",
+   "term": "Ions",
+   "body": "An atom that loses or gains electrons is an ion. Protons never change. Metals lose electrons and go positive. Nonmetals gain until the outer shell holds 8 and go negative."
+  },
+  {
+   "id": "salt",
+   "term": "Ionic compounds",
+   "body": "A metal ion and a nonmetal ion attract. The compound has no overall charge, so the positives and negatives cancel. The charge sizes swap to become subscripts."
+  },
+  {
+   "id": "share",
+   "term": "Covalent bonds",
+   "body": "Nonmetals share electrons. A shared pair is one bond. The number of bonds an atom makes equals its unpaired electrons. Pairs that are not shared are lone pairs."
+  }
+ ],
+ "ui": {
+  "lockHead": "Locked: the teacher will come over",
+  "lockMiss": "Three misses in a row. Stop and look at the shells, the charges and the shared pairs.",
+  "lockHelp": "You asked for the teacher.",
+  "lockBody": "Wait quietly and keep this page open. The teacher will unlock it.",
+  "unlockWord": "Teacher: enter the unlock code",
+  "pinWrong": "That code is not right.",
+  "cpRight": "Right.",
+  "cpMiss": "Not yet.",
+  "cpNew": "New one.",
+  "cpPass": "That check is passed.",
+  "cpRow": "In a row: {s} of {n}.",
+  "cpCheck": "Check",
+  "helpBtn": "I need the teacher",
+  "helpNote": "This locks your screen until the teacher comes.",
+  "handNote": "Download your record. It stays on this computer. Then take out your paper practice.",
+  "handBtn": "Hand in",
+  "closeWord": "Close ✕",
+  "nextBtn": "Next",
+  "backWord": "Back",
+  "showHow": "Show me how",
+  "coachHead": "Watch how it works first",
+  "coachNote": "Then you need {n} right in a row.",
+  "coachGo": "Try it myself",
+  "redoNote": "The teacher unlocked your screen. Get {n} new ones right in a row.",
+  "stepUp": "You step up to the bond bench.",
+  "finishBtn": "Finish",
+  "fitbCheckHint": "Not yet. Check the Formula, Charges and Lone pairs columns in your notebook.",
+  "findingHead": "Your finding",
+  "findingAsk": "Fill in each sentence from your notebook. Every blank has to match your rows.",
+  "clearBtn": "Clear",
+  "tableHead": "Atoms",
+  "recBtn": "Save to notebook",
+  "recNote": "Save to notebook keeps this compound or molecule for Part E.",
+  "s1Name": "Sentence 1",
+  "s2Name": "Sentence 2",
+  "s3Name": "Sentence 3",
+  "modeHead": "Bench:",
+  "mode_ion": "Make an ion",
+  "mode_salt": "Build a compound",
+  "mode_share": "Share pairs",
+  "empty_ion": "Click an atom in the table to see its shells.",
+  "empty_salt": "Click a metal and a nonmetal in the table.",
+  "empty_share": "Click atoms in the table to put them on the bench.",
+  "ionHead": "Make an ion",
+  "ionNote": "Metals lose electrons. Nonmetals gain electrons. Stop when the outer shell is full.",
+  "loseBtn": "Lose an electron",
+  "gainBtn": "Gain an electron",
+  "saltHead": "Build a compound",
+  "saltNote": "Add ions until the positive and negative totals cancel, using the smallest numbers.",
+  "addC": "Add {ion}",
+  "addCx": "Add the metal ion",
+  "addA": "Add {ion}",
+  "addAx": "Add the nonmetal ion",
+  "shareHead": "Share pairs",
+  "shareNote": "Click two atoms in the picture, then press Share a pair. Each shared pair uses one unpaired electron from each atom.",
+  "shareBtn": "Share a pair",
+  "noIon": "{name} does not make an ion here.",
+  "noSalt": "{name} is not part of an ionic compound here.",
+  "pickBoth": "Click a metal and a nonmetal first.",
+  "saltYes": "Balanced: {f}.",
+  "saltBig": "The charges cancel, but use the smallest numbers.",
+  "nameYes": "Right. Metal name, then the nonmetal with -ide.",
+  "nameNo": "Not yet. Metal name first, then the nonmetal with -ide. No numbers in the name.",
+  "nameLabel": "Name:",
+  "pickTwo": "Click two atoms in the picture first.",
+  "metalShare": "{name} is a metal. Metals give up electrons, they do not share them.",
+  "molFull": "The bench holds five atoms at most. Press Clear.",
+  "molDone": "That molecule is complete. Press Clear to build another.",
+  "whyNone": "{name} has no unpaired electrons left to share. It already makes {n} bonds.",
+  "molYes": "{f}: {name}. Every atom is full.",
+  "ionYes": "{ion}: the outer shell is full.",
+  "why_neither": "{name} does not make an ion here.",
+  "why_nonmetalLose": "{name} is a nonmetal. Losing {n} electrons costs more than gaining {m}.",
+  "why_innerShell": "The next electron would come from a full inner shell. Metals stop after their valence electrons.",
+  "why_metalGain": "{name} is a metal. Gaining {m} electrons costs more than losing {n}.",
+  "why_full": "The outer shell is already full. Nothing more fits.",
+  "ex_inner1": "Outer shell gone.",
+  "ex_inner2": "The next one is from a full shell.",
+  "ex_full1": "Outer shell full.",
+  "ex_full2": "No room for another electron.",
+  "recNo": "Build a finished compound or molecule first.",
+  "recDup": "That one is already in your notebook.",
+  "recYes": "Saved {f}.",
+  "tickMg": "Mg²⁺ made",
+  "tickO": "O²⁻ made",
+  "tickMgCl2": "MgCl₂ built",
+  "tickAl2O3": "Al₂O₃ built",
+  "tickName": "Name typed",
+  "tickH2O": "H₂O built",
+  "tickNH3": "NH₃ built",
+  "tickO2": "O₂ built",
+  "tickN2": "N₂ built",
+  "goalIonic": "Two different ionic compounds",
+  "goalUneven": "An ionic compound with a subscript over 1",
+  "goalSingle": "A molecule with only single bonds",
+  "goalMultiple": "A molecule with a double or triple bond",
+  "nbHead": [
+   "Kind",
+   "Formula",
+   "Charges or lone pairs",
+   "Bond"
+  ],
+  "kindIonic": "Ionic",
+  "kindCov": "Covalent",
+  "bond_single": "single",
+  "bond_double": "double",
+  "bond_triple": "triple",
+  "subCat": "Subscript of the metal",
+  "subAn": "Subscript of the nonmetal",
+  "chargeNum": "Charge size",
+  "chargeWord": "Charge:",
+  "countNum": "How many",
+  "loneWord": "Lone pairs:",
+  "sharedWord": "Shared pairs and bond:",
+  "cpIonQ": "{name} has {v} valence electrons. What ion does it make?",
+  "cpFormQ": "{cn} ion {c} and {an} ion {a} join. Write the formula.",
+  "cpFormNote": "Leave a 1 as 1; the lab reads 1 as no subscript.",
+  "cpLoneQ": "{f} ({name}). How many lone pairs on the {el} atom?",
+  "cpSharedQ": "{f}: {el} and {el2}. How many pairs are shared between the two atoms, and what is the bond called?",
+  "do_a1": "Click Mg. Press Lose an electron until the outer shell is gone.",
+  "do_a2": "Click O. Press Gain an electron until the outer shell is full.",
+  "do_b1": "Click Mg and Cl. Add ions until the charges cancel.",
+  "do_b2": "Click Al and O. Add ions until the charges cancel, then type the name.",
+  "do_c1": "Build H₂O, then NH₃. Put the central atom first.",
+  "do_c2": "Build O₂, then N₂. Share more than one pair.",
+  "do_e": "Build and save compounds and molecules until the four goals are done, then finish your finding.",
+  "why_a1": "Metals lose their valence electrons. The protons stay, so the charge goes positive.",
+  "why_a2": "Nonmetals gain electrons to reach 8. The protons stay, so the charge goes negative.",
+  "why_cp1": "The charge is the valence count to lose, or 8 minus the valence count to gain.",
+  "why_b1": "A compound has no overall charge. Positive and negative cancel.",
+  "why_b2": "Swap the charges to get the subscripts, and name the metal first and the nonmetal with -ide.",
+  "why_cp2": "Each ion's charge size becomes the other ion's subscript. Then use the smallest numbers.",
+  "why_c1": "Nonmetals share electrons. Bonds equal unpaired electrons.",
+  "why_c2": "Atoms with more unpaired electrons share more than one pair.",
+  "why_cp3": "Lone pairs stay on one atom. Shared pairs sit between two.",
+  "why_e": "Your rows are the evidence for the finding.",
+  "coach_ion": [
+   "Magnesium has 12 protons and 12 electrons: charge 0. Two valence electrons sit in the outer shell.",
+   "Mg loses both. Now 12 protons and 10 electrons: charge 2+.",
+   "Oxygen has 6 valence electrons. It gains 2 to reach 8: 8 protons, 10 electrons, charge 2−."
+  ],
+  "coach_formula": [
+   "Mg²⁺ is +2 and Cl⁻ is −1. One of each is +2 and −1: not balanced.",
+   "Two Cl⁻ give −2. That cancels +2: MgCl₂. The charge size of each ion became the other's subscript."
+  ],
+  "coach_cov": [
+   "Oxygen has 6 valence electrons: 2 unpaired, so it makes 2 bonds. Each H has 1 unpaired.",
+   "Each H shares one pair with O. Every atom now has a full shell.",
+   "The pairs not shared are lone pairs: O in H₂O keeps 2. Shared pairs sit between two atoms."
+  ],
+  "cpHint_ion_pick": "Look at the atom again.",
+  "cpHint_ion_num": "Count what the atom loses or gains to fill the outer shell.",
+  "cpHint_ion_sign": "Metals lose electrons and go positive. Nonmetals gain and go negative.",
+  "cpHint_ion_valence": "Check the valence electrons, not the total.",
+  "cpHint_ion_count": "Count the electrons that move.",
+  "cpHint_formula_num": "Use the charge sizes of each ion.",
+  "cpHint_formula_swapped": "Swap: the metal's charge size goes with the nonmetal.",
+  "cpHint_formula_ones": "Write 1 where there is no subscript.",
+  "cpHint_formula_charges": "Check that positive and negative totals match.",
+  "cpHint_formula_reduce": "Use the smallest numbers that cancel.",
+  "cpHint_cov_num": "Count again.",
+  "cpHint_cov_valence": "Check the valence electrons of each atom.",
+  "cpHint_cov_lone": "Lone pairs are the pairs the atom does not share. Look at the dots.",
+  "cpHint_cov_kind": "One shared pair is single, two double, three triple.",
+  "cpHint_cov_pairs": "Count the shared lines between the two atoms."
+ },
+ "steps": {
+  "a1": "A1. Make Mg²⁺.",
+  "a2": "A2. Make O²⁻.",
+  "cp1": "Checkpoint 1. What ion does it make?",
+  "b1": "B1. Build MgCl₂.",
+  "b2": "B2. Build Al₂O₃ and name it.",
+  "cp2": "Checkpoint 2. Write the formula.",
+  "c1": "C1. Build H₂O and NH₃.",
+  "c2": "C2. Build O₂ and N₂.",
+  "cp3": "Checkpoint 3. Lone pairs and shared pairs.",
+  "e": "E. Experiment. Save compounds and molecules, meet the four goals, then fill in your finding.",
+  "done": "All steps done. Hand in."
+ },
+ "demo": [
+  "Welcome. This tour shows every control. None of it counts toward your lab.",
+  "Walk with the arrow keys or WASD. Press E at the bond bench.",
+  "Click an atom, then press Lose an electron. Magnesium gives up two outer electrons. The protons stay, so the charge becomes 2+.",
+  "Oxygen gains electrons until the outer shell holds 8. Two extra electrons make 2−.",
+  "Press the wrong move and the picture shows why. Atoms make the smaller move.",
+  "In Build a compound, add ions until the positive and negative totals cancel. That gives MgCl₂.",
+  "In Share pairs, click two atoms, then press Share a pair. Water takes two. The unshared pairs are lone pairs.",
+  "Oxygen can share two pairs with itself. That is a double bond.",
+  "Three checkpoints. Three right in a row passes. Three misses lock the screen until the teacher comes.",
+  "Yellow arrows will walk you through each step. Press Close, and begin."
+ ],
+ "arrows": {
+  "door": "Walk to the door at the bottom and go through.",
+  "bench": "Walk to the bond bench and press E.",
+  "open": "Open the bond bench.",
+  "pickMg": "Click Mg.",
+  "pickO": "Click O.",
+  "pickCl": "Click Cl.",
+  "pickAl": "Click Al.",
+  "lose": "Press Lose an electron.",
+  "gain": "Press Gain an electron.",
+  "addC": "Add the metal ion.",
+  "addA": "Add the nonmetal ion.",
+  "name": "Type the name.",
+  "check": "Answer, then press Check.",
+  "addAtom": "Click {sym} to put it on the bench.",
+  "selCentral": "Click the center atom.",
+  "selPartner": "Click the atom that still has a free electron.",
+  "share": "Press Share a pair.",
+  "rec": "Press Save to notebook."
+ },
+ "content": {
+  "exit": {
+   "prompt": "Do the paper practice next."
+  }
+ },
+ "clock": {},
+ "quests": [
+  {
+   "id": "door",
+   "text": "Walk through the lab door.",
+   "hint": "Walk to the door at the bottom and keep going.",
+   "tutorial": true,
+   "state": "entered_lab"
+  },
+  {
+   "id": "bench",
+   "text": "Step up to the bond bench and press E.",
+   "hint": "The long bench.",
+   "tutorial": true,
+   "event": "bb_open",
+   "count": 1
+  },
+  {
+   "id": "a_ion12",
+   "text": "Part A: make Mg²⁺.",
+   "hint": "Click Mg, then Lose an electron.",
+   "state": "flame",
+   "rule": "a_ion12",
+   "tutorial": true
+  },
+  {
+   "id": "a_ion8",
+   "text": "Part A: make O²⁻.",
+   "hint": "Click O, then Gain an electron.",
+   "state": "flame",
+   "rule": "a_ion8",
+   "tutorial": true
+  },
+  {
+   "id": "cp1",
+   "text": "Checkpoint 1: what ion does it make?",
+   "hint": "Three right in a row.",
+   "state": "flame",
+   "rule": "cp1",
+   "tutorial": true
+  },
+  {
+   "id": "b_mgcl2",
+   "text": "Part B: build MgCl₂.",
+   "hint": "Add ions until the charges cancel.",
+   "state": "flame",
+   "rule": "b_mgcl2",
+   "tutorial": true
+  },
+  {
+   "id": "b_al2o3",
+   "text": "Part B: build Al₂O₃ and name it.",
+   "hint": "Two Al, three O. Then type the name.",
+   "state": "flame",
+   "rule": "b_al2o3",
+   "tutorial": true
+  },
+  {
+   "id": "cp2",
+   "text": "Checkpoint 2: write the formula.",
+   "hint": "Three right in a row.",
+   "state": "flame",
+   "rule": "cp2"
+  },
+  {
+   "id": "c_h2o_nh3",
+   "text": "Part C: build H₂O and NH₃.",
+   "hint": "Put the central atom first.",
+   "state": "flame",
+   "rule": "c_h2o_nh3",
+   "tutorial": true
+  },
+  {
+   "id": "c_o2_n2",
+   "text": "Part D: build O₂ and N₂.",
+   "hint": "Press Share a pair more than once.",
+   "state": "flame",
+   "rule": "c_o2_n2",
+   "tutorial": true
+  },
+  {
+   "id": "cp3",
+   "text": "Checkpoint 3: lone pairs and shared pairs.",
+   "hint": "Three right in a row.",
+   "state": "flame",
+   "rule": "cp3"
+  },
+  {
+   "id": "e_goals",
+   "text": "Part E: meet the four goals.",
+   "hint": "Save compounds and molecules.",
+   "state": "flame",
+   "rule": "e_goals",
+   "tutorial": true,
+   "count": 4
+  },
+  {
+   "id": "e_finding",
+   "text": "Part E: fill in your finding and press Finish.",
+   "hint": "Use your notebook rows.",
+   "state": "flame",
+   "rule": "e_finding"
+  },
+  {
+   "id": "handin",
+   "text": "Hand in: download your record.",
+   "hint": "Open Hand in and download.",
+   "state": "flame",
+   "rule": "handed"
+  }
+ ]
+}

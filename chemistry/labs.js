@@ -136,6 +136,46 @@ window.UNITS = [
         teacher: [{ label: "Teacher key (#key)", href: "virtual-lab/index.html?lab=zeff#key" }, { label: "Lesson board (huddle notes)", href: "whiteboard/index.html#lesson=zeff" }, { label: "Teacher page", href: "teacher.html" }]
       },
       {
+        title: "Virtual Lab: The Atom Bench (Trends and Bonding)",
+        type: "lab",
+        day: 2,
+        icon: "⚛️",
+        href: "virtual-lab/index.html?lab=atombench",
+        blurb: "Pick an atom from lithium to calcium. Remove an electron, add one, see the real atom, and put two atoms side by side to test the pull between them. Then build dot symbols, learn electronegativity numbers and differences, and experiment in a notebook with a finding to write. Three checkpoints, no huddle.",
+        tags: ["periodic trends", "valence electrons", "octet", "Lewis dots", "virtual lab"],
+        teacher: [{ label: "Teacher key (#key)", href: "virtual-lab/index.html?lab=atombench#key" }, { label: "Teacher page", href: "teacher.html" }]
+      },
+      {
+        title: "Day 8 Lesson: Naming Molecules and Bond Types",
+        type: "lesson",
+        day: 8,
+        icon: "🏷️",
+        href: "unit-4-bonding/day-08-naming.html",
+        blurb: "A self-paced picture lesson with a trailer on the Start tab: how a prefix counts atoms, name and formula both ways, which bond holds a real thing (a pantry sort), and a sea of electrons that bends foil and cracks salt. No huddle. Notes fill in from the student's own work.",
+        tags: ["naming molecules", "prefixes", "ionic", "covalent", "metallic", "sea of electrons"],
+        teacher: [{ label: "Teacher key (#key)", href: "unit-4-bonding/day-08-naming.html#key" }, { label: "Teacher page", href: "teacher.html" }]
+      },
+      {
+        title: "Day 8 Trailer: One Atom of Oxygen",
+        type: "sim",
+        day: 8,
+        icon: "🎬",
+        href: "unit-4-bonding/naming-trailer.html",
+        blurb: "A 72-second trailer for Day 8: CO2 and CO differ by one oxygen atom and the name counts it; then a metal that bends and a salt that cracks. It also plays inside the lesson's Start tab.",
+        tags: ["naming molecules", "engage", "trailer"],
+        teacher: [{ label: "Scene buttons (#key)", href: "unit-4-bonding/naming-trailer.html#key" }]
+      },
+      {
+        title: "Virtual Lab: The Bond Builder (Ions, Compounds and Molecules)",
+        type: "lab",
+        day: 7,
+        icon: "🔗",
+        href: "virtual-lab/index.html?lab=bondbuilder",
+        blurb: "Make Mg and O into ions, balance charges to build MgCl2 and Al2O3 and name them, then share pairs to build H2O, NH3, O2 and N2. Three checkpoints, then a notebook of your own compounds and molecules.",
+        tags: ["ions", "ionic formulas", "covalent bonds", "Lewis structures", "virtual lab"],
+        teacher: [{ label: "Teacher key (#key)", href: "virtual-lab/index.html?lab=bondbuilder#key" }, { label: "Teacher page", href: "teacher.html" }]
+      },
+      {
         title: "Photoelectron Spectroscopy",
         type: "lesson",
         day: 11,
@@ -144,6 +184,43 @@ window.UNITS = [
         blurb: "Shine light on an atom and read the electrons that come out. Peak position shows how hard each subshell is held; peak height shows how many electrons it has. Match spectra to elements for Z = 1 to 20 (six of them in this lesson).",
         tags: ["photoelectron spectroscopy", "binding energy", "subshells", "electron count"],
         teacher: [{ label: "Teacher key (#key)", href: "unit-3-atoms-ions/photoelectron-spectroscopy.html#key" }, { label: "Teacher page", href: "teacher.html" }]
+      }
+    ]
+  },
+  {
+    id: "unit-4",
+    title: "Unit 4 · Trends, Bonding and Naming",
+    blurb: "Why atoms at the bottom left are big and give electrons away, and atoms at the top right are small and grab them.",
+    entries: [
+      {
+        title: "Element Trailer (Day 1 opener)",
+        type: "sim",
+        day: 1,
+        icon: "🎬",
+        href: "unit-4-bonding/element-trailer.html",
+        blurb: "An 84-second trailer that opens Day 1: a pixel-grid opener, sodium and chlorine forged in a star, then a head-to-head on one electron with numbers for size, ionization energy and electronegativity. Played by the teacher, full screen.",
+        tags: ["periodic trends", "engage", "trailer", "nucleosynthesis"],
+        teacher: [{ label: "Scene buttons (#key)", href: "unit-4-bonding/element-trailer.html#key" }]
+      },
+      {
+        title: "Trends Lab (Day 1 Explore)",
+        type: "sim",
+        day: 1,
+        icon: "🧲",
+        href: "unit-4-bonding/trends-explorer.html",
+        blurb: "Measure one atom, then one of each, then a whole dish. Every measurement fills in the periodic table until the trends show. The page goes black 20 minutes after the bell.",
+        tags: ["periodic trends", "atomic size", "reactivity", "electronegativity"],
+        teacher: [{ label: "Teacher key (#key)", href: "unit-4-bonding/trends-explorer.html#key" }, { label: "Board page", href: "whiteboard/index.html#lesson=trends" }]
+      },
+      {
+        title: "Energy Diorama (sandbox)",
+        type: "sim",
+        day: 1,
+        icon: "🏙️",
+        href: "unit-4-bonding/energy-diorama.html",
+        blurb: "Pick a textbook reaction and an amount. A flat isometric town shows how much energy comes out, with a magnitude meter from kilojoules to terajoules. Every reaction listed gives energy off.",
+        tags: ["energy", "bonding", "sandbox"],
+        teacher: [{ label: "Teacher key (#key)", href: "unit-4-bonding/energy-diorama.html#key" }]
       }
     ]
   }

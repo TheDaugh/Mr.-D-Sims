@@ -61,7 +61,7 @@ tr.stuck td{background:rgba(184,59,36,.15)}tr.idle td{color:var(--muted)}tr.done
   <section class="card" style="margin-bottom:14px"><h2>Student IDs</h2>
     <p class="hint">Paste your roster, one student per line: <code>Name, period</code> (or paste two spreadsheet columns). Each ID is made from the name and period with a secret that stays in this browser, so nobody can work an ID back to a name without it. Print the cards, hand them out, and grade by ID. <b>Download the backup</b> and keep it somewhere safe: without it you cannot read IDs back.</p>
     <div class="row"><textarea id="ids-in" rows="5" style="width:min(420px,100%)" placeholder="Jane Smith, 3&#10;Sam Lee, 3" aria-label="Roster"></textarea></div>
-    <div class="row"><button class="p" id="ids-make" type="button">Make IDs</button><button id="ids-csv" type="button" disabled>Download CSV</button><button id="ids-print" type="button" disabled>Print ID cards</button><button id="ids-backup" type="button">Download backup</button><label class="hint">Restore backup <input id="ids-restore" type="file" accept="application/json"></label></div>
+    <div class="row"><button class="p" id="ids-make" type="button">Add students</button><button id="ids-csv" type="button" disabled>Download CSV</button><button id="ids-print" type="button" disabled>Print ID cards</button><button id="ids-backup" type="button">Download backup</button><label class="hint">Restore backup <input id="ids-restore" type="file" accept="application/json"></label></div>
     <p class="hint" id="ids-msg" role="status"></p>
     <div style="overflow-x:auto"><table id="ids-out" hidden></table></div>
     <div class="row"><input id="ids-q" type="text" placeholder="Look up an ID, e.g. K7Q-4M2" style="width:240px" aria-label="ID to look up"><button id="ids-find" type="button">Who is this?</button><span id="ids-who" class="hint"></span></div>
@@ -89,6 +89,7 @@ tr.stuck td{background:rgba(184,59,36,.15)}tr.idle td{color:var(--muted)}tr.done
   <section class="card"><h2>More</h2>
     <p><a href="../portal/index.html">Review portal</a>: load a class's scores files to see standards by student, or hand the link to students.</p>
     <p><a href="../physics/lessons/teacher.html">Physics teacher page</a> · <a href="../chemistry/teacher.html">Chemistry teacher page</a> · <a href="../calculus/teacher.html">Calculus teacher hub</a> · <a href="../stats/teacher.html">Statistics teacher page</a> · <a href="../stats/index.html">Statistics lesson page (student view)</a></p>
+    <p><a href="boards.html"><b>Whiteboards</b></a>: every lesson board for physics, chemistry and statistics in one place, by class and unit, with a button for each frame.</p>
     <p><a href="../stats/whiteboard/index.html">Stats board</a>: the same kind of whiteboard for statistics. Shelves of word cards (a term, one plain sentence, pictures of examples and a non-example), density curves, normal-curve marks and shading, graph tools, and the lesson routines.</p>
     <p><a href="../physics/whiteboard/index.html">Physics board</a>: a whiteboard for the Forces unit. Five shelves: free-body diagrams and force arrows, net force and motion maps, graphs (a vs F, a vs 1/m, friction, drag, Hooke), Newton’s laws cards and third-law pairs, and inclines, pulleys and springs. <a href="../physics/whiteboard/index.html#all">See every stencil at once.</a></p>
     <p><a href="../chemistry/whiteboard/index.html">Chem board</a>: a whiteboard for direct-instruction notes. The stencils sit on shelves (electron configuration, atom pictures, periodic table, energy levels), and you can add a shelf per unit.</p>
@@ -121,7 +122,7 @@ tr.stuck td{background:rgba(184,59,36,.15)}tr.idle td{color:var(--muted)}tr.done
     $("hc").onclick=function(e){e.preventDefault();$("fsc").textContent=hc;$("fsd").textContent="Huddle code · all classes";$("fs").hidden=false};
     $("codes").innerHTML="<tr><th>Lesson</th><th>Teacher view</th></tr>"+L.map(function(l){
       return "<tr><td>"+esc(cname[l.course])+": "+esc(l.title)+'</td><td><a href="../'+l.href+'#key">#key view</a>'+(l.teacher?' · <a href="../'+l.teacher+'">teacher page</a>':'')+'</td></tr>';
-    }).join("");
+    }).join("")+[["Physics: Forces Day 5 Spring Test Trailer","physics/springs-trailer.html#key"],["Chem: Unit 4 Day 1 Trailer","chemistry/unit-4-bonding/element-trailer.html#key"],["Chem: Unit 4 Day 8 Trailer","chemistry/unit-4-bonding/naming-trailer.html#key"],["Chem: Unit 4 Day 1 Trends Lab","chemistry/unit-4-bonding/trends-explorer.html#key"]].map(function(x){return "<tr><td>"+x[0]+'</td><td><a href="../'+x[1]+'">#key view</a></td></tr>'}).join("");
   }
   $("fsx").onclick=function(){$("fs").hidden=true};
   paint();setInterval(paint,30000);
@@ -181,8 +182,11 @@ tr.stuck td{background:rgba(184,59,36,.15)}tr.idle td{color:var(--muted)}tr.done
   function msg(t,bad){$("ids-msg").textContent=t;$("ids-msg").style.color=bad?"var(--bad)":""}
   $("ids-make").onclick=function(){
     var rows=ID.parseRoster($("ids-in").value);if(!rows.length){msg("Add at least one line like: Jane Smith, 3",true);return}
-    var had=!!ID.getSecret(),sec=ID.ensureSecret();
-    ID.deriveRoster(rows,sec).then(function(t){table=t;ID.setRoster(t);show();msg(t.length+" IDs made."+(had?"":" A new secret was created in this browser. Download the backup now."))})
+    // add to the saved roster, never replace it; old students come first so their IDs never change
+    function key(r){return(r.name+"|"+r.period).toLowerCase().replace(/\s+/g," ").trim()}
+    var seen={},all=[];table.concat(rows).forEach(function(r){var k=key(r);if(!seen[k]){seen[k]=1;all.push({name:r.name,period:r.period})}});
+    var added=all.length-table.length,had=!!ID.getSecret(),sec=ID.ensureSecret();
+    ID.deriveRoster(all,sec).then(function(t){table=t;ID.setRoster(t);show();$("ids-in").value="";msg(added+" added, "+t.length+" students saved. Download the backup now so you have them on any computer."+(had?"":" (A new secret was made in this browser.)"))})
       .catch(function(e){msg(e.message,true)});
   };
   function save(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}

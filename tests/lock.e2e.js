@@ -18,10 +18,9 @@ const TARGETS = [
   { name: 'calculus 2-7-product-rule', url: '/calculus/unit-2-differentiation/2-7-product-rule.html', clockAt: '2026-10-21T12:15:00-04:00',
     begin: async page => { await page.fill('#who-first', 'Lockie'); await page.fill('#who-period', '3'); await page.click('button:has-text("Begin the warm-up")'); } },
   /* Spec-built (Standard v2) lessons are locked by default (engine/standard.js sets lock: true). They ask for a student ID,
-     not a name, so the target enters one (valid check character) and uses it as the student for the unlock code.
-     The stats period in shared/bell.js is a placeholder until Ian sets the real times; update clockAt with it. */
+     not a name, so the target enters one (valid check character) and uses it as the student for the unlock code. */
   ...[['physics', 'templates/physics/lesson.html', '2026-10-21T09:05:00-04:00'], ['chem', 'templates/chem/lesson.html', '2026-10-21T10:45:00-04:00'],
-      ['calc', 'templates/calc/lesson.html', '2026-10-21T12:15:00-04:00'], ['calc', 'calculus/unit-3-composite-implicit-inverse/3-1-chain-rule.html', '2026-10-21T12:15:00-04:00'], ['calc', 'calculus/unit-3-composite-implicit-inverse/3-2-implicit.html', '2026-10-21T12:15:00-04:00'], ['calc', 'calculus/unit-3-composite-implicit-inverse/3-3-inverse.html', '2026-10-21T12:15:00-04:00'], ['calc', 'calculus/unit-3-composite-implicit-inverse/3-4-inverse-trig.html', '2026-10-21T12:15:00-04:00'], ['calc', 'calculus/unit-3-composite-implicit-inverse/3-5-higher-order.html', '2026-10-21T12:15:00-04:00'], ['calc', 'calculus/unit-4-contextual-applications/4-1-derivative-context.html', '2026-10-21T12:15:00-04:00'], ['calc', 'calculus/unit-4-contextual-applications/4-2-motion.html', '2026-10-21T12:15:00-04:00'], ['calc', 'calculus/unit-4-contextual-applications/4-3-rates-other.html', '2026-10-21T12:15:00-04:00'], ['calc', 'calculus/unit-3-composite-implicit-inverse/unit-3-quiz.html', '2026-10-21T12:15:00-04:00'], ['calc', 'calculus/unit-3-composite-implicit-inverse/unit-3-test.html', '2026-10-21T12:15:00-04:00'], ['stats', 'templates/stats/lesson.html', '2026-10-21T10:05:00-04:00'], ['stats', 'stats/unit-3-normal-distribution/3-6-boundary-values.html', '2026-10-21T10:05:00-04:00']].map(([c, url, at]) => ({
+      ['calc', 'templates/calc/lesson.html', '2026-10-21T12:15:00-04:00'], ['calc', 'calculus/unit-3-composite-implicit-inverse/3-1-chain-rule.html', '2026-10-21T12:15:00-04:00'], ['calc', 'calculus/unit-3-composite-implicit-inverse/3-2-implicit.html', '2026-10-21T12:15:00-04:00'], ['calc', 'calculus/unit-3-composite-implicit-inverse/3-3-inverse.html', '2026-10-21T12:15:00-04:00'], ['calc', 'calculus/unit-3-composite-implicit-inverse/3-4-inverse-trig.html', '2026-10-21T12:15:00-04:00'], ['calc', 'calculus/unit-3-composite-implicit-inverse/3-5-higher-order.html', '2026-10-21T12:15:00-04:00'], ['calc', 'calculus/unit-4-contextual-applications/4-1-derivative-context.html', '2026-10-21T12:15:00-04:00'], ['calc', 'calculus/unit-4-contextual-applications/4-2-motion.html', '2026-10-21T12:15:00-04:00'], ['calc', 'calculus/unit-4-contextual-applications/4-3-rates-other.html', '2026-10-21T12:15:00-04:00'], ['calc', 'calculus/unit-3-composite-implicit-inverse/unit-3-quiz.html', '2026-10-21T12:15:00-04:00'], ['calc', 'calculus/unit-3-composite-implicit-inverse/unit-3-test.html', '2026-10-21T12:15:00-04:00'], ['stats', 'templates/stats/lesson.html', '2026-10-21T13:05:00-04:00'], ['stats', 'stats/unit-3-normal-distribution/3-6-boundary-values.html', '2026-10-21T13:05:00-04:00']].map(([c, url, at]) => ({
     name: url.indexOf('templates/') === 0 ? 'v2 template ' + c : 'v2 lesson ' + url.split('/').pop().replace('.html', ''), url: '/' + url, clockAt: at, student: '65J-7TGT',
     begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#btn-next'); } })),
   /* Unit 4 visual-tutorial lessons (4.4 to 4.7, two parts each): self-paced, locked from the Begin click */
@@ -32,18 +31,54 @@ const TARGETS = [
   ...['unit-4-quiz-1', 'unit-4-quiz-2', 'unit-4-review', 'unit-4-test'].map(id => ({
     name: 'v3 lesson ' + id, url: '/calculus/unit-4-contextual-applications/' + id + '.html', clockAt: '2026-10-21T12:15:00-04:00', student: '65J-7TGT',
     begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#btn-next'); } })),
+  { name: 'v3 lesson day-08-naming', url: '/chemistry/unit-4-bonding/day-08-naming.html', clockAt: '2026-10-21T10:45:00-04:00', student: '65J-7TGT',
+    begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#btn-next'); } },
   /* the ramp-and-pulley sandbox (a standalone page, locked mode from the Begin click; physics' own period) */
   { name: 'physics ramp-pulley sandbox', url: '/physics/sandbox/ramp-pulley.html', clockAt: '2026-10-21T09:05:00-04:00', student: '65J-7TGT',
     begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); } },
+  { name: 'physics spring sandbox', url: '/physics/sandbox/spring-hang.html', clockAt: '2026-10-21T09:05:00-04:00', student: '65J-7TGT',
+    begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); } },
+  { name: 'physics friction sandbox', url: '/physics/sandbox/friction-push.html', clockAt: '2026-10-21T09:05:00-04:00', student: '65J-7TGT',
+    begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); } },
+  /* Unit 4 Day 1 Explore: Trends Explorer, a standalone page (chem's own period; also goes black 20 minutes after the bell, see tests/trends-explorer.e2e.js) */
+  { name: 'chem trends-lab', url: '/chemistry/unit-4-bonding/trends-explorer.html', clockAt: '2026-10-21T10:45:00-04:00', student: '65J-7TGT',
+    begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); },
+    gateInput: 'input[aria-label="Unlock code from the teacher"]', gateButton: 'button:has-text("Unlock")' },
+  { name: 'chem energy-diorama', url: '/chemistry/unit-4-bonding/energy-diorama.html', clockAt: '2026-10-21T10:45:00-04:00', student: '65J-7TGT',
+    begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); },
+    gateInput: 'input[aria-label="Unlock code from the teacher"]', gateButton: 'button:has-text("Unlock")' },
+  /* stats concept checker (practice day 4.1 and 4.2): standalone page, locked from the Begin click; the reopen card uses the shared label */
+  { name: 'stats practice 4.1-4.2 checker', url: '/stats/unit-4-two-variable/practice-4-1-4-2.html', clockAt: '2026-10-21T13:05:00-04:00', student: '65J-7TGT',
+    begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); } },
+  { name: 'stats practice 4-3-4-4 checker', url: '/stats/unit-4-two-variable/practice-4-3-4-4.html', clockAt: '2026-10-21T13:05:00-04:00', student: '65J-7TGT',
+    begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); } },
+  { name: 'stats practice 4-5-4-6 checker', url: '/stats/unit-4-two-variable/practice-4-5-4-6.html', clockAt: '2026-10-21T13:05:00-04:00', student: '65J-7TGT',
+    begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); } },
+  { name: 'physics forces level check', url: '/physics/forces-level-check.html', clockAt: '2026-12-10T09:05:00-05:00', student: '65J-7TGT',
+    begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); },
+    gateInput: 'input[aria-label="Unlock code from your teacher"]' },
+  { name: 'stats level 4-1-4-3 check', url: '/stats/unit-4-two-variable/level-4-1-4-3.html', clockAt: '2026-10-21T13:05:00-04:00', student: '65J-7TGT',
+    begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); },
+    gateInput: 'input[aria-label="Unlock code from your teacher"]' },
+  { name: 'stats practice 3-1-3-2 checker', url: '/stats/unit-3-normal-distribution/practice-3-1-3-2.html', clockAt: '2026-10-21T13:05:00-04:00', student: '65J-7TGT',
+    begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); } },
+  { name: 'stats practice 3-3-3-4 checker', url: '/stats/unit-3-normal-distribution/practice-3-3-3-4.html', clockAt: '2026-10-21T13:05:00-04:00', student: '65J-7TGT',
+    begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); } },
+  { name: 'stats practice 3-5-3-6 checker', url: '/stats/unit-3-normal-distribution/practice-3-5-3-6.html', clockAt: '2026-10-21T13:05:00-04:00', student: '65J-7TGT',
+    begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); } },
   { name: 'chem electron-config-1', url: '/chemistry/unit-3-atoms-ions/electron-config-1.html', clockAt: '2026-10-21T10:45:00-04:00', student: '65J-7TGT',
     begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#btn-next'); } },
-  ...[['unknown-solids', ''], ['heating', '?lab=heating'], ['rutherford', '?lab=rutherford'], ['flame', '?lab=flame'], ['pes', '?lab=pes'], ['zeff', '?lab=zeff']].map(([id, q]) => ({
+  ...[['unknown-solids', ''], ['heating', '?lab=heating'], ['rutherford', '?lab=rutherford'], ['flame', '?lab=flame'], ['pes', '?lab=pes'], ['zeff', '?lab=zeff'], ['atombench', '?lab=atombench'], ['bondbuilder', '?lab=bondbuilder']].map(([id, q]) => ({
     name: 'virtual lab ' + id, url: '/chemistry/virtual-lab/index.html' + q, clockAt: '2026-10-21T10:45:00-04:00', student: 'Lockie Test', teacherBuild: true, saveMs: 6000,
     begin: async page => { await page.waitForTimeout(900); await page.fill('#student', 'Lockie Test'); await page.click('button:has-text("Start the pre-lab")'); },
     reopen: async page => { const b = page.locator('button:has-text("Continue where I left off")'); if (await b.count()) await b.click(); },
     gateInput: 'input[aria-label="Unlock code from Mr. D"]', gateButton: 'button:has-text("Unlock")' })),
   /* the physics virtual lab runs on the shared lab app from physics/virtual-lab, in physics' own period; #key is its teacher switch */
   { name: 'virtual lab physics 05-fan-cart', url: '/physics/virtual-lab/index.html?lab=05-fan-cart', clockAt: '2026-10-21T09:05:00-04:00', student: 'Lockie Test', saveMs: 6000,
+    begin: async page => { await page.waitForTimeout(900); await page.fill('#student', 'Lockie Test'); await page.click('#introGo'); },
+    reopen: async page => { const b = page.locator('button:has-text("Continue where I left off")'); if (await b.count()) await b.click(); },
+    gateInput: 'input[aria-label="Unlock code from Mr. D"]', gateButton: 'button:has-text("Unlock")' },
+  { name: 'virtual lab physics 06-spring-scales', url: '/physics/virtual-lab/index.html?lab=06-spring-scales', clockAt: '2026-10-21T09:05:00-04:00', student: 'Lockie Test', saveMs: 6000,
     begin: async page => { await page.waitForTimeout(900); await page.fill('#student', 'Lockie Test'); await page.click('#introGo'); },
     reopen: async page => { const b = page.locator('button:has-text("Continue where I left off")'); if (await b.count()) await b.click(); },
     gateInput: 'input[aria-label="Unlock code from Mr. D"]', gateButton: 'button:has-text("Unlock")' },
