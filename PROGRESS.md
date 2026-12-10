@@ -12,6 +12,15 @@ Update this at the end of every session. Newest entry first.
 - Also carries the saved-state fix for blank new tabs (commit 9f24b24), pushed after PR #72 merged and so never on main.
 - Checks: each new generator run 400 times; new tabs opened from `#key` and from an old save, no console errors; unit tests 485 pass; `lock.e2e.js stats` pass; check-lessons 0 errors; smoke 3 errors (the three whiteboard pages).
 
+## 2026-12-08: Level Check 4.1-4.3 gets review and retest (branch `stats-level-retest`)
+
+- Ian: students did not know what they got right or wrong. Same day as the check, the student now reviews and retests. After the 20 questions: REVIEW up to 6 missed types (lowest band first, one per target and type) with the answer and a "How to get it" line (the generator's own hint), RETEST each on fresh numbers with no hints, then see their level word, score and the change ("moved up from Starting (169) to Nearly there: +25 points"). "Try the N you still missed" repeats review and retest, as often as the student likes. A perfect first try skips review.
+- Scoring: each retest replaces the miss it came from (`effective()` in level.js), so the level can only stay or rise; the displayed difference is clamped at 0 to hide a 1-point rounding wobble. `pickMissed()` and `effective()` are exported and unit tested.
+- This supersedes the 2026-12-04 rule that the student screen shows no number or level word: Ian asked to show the level and the difference. The scale bar, per-target table (now with retest marks), last-time and first-versus-final line stay behind "For your teacher" (today's unlock code) and in `#key`. Locked mode now ends at the results screen, so retries are unlocked.
+- Saved state gains `phase`, `slots`, `queue`, `rounds`, `first`; a reload mid-review or mid-retest resumes (the review of a question shown before the reload is a fresh question of the same type). History keeps `first` and final score per day. `MrD.profile.record` gets the first-try items plus the retest items (`firstTry: false`).
+- Bug found and fixed while testing: the retest list was recomputed from the still-missed slots, so a right answer shifted the list and skipped the next question; each round's list (`ST.queue`) is now frozen.
+- Checks run: unit tests 487 pass; `check-lessons --strict` 0 errors; `lock.e2e.js stats` all pass; smoke 3 errors, the same three whiteboard pages as main; Playwright walk of: half right then all retests right (169 to 194, +25), half right then all retests wrong with a second try (no change, retry loop works), perfect (no review), reload mid-review, reload after done, `#key` reaches review; no console errors.
+
 ## 2026-12-04: Physics Forces cycle 1, practice after every notes day and a day-5 quiz (branch `physics-forces-cycle1`)
 
 - Ian: the notes need a clear objective, a hook that works, a method to memorize and practice inside them; the class forgets by day 3, so practice after every day; "quizzes on the 5th day after DI 1 and 2 and practice 1 and 2". His pick: build cycle 1 (friction, inclines) as notes, practice 1, notes, practice 2, quiz.
