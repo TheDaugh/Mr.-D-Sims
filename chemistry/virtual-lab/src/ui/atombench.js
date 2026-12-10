@@ -41,7 +41,7 @@ export async function load(lab) {
 
 // ---------- pictures ----------
 // One atom: rings of electrons around a red nucleus. o.leave / o.arrive move the last outer electron for the Remove and Add animations.
-function atomG(rg, cx, cy, k, o) {
+export function atomG(rg, cx, cy, k, o) {
   const n = rg.length; let s = "";
   rg.forEach((c, i) => {
     const r = (28 + i * 30) * k, outer = i === n - 1;
@@ -124,7 +124,7 @@ function calcPanel(host, onClose) {
   return box;
 }
 
-const CSS = `.abRoot{display:grid;grid-template-columns:262px 1fr;grid-template-rows:352px 1fr;gap:8px 12px;height:620px;position:relative;font-size:13px}.abRoot h3{margin:0 0 4px;font-size:13px}
+export const CSS = `.abRoot{display:grid;grid-template-columns:262px 1fr;grid-template-rows:352px 1fr;gap:8px 12px;height:620px;position:relative;font-size:13px}.abRoot h3{margin:0 0 4px;font-size:13px}
 .abLeft{grid-row:1 / 3;overflow:auto;padding-right:2px}.abMain{display:flex;flex-direction:column;gap:4px;min-width:0}.abPicBox{height:215px;position:relative;border-radius:10px;overflow:hidden;flex:none}.abPicBox>*{width:100%;height:100%}.abPicBox canvas{display:block;background:#0b1020}
 .abRoot .abEmpty{display:flex;align-items:center;justify-content:center;border:1px dashed #9fb3c8;border-radius:10px;color:#6a7787;text-align:center;padding:14px}
 .abMsg{margin:0;font-size:12px;font-weight:600;min-height:16px}.abMsg.ok{color:#58d68d}.abMsg.no{color:#ffb454}

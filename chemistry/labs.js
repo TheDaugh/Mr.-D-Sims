@@ -146,6 +146,16 @@ window.UNITS = [
         teacher: [{ label: "Teacher key (#key)", href: "virtual-lab/index.html?lab=atombench#key" }, { label: "Teacher page", href: "teacher.html" }]
       },
       {
+        title: "Virtual Lab: The Bond Builder (Ions, Compounds and Molecules)",
+        type: "lab",
+        day: 7,
+        icon: "🔗",
+        href: "virtual-lab/index.html?lab=bondbuilder",
+        blurb: "Make Mg and O into ions, balance charges to build MgCl2 and Al2O3 and name them, then share pairs to build H2O, NH3, O2 and N2. Three checkpoints, then a notebook of your own compounds and molecules.",
+        tags: ["ions", "ionic formulas", "covalent bonds", "Lewis structures", "virtual lab"],
+        teacher: [{ label: "Teacher key (#key)", href: "virtual-lab/index.html?lab=bondbuilder#key" }, { label: "Teacher page", href: "teacher.html" }]
+      },
+      {
         title: "Photoelectron Spectroscopy",
         type: "lesson",
         day: 11,
