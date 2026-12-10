@@ -138,9 +138,16 @@ export function run(LV) {
 
   const route = () => ST.phase === "review" ? review() : ST.phase === "retest" ? retest() : ST.phase === "check" ? ask() : results();
 
+  /* the type this student has met least (kept on this device across tries and days), so questions do not repeat while others are unused */
+  function leastSeen(tg, band) {
+    const K = "lv:seen:" + LV.id + ":" + ST.id; let seen = {}; try { seen = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { }
+    const L = tg.types[band], n = (t) => seen[tg.id + "|" + band + "|" + t.title] || 0, lo = Math.min(...L.map(n)), T = shuffle(L.filter(t => n(t) === lo))[0];
+    if (!KEY) { seen[tg.id + "|" + band + "|" + T.title] = n(T) + 1; try { localStorage.setItem(K, JSON.stringify(seen)); } catch (e) { } }
+    return T;
+  }
   function ask() {
     if (ST.resp.length >= LEN || left() <= 0) return startReview();
-    const tg = nextTarget(), band = bandFor(tg), T = shuffle(tg.types[band].slice())[0];
+    const tg = nextTarget(), band = bandFor(tg), T = leastSeen(tg, band);
     present(tg, T, band, "q" + ST.resp.length, "Answer what you can. There are no hints and no right or wrong marks. If you do not know, say so.", e => ST.resp.push(e), ask);
   }
 
