@@ -113,5 +113,13 @@ window.MrD.lessons = [
     gates: [], live: true },
   { course: "calc", id: "4-7-pt2-lhopital-more", title: "4.7 Part 2 · L’Hôpital’s Rule: Again, Infinity and When Not to Use It", unit: "unit-4-contextual-applications",
     href: "calculus/unit-4-contextual-applications/4-7-pt2-lhopital-more.html", spec: "calculus/unit-4-contextual-applications/4-7-pt2-lhopital-more.spec.js",
-    gates: [], live: true }
+    gates: [], live: true },
+  { course: "calc", id: "unit-4-quiz-1", title: "Quiz 1: Unit 4 (4.1 to 4.3)", unit: "unit-4-contextual-applications",
+    href: "calculus/unit-4-contextual-applications/unit-4-quiz-1.html", gates: [] },
+  { course: "calc", id: "unit-4-quiz-2", title: "Quiz 2: Unit 4 (4.4 to 4.7)", unit: "unit-4-contextual-applications",
+    href: "calculus/unit-4-contextual-applications/unit-4-quiz-2.html", gates: [] },
+  { course: "calc", id: "unit-4-review", title: "Review: Unit 4 (4.1 to 4.7)", unit: "unit-4-contextual-applications",
+    href: "calculus/unit-4-contextual-applications/unit-4-review.html", gates: [] },
+  { course: "calc", id: "unit-4-test", title: "Test: Unit 4 (4.1 to 4.7)", unit: "unit-4-contextual-applications",
+    href: "calculus/unit-4-contextual-applications/unit-4-test.html", gates: [] }
 ];

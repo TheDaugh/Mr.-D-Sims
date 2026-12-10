@@ -3,6 +3,7 @@
      A = { id, course:'calc', title, kind:'Quiz'|'Test', prefix:'U3Q', sources:['3-1-chain-rule', ...] (ids in window.SPECS, in order),
            count: 15 (scored items, a multiple of sources.length), pass: 0.85,
            next: { label, href } (shown only on a pass), dir: '' (folder of the source lesson pages, for the "redo this lesson" links) }
+   Options: review:false drops the Review tab (a separate review page exists); reviewOnly:true makes a review page with no score: Start, Review, Ready (the next link).
    Tabs: Start, Review (two worked-with-hints items per lesson, band 2 then band 3), Quiz/Test (scored, one try each, no hints, band 3),
    Result (score by lesson; on a pass the link to the next lesson; otherwise a retake with fresh questions). Progress saves per device.
    plan() and need() are pure and are what tests/unit/assessment.test.js checks. */
@@ -30,7 +31,7 @@
   window.LK.assessment = function (A) {
     var specs = A.sources.map(function (id) { return window.SPECS[id]; }), PASS = A.pass || 0.85, N = A.count, NEED = need(N, PASS), KIND = A.kind || 'Quiz', pct = function (x) { return Math.round(100 * x) + '%'; };
     var K = LK.for({ id: A.id, course: A.course, prefix: A.prefix || 'ASM', identity: 'id', title: A.title, lib: { skills: [], preds: [] } }), qdone = LK.qdone;
-    var MATH = !!window.QKIT;
+    var MATH = !!window.QKIT, ONLY = !!A.reviewOnly, REVIEW = ONLY || A.review !== false;
     function build(p, band, quiz) {
       var q = p.sk.gen(band, LE.seedRng(p.tag)); q.id = p.id; q.type = q.type || 'num'; q.math = MATH; q.head = p.sk.title; q.keypad = true;
       if (quiz) { q.noHints = true; q.maxMiss = 1; delete q.remember; }
@@ -45,13 +46,15 @@
       return { P: P, by: by, got: got };
     }
     var steps = [];
-    steps.push(K.startStep({ title: A.title, question: 'Review what you know, then show it. You need ' + pct(PASS) + ' to go on to the next lesson.',
-      targets: specs.map(function (sp) { return sp.title; }),
-      tabs: ['Review: two problems from each lesson, with hints', KIND + ': ' + N + ' problems, one try each, no hints', 'Result: your score, and what to do next'] }));
+    var tabsList = [];
+    if (REVIEW) tabsList.push('Review: two problems from each lesson, with hints');
+    if (ONLY) tabsList.push('Ready: what comes next'); else { tabsList.push(KIND + ': ' + N + ' problems, one try each, no hints'); tabsList.push('Result: your score, and what to do next'); }
+    steps.push(K.startStep({ title: A.title, question: ONLY ? 'Look back over the whole unit. Nothing here is scored.' : (REVIEW ? 'Review what you know, then show it. ' : 'Show what you know. ') + 'You need ' + pct(PASS) + ' to go on.',
+      targets: specs.map(function (sp) { return sp.title; }), tabs: tabsList }));
 
-    steps.push({ id: 'review', label: 'Review',
+    if (REVIEW) steps.push({ id: 'review', label: 'Review',
       render: function (card) {
-        K.head(card, 'Review', 'I can remember how each rule works.', 'Up next: the ' + KIND.toLowerCase() + '.');
+        K.head(card, 'Review', 'I can remember how each rule works.', ONLY ? 'Up next: what comes next.' : 'Up next: the ' + KIND.toLowerCase() + '.');
         card.appendChild(el('p', 'hint', 'Read each reminder, then do its two problems. Hints are on here. Nothing on this tab counts toward your score.'));
         var R = reviewPlan(specs);
         specs.forEach(function (sp, l) {
@@ -61,9 +64,9 @@
         });
       },
       canLeave: function () { return allDone(ids(reviewPlan(specs))); },
-      teacher: function () { return '<p>Two problems per lesson with the usual hint ladder, then the scored part. The reminders are each lesson’s own concept lines.</p>'; } });
+      teacher: function () { return '<p>Two problems per lesson with the usual hint ladder' + (ONLY ? '. Nothing here is scored.' : ', then the scored part.') + ' The reminders are each lesson’s own concept lines.</p>'; } });
 
-    steps.push({ id: 'quiz', label: KIND,
+    if (!ONLY) steps.push({ id: 'quiz', label: KIND,
       render: function (card, c) {
         var S = c.S, a = att(S);
         K.head(card, KIND + (a ? ' (try ' + (a + 1) + ')' : ''), 'I can do it without help.', 'Up next: your result.');
@@ -73,7 +76,7 @@
       canLeave: function (c) { return allDone(ids(plan(A, specs, att(c.S)))); },
       teacher: function () { return '<p>' + N + ' problems at band ' + BAND + ' (the regular standard), lessons mixed, one try each. Pass mark ' + NEED + ' of ' + N + '. A retake draws different skills and numbers.</p>'; } });
 
-    steps.push({ id: 'result', label: 'Result',
+    if (!ONLY) steps.push({ id: 'result', label: 'Result',
       render: function (card, c) {
         var S = c.S, sc = score(S), a = att(S), done = allDone(ids(sc.P)), pass = sc.got >= NEED;
         card.appendChild(el('h2', null, 'Result'));
@@ -90,7 +93,7 @@
         if (pass) {
           card.appendChild(el('h3', null, 'Next'));
           var go = el('a', 'btn primary', A.next.label); go.href = A.next.href; card.appendChild(el('p')).appendChild(go);
-          card.appendChild(el('p', 'hint', 'Your score is saved on this device. Show Mr. D this page if he asks.'));
+          card.appendChild(el('p', 'hint', 'Your score is saved on this device. Show your teacher this page if asked.'));
         } else {
           var weak = specs.filter(function (sp, l) { return sc.by[l].ok < sc.by[l].of; });
           card.appendChild(el('h3', null, 'What to do'));
@@ -102,6 +105,15 @@
       },
       canLeave: function () { return true; },
       teacher: function (c) { return '<p>Pass mark ' + NEED + ' of ' + N + ' (' + pct(PASS) + '), first try only. The next-lesson link appears only on a pass; a retake gives new questions. Scores are saved on this device (<code>MrD.profile.record</code>).</p>'; } });
+
+    if (ONLY) steps.push({ id: 'ready', label: 'Ready',
+      render: function (card) {
+        card.appendChild(el('h2', null, 'Ready'));
+        card.appendChild(el('p', 'qtext', 'You looked back over every lesson in the unit.'));
+        var go = el('a', 'btn primary', A.next.label); go.href = A.next.href; card.appendChild(el('p')).appendChild(go);
+      },
+      canLeave: function () { return true; },
+      teacher: function () { return '<p>A review with no score. Every problem is answered with hints on; the next link opens after the last one.</p>'; } });
 
     var cfg = { id: A.id, course: A.course, version: 1, title: A.title, subtitle: 'Online ' + KIND.toLowerCase() + ' · go at your own pace', identity: 'id', keypad: true, lock: true, selfPaced: true, maxBand: 3,
       steps: steps, concepts: null, conceptTabs: null, gates: [],
