@@ -79,7 +79,7 @@ export function run(LV) {
   const thetaOf = (tid) => eap(cur().filter(r => r.target === tid), overall(), 0.8);
   /* what is reported: the best try so far, overall and per target */
   const thetaB = (tid) => Math.max(thetaOf(tid), ...ST.attempts.map(a => a.th[tid]));
-  const overallB = () => Math.max(overall(), base());
+  const overallB = () => ST.attempts.length ? Math.max(overall(), base()) : overall();   // the floor is the best earlier try; with none, base() is only the prior mean and must not lift a low score to 190
   /* the band whose difficulty is nearest the estimate, among bands this target has */
   function bandFor(tg) {
     return pickBand(thetaOf(tg.id), Object.keys(tg.types).map(Number).filter(b => tg.types[b].length));

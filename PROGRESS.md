@@ -12,6 +12,13 @@ Update this at the end of every session. Newest entry first.
 - Fix found on the way: closing the page in the 1.6 s after the bend sim's last task reopened onto a crash; the sim now finishes instead.
 - Known, not changed: the 4.3-4.4 "make the scatterplot" sim has the same pattern (`order[ST.k]` after the last task).
 
+## 2026-12-10: Level Checks for 4.4-4.6 and the whole of Unit 4 (branch `stats-level-4-4-unit`)
+
+- Two new checks on the `level.js` engine (check, review, retest, level and change): `level-4-4-4-6.html` (5 targets x 4 = 20 questions, for Fri Dec 11) and `level-unit-4.html` (7 targets x 3 = 21, for Mon Dec 14). "Full unit" is taken as 4.1-4.6; the repo has no 4.7 content.
+- Targets are defined once in `checker/level-unit-4-targets.js` and both checks pick from it; every question type comes from the practice-day files. Hub cards for all three level checks are in the Unit 4 block (the 4.1-4.3 card had been dropped from `stats/sims.js` upstream; restored).
+- Bug fixed in `level.js` (it affected the live 4.1-4.3 check): `overallB()` took `max(overall, base())` and `base()` is -0.5 with no earlier attempt, so every final score was floored at 190 (Nearly there) after review, even all wrong with every retest wrong. The floor now applies only when there is an earlier attempt.
+- Checked: unit tests 496 pass, `check-lessons --strict` 0 errors, `lock.e2e.js stats` all pass (two new targets), each type's `make` run 300 times per band on all three checks (finite, MC answer in options), Playwright walks on both pages (half then right, half then wrong with retry, perfect, reload mid-review and after done, `#key`), smoke has the same 3 whiteboard errors as main.
+
 ## 2026-12-08: Real statistics bell (branch `stats-bell-times`)
 
 - Stats is 1:00-1:50 Monday to Thursday and 1:20-2:00 Friday (Ian). The 10:00 placeholder meant stats pages never went full screen in class. Older notes calling the times placeholders are out of date.
