@@ -19,6 +19,7 @@ import * as FE from "../engine/flame.js";
 import * as pesKind from "./pes.js";
 import * as zeffKind from "./zeff.js";
 import * as atombenchKind from "./atombench.js";
+import * as bondbuilderKind from "./bondbuilder.js";
 import { huddleDue, huddleTimes } from "../../../../shared/virtual-lab/clock.js";
 import { questDone, questProgress } from "../../../../shared/virtual-lab/quests.js";
 import { drawIcon } from "../../../../shared/virtual-lab/icons.js";
@@ -36,8 +37,8 @@ import { parseRoom, step, facingTile, hasPPE, tileAt } from "../../../../shared/
 const FIT = fitStage($("#stage"));
 let CAP = 10;
 // A page in another folder (physics/virtual-lab) sets window.VLAB_HOST before this file loads: its labs, its lab kinds, the shared content folder, its course, its room art and icons.
-const HOST = window.VLAB_HOST || {}, SHARED = HOST.base || "", COURSE = HOST.course || "chem", kindOf = (lab) => (HOST.kinds || {})[lab.kind] || (lab.kind === "pes" ? pesKind : lab.kind === "zeff" ? zeffKind : lab.kind === "atombench" ? atombenchKind : null);
-const LABS = HOST.labs || { "unknown-solids": "01-unknown-solids.json", heating: "02-heating-curves.json", rutherford: "03-rutherford-gold-foil.json", flame: "04-flame-tests.json", pes: "05-photoelectron.json", zeff: "06-effective-nuclear-charge.json", atombench: "07-atom-bench.json" };
+const HOST = window.VLAB_HOST || {}, SHARED = HOST.base || "", COURSE = HOST.course || "chem", kindOf = (lab) => (HOST.kinds || {})[lab.kind] || (lab.kind === "pes" ? pesKind : lab.kind === "zeff" ? zeffKind : lab.kind === "atombench" ? atombenchKind : lab.kind === "bondbuilder" ? bondbuilderKind : null);
+const LABS = HOST.labs || { "unknown-solids": "01-unknown-solids.json", heating: "02-heating-curves.json", rutherford: "03-rutherford-gold-foil.json", flame: "04-flame-tests.json", pes: "05-photoelectron.json", zeff: "06-effective-nuclear-charge.json", atombench: "07-atom-bench.json", bondbuilder: "08-bond-builder.json" };
 const PRACTICE = { id: "practice", mass: 10, power: 100, T0: 20, mp: 50, bp: 150, Tend: 90, cs: 2, cl: 2.5, cg: 2, Lf: 200, Lv: 1000 };
 const SHORT = { NaCl: "Salt", sucrose: "Sugar", NaHCO3: "B.Soda", CaCO3: "Chalk", starch: "Starch", citric: "Citric", water: "Water", vinegar: "Vinegar", iodine: "Iodine" };
 
