@@ -21,6 +21,15 @@ Update this at the end of every session. Newest entry first.
 - Bug found and fixed while testing: the retest list was recomputed from the still-missed slots, so a right answer shifted the list and skipped the next question; each round's list (`ST.queue`) is now frozen.
 - Checks run: unit tests 487 pass; `check-lessons --strict` 0 errors; `lock.e2e.js stats` all pass; smoke 3 errors, the same three whiteboard pages as main; Playwright walk of: half right then all retests right (169 to 194, +25), half right then all retests wrong with a second try (no change, retry loop works), perfect (no review), reload mid-review, reload after done, `#key` reaches review; no console errors.
 
+## 2026-12-04: Day 5 springs trailer and two board sims (branch `physics-forces-day5-trailer-sim`)
+
+- Ian asked for a very exaggerated myth-buster trailer for Day 5, and a whiteboard simulation based on what the springs board already had: a spring with its graph, then the connected spring system.
+- `physics/springs-trailer.html`: 80 s, pixel opener to full resolution and back to pixels for the title card. Myth "twice the stretch, twice the pull", bricks, then a bowling ball, anvil, piano, cow and elephant, a straight-line graph, one more elephant snaps it (elastic limit), CONFIRMED and BUSTED stamps, "A spring is a force meter." Hub card in `physics/sims.js`, teacher row in `teacher/index.html`.
+- Springs board now has 8 frames. Frame 6: hanging mass on a spring (mass slider, spring choice, Record) drawing the F-vs-x graph live. Frame 7: Day 4 cart and hanging mass with a spring in the rope, Release shows the held stretch mg/k shrink to T/k once it moves. The board app got a small sim layer (`sim-*` element ids patched without touching student ink; panel above the frame buttons). Service-worker cache bumped in physics, chemistry and stats.
+- Checks run: trailer every-frame run 0 to 80 s every 0.25 s (no throws), 40+ stills viewed, controls (play, +5, pause stays paused, back while paused, scrubber drag, arrow key), offline audio render (80 s, not silent; not listened to). Board frames 6 and 7 driven in Chromium (sliders, Record, Release).
+- Not run or not verified: listening to the audio; the live site (not reachable from the sandbox). `tests/lesson-board.e2e.js` always fails one check on a Chromium "unload" message, which was true before this change.
+- Not on the site until Ian merges.
+
 ## 2026-12-04: Physics Forces cycle 1, practice after every notes day and a day-5 quiz (branch `physics-forces-cycle1`)
 
 - Ian: the notes need a clear objective, a hook that works, a method to memorize and practice inside them; the class forgets by day 3, so practice after every day; "quizzes on the 5th day after DI 1 and 2 and practice 1 and 2". His pick: build cycle 1 (friction, inclines) as notes, practice 1, notes, practice 2, quiz.
