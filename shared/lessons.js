@@ -113,5 +113,9 @@ window.MrD.lessons = [
     gates: [], live: true },
   { course: "calc", id: "4-7-pt2-lhopital-more", title: "4.7 Part 2 · L’Hôpital’s Rule: Again, Infinity and When Not to Use It", unit: "unit-4-contextual-applications",
     href: "calculus/unit-4-contextual-applications/4-7-pt2-lhopital-more.html", spec: "calculus/unit-4-contextual-applications/4-7-pt2-lhopital-more.spec.js",
+    gates: [], live: true },
+  { course: "chem", id: "day-08-naming", title: "Day 8 · Naming Molecules and Bond Types", unit: "unit-4-bonding",
+    href: "chemistry/unit-4-bonding/day-08-naming.html", teacher: "chemistry/teacher.html",
+    spec: "chemistry/unit-4-bonding/day-08-naming.spec.js",
     gates: [], live: true }
 ];
