@@ -601,3 +601,8 @@ Shared `shared/virtual-lab/democursor.js` (+ stage.css): a pointer that glides t
 
 ## 2026-12-04 — QA bar reached main late
 PR #75 merged 2026-12-03 13:52, before the demo-pointer and teacher-QA commit, so those shipped in PR #76 instead. QA bar now has ◀ Question / Question ▶ (question number, answer shown) on each checkpoint. Lesson: after a merge, check `git merge-base --is-ancestor <last commit> origin/main` before telling Ian it is live.
+
+## 2026-12-10: Forces Level Check (local, not pushed)
+- `physics/forces-level-check.html` + `physics/checker/forces-level.js`: adaptive check on 3.10 to 3.14, four bands each, 25-minute clock from Begin, equation sheet, picture questions (friction arrows, ramp, ruler, F-x graph), "Try again" retakes with the best try reported. Teacher view behind `MrD.codes.override()`; `#key` for the teacher.
+- Engine `stats/shared/checker/level.js` extended additively (LV.course, minutes, maxQuestions, retake, extras, scoreName, picture options); stats pages unchanged.
+- Class-wide view needs live reporting (`liveUrl` is empty) or the per-device teacher panel. No hub card until Ian says to post.

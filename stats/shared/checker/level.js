@@ -54,17 +54,32 @@ export function run(LV) {
   const KEY = MrD.isKey(), NOLOCK = (/nolock=(\d+)/.exec(location.hash) || [])[1];
   const $ = (i) => document.getElementById(i), app = $("app");
   addEventListener("hashchange", () => location.reload());
-  const SKEY = "lv:" + LV.id + ":" + MrD.bell.dayKey(), LEN = LV.targets.length * LV.perTarget;
-  const clk = () => MrD.bell.clock("stats");
+  /* optional fields a unit can set (physics does): course, minutes (time limit), maxQuestions, retake, extras(), scoreName, teacherHref, root */
+  const COURSE = LV.course || "stats", TIMED = LV.minutes ? LV.minutes * 60000 : 0, SCORE = LV.scoreName || "Stats Level";
+  const SKEY = "lv:" + LV.id + ":" + MrD.bell.dayKey(), LEN = LV.maxQuestions || LV.targets.length * LV.perTarget;
+  const clk = () => MrD.bell.clock(COURSE);
   let ST = null, lockArmed = false;
-  const fresh = () => ({ id: "", period: "", started: false, ended: false, phase: "check", slots: [], cur: 0, queue: [], rounds: 0, first: null, resp: [], order: [], t0: Date.now() });
+  const fresh = () => ({ id: "", period: "", started: false, ended: false, phase: "check", slots: [], cur: 0, queue: [], rounds: 0, first: null, resp: [], order: [], t0: Date.now(), tStart: 0, attempt: 1, attempts: [] });
+  /* time limit: the clock starts at Begin and survives a reload; at zero the check ends and review begins */
+  const left = () => TIMED && ST.tStart ? Math.max(0, TIMED - (Date.now() - ST.tStart)) : Infinity;
+  const mmss = (ms) => Math.floor(ms / 60000) + ":" + String(Math.floor(ms / 1000) % 60).padStart(2, "0");
+  let tick = 0;
+  function startTick() {
+    clearInterval(tick); if (!TIMED || KEY) return;
+    tick = setInterval(() => { const c = $("tleft"); if (c) c.textContent = "⏱ " + mmss(left()); if (left() <= 0 && ST.phase === "check") { clearInterval(tick); startReview(); } }, 500);
+  }
   const save = () => { if (KEY) return; try { localStorage.setItem(SKEY, JSON.stringify(ST)); } catch (e) { } if (lockArmed) LessonLock.save(0, false, null); };
   const load = () => { try { return JSON.parse(localStorage.getItem(SKEY)); } catch (e) { return null; } };
 
   const cur = () => effective(ST.resp, ST.slots);
-  const overall = () => eap(cur());
+  /* a retake starts where the best earlier try ended, so its questions are not easier the second time */
+  const base = () => ST.attempts.length ? Math.max(...ST.attempts.map(a => a.o)) : -0.5;
+  const overall = () => eap(cur(), base());
   /* a target's estimate leans on the overall one until that target has its own answers */
   const thetaOf = (tid) => eap(cur().filter(r => r.target === tid), overall(), 0.8);
+  /* what is reported: the best try so far, overall and per target */
+  const thetaB = (tid) => Math.max(thetaOf(tid), ...ST.attempts.map(a => a.th[tid]));
+  const overallB = () => Math.max(overall(), base());
   /* the band whose difficulty is nearest the estimate, among bands this target has */
   function bandFor(tg) {
     return pickBand(thetaOf(tg.id), Object.keys(tg.types).map(Number).filter(b => tg.types[b].length));
@@ -77,7 +92,8 @@ export function run(LV) {
 
   function header(sub) {
     app.replaceChildren(); window.scrollTo(0, 0);
-    $("chips").replaceChildren(h("span", { class: "chip" }, ST.phase === "check" ? `Question ${Math.min(ST.resp.length + 1, LEN)} of ${LEN}` : ST.phase === "review" ? "Review" : ST.phase === "retest" ? "Retest" : ST.phase === "results" ? "Results" : "Finished"),
+    $("chips").replaceChildren(h("span", { class: "chip" }, ST.phase === "check" ? (TIMED ? `Question ${ST.resp.length + 1}` : `Question ${Math.min(ST.resp.length + 1, LEN)} of ${LEN}`) : ST.phase === "review" ? "Review" : ST.phase === "retest" ? "Retest" : ST.phase === "results" ? "Results" : "Finished"),
+      TIMED && ST.phase === "check" && ST.tStart && !KEY ? h("span", { class: "chip", id: "tleft" }, "⏱ " + mmss(left())) : "",
       lockArmed ? h("span", { class: "chip" }, "🔒 exits " + LessonLock.stats().total) : "");
     app.append(h("h2", {}, LV.title)); if (sub) app.append(h("p", { class: "sub" }, sub));
   }
@@ -106,7 +122,7 @@ export function run(LV) {
       go.onclick = () => { if (inp.value.trim() !== "") send(inp.value); };
       inp.addEventListener("keydown", e => { if (e.key === "Enter") go.click(); });
       card.append(h("div", { class: "row" }, inp, T.unit ? h("b", {}, T.unit) : null, go)); setTimeout(() => inp.focus(), 0);
-    } else q.opts.forEach(o => card.append(h("button", { class: "opt", onclick: () => send(String(o)) }, String(o))));
+    } else q.opts.forEach(o => { const pic = o && typeof o === "object", v = pic ? o.v : o; card.append(h("button", { class: "opt", onclick: () => send(String(v)) }, pic ? o.node : String(o))); });
     card.append(h("div", { class: "row" }, h("button", { class: "btn ghost", onclick: () => send(null) }, "I don't know yet")));
     if (KEY) {
       const t = overall();
@@ -116,19 +132,20 @@ export function run(LV) {
           h("button", { class: "btn ghost", onclick: () => send(null) }, "Answer wrong (key)")));
     }
     app.append(card);
+    if (LV.extras && ST.phase === "check") app.append(LV.extras());
     if (KEY) keyDesk();
   }
 
   const route = () => ST.phase === "review" ? review() : ST.phase === "retest" ? retest() : ST.phase === "check" ? ask() : results();
 
   function ask() {
-    if (ST.resp.length >= LEN) return startReview();
+    if (ST.resp.length >= LEN || left() <= 0) return startReview();
     const tg = nextTarget(), band = bandFor(tg), T = shuffle(tg.types[band].slice())[0];
     present(tg, T, band, "q" + ST.resp.length, "Answer what you can. There are no hints and no right or wrong marks. If you do not know, say so.", e => ST.resp.push(e), ask);
   }
 
   function startReview() {
-    ST.ended = true; ST.first = { score: scale(overall()), level: levelOf(overall()) };
+    clearInterval(tick); ST.ended = true; ST.first = { score: scale(overall()), level: levelOf(overall()) };
     ST.slots = pickMissed(ST.resp); ST.queue = ST.slots.map((x, k) => k); ST.cur = 0; ST.phase = ST.slots.length ? "review" : "results"; save(); route();
   }
 
@@ -178,13 +195,13 @@ export function run(LV) {
   function remember(score, first) {
     if (KEY) return; const H = hist(), L = (H[ST.id] = H[ST.id] || []), day = MrD.bell.dayKey();
     const i = L.findIndex(x => x.lesson === LV.id && x.day === day), rec = { lesson: LV.id, title: LV.title, day, score, first };
-    if (i >= 0) L[i] = rec; else L.push(rec);
+    if (i >= 0) { if (L[i].score > rec.score) { rec.score = L[i].score; } L[i] = rec; } else L.push(rec);
     try { localStorage.setItem(HKEY, JSON.stringify(H)); } catch (e) { }
   }
 
   /* what the student sees: what they showed they can do, and one next step */
   function studentResult(t) {
-    const rows = LV.targets.map(tg => ({ tg, i: LEVELS.findIndex(L => L[1] === levelOf(thetaOf(tg.id))), tt: thetaOf(tg.id) }));
+    const rows = LV.targets.map(tg => ({ tg, i: LEVELS.findIndex(L => L[1] === levelOf(thetaB(tg.id))), tt: thetaB(tg.id) }));
     /* claim a band only where the estimate says about 3 in 4 right there (θ ≥ b + 1); "Building" still gets the first, earned */
     const can = rows.filter(r => r.i >= 1).map(r => r.tg.can[Math.min(Math.max(1, [1, 2, 3, 4].filter(k => r.tt >= B[k] + 1).length), r.tg.can.length) - 1]);
     const low = rows.slice().sort((p, q) => p.tt - q.tt)[0], prev = lastTime(), up = prev && scale(t) > prev.score;
@@ -199,14 +216,15 @@ export function run(LV) {
   function teacherResult(t) {
     const prev = lastTime(), wrap = h("div");
     wrap.append(h("div", { class: "card", style: "text-align:center" },
-      h("div", { class: "sub" }, "Stats Level"),
+      h("div", { class: "sub" }, SCORE),
       h("div", { style: "font-size:3.2em;font-weight:700;line-height:1.1" }, String(scale(t))),
       h("div", { style: "font-size:1.3em;margin-bottom:.4em" }, levelOf(t)), scaleBar(t),
       h("p", { class: "sub" }, prev ? `Last level check (${prev.title}, ${prev.day}): ${prev.score}.` : "No earlier level check on this computer."),
       h("p", { class: "sub" }, `Right first time: ${ST.resp.filter(r => r.ok).length} of ${ST.resp.length}, at mostly easier-than-estimate questions (the check aims for about 3 in 4).`),
+      ST.attempts.length ? h("p", { class: "sub" }, [...ST.attempts.map(a => `Try ${a.n}: ${scale(a.o)}`), `Try ${ST.attempt}: ${scale(overall())}`].join("   |   ") + `   (reported: best, ${scale(t)})`) : "",
       ST.first ? h("p", { class: "sub" }, `First attempt: ${ST.first.score} (${ST.first.level}). After review and retest (${ST.slots.length} reviewed, ${ST.slots.filter(x => x.tries).length} retested): ${scale(t)}.`) : ""));
     const rows = LV.targets.map(tg => {
-      const tt = thetaOf(tg.id), lv = levelOf(tt), i = LEVELS.findIndex(L => L[1] === lv), mine = ST.resp.filter(r => r.target === tg.id);
+      const tt = thetaB(tg.id), lv = levelOf(tt), i = LEVELS.findIndex(L => L[1] === lv), mine = ST.resp.filter(r => r.target === tg.id);
       return h("tr", {}, h("td", {}, h("b", {}, tg.name), h("div", { class: "sub" }, tg.lt)), h("td", {}, `${lv} (${scale(tt)})`), h("td", {}, mine.map(r => r.band + (r.ok ? "✔" : r.idk ? "?" : "✖")).join(" ") + ST.slots.filter(x => x.target === tg.id && x.tries).map(x => " → retest " + x.band + (x.last.ok ? "✔" : "✖")).join("")), h("td", {}, tg.next[i]));
     });
     wrap.append(h("div", { class: "card" }, h("h3", {}, "By learning target"),
@@ -215,7 +233,7 @@ export function run(LV) {
   }
 
   function results() {
-    const done = ST.phase === "done", t = overall(), f = ST.first || { score: scale(t), level: levelOf(t) };
+    const done = ST.phase === "done", t = overallB(), f = ST.first || { score: scale(t), level: levelOf(t) };
     if (lockArmed) { LessonLock.finish(); lockArmed = false; }
     if (!done) ST.phase = "results"; save();
     header();
@@ -239,13 +257,20 @@ export function run(LV) {
       host.append(h("details", { class: "card" }, h("summary", {}, "For your teacher"), h("div", { class: "row" }, inp, h("button", { class: "btn ghost", onclick: open }, "Show"), msg)));
     }
     app.append(host);
+    if (LV.retake && !KEY && ST.phase === "done") app.append(h("div", { class: "card" }, h("h3", {}, "Raise your level"), h("p", {}, "Take the whole check again with new questions. Your best try is the one that counts."), h("button", { class: "btn", id: "bAgain", onclick: again }, "Try again →")));
     record(t); remember(scale(t), f.score);
+  }
+  /* another try: fresh questions and a fresh clock; the best try so far is what gets reported */
+  function again() {
+    ST.attempts.push({ n: ST.attempt, o: overall(), th: Object.fromEntries(LV.targets.map(tg => [tg.id, thetaOf(tg.id)])), q: ST.resp.length });
+    Object.assign(ST, { attempt: ST.attempt + 1, resp: [], order: [], slots: [], queue: [], cur: 0, rounds: 0, first: null, ended: false, phase: "check", tStart: 0 }); save();
+    LessonLock.enter(ST.id).then(ok => { lockArmed = !!ok; go(); });
   }
   function record(t) {
     if (KEY || !ST.resp.length) return;
     try {
-      MrD.profile.record({ course: "stats", lesson: LV.id, title: LV.title, first: ST.id, period: ST.period, day: MrD.bell.dayKey(),
-        score: scale(t), level: levelOf(t), targets: Object.fromEntries(LV.targets.map(tg => [tg.id, scale(thetaOf(tg.id))])),
+      MrD.profile.record({ course: COURSE, lesson: LV.id, title: LV.title, first: ST.id, period: ST.period, day: MrD.bell.dayKey(),
+        score: scale(t), level: levelOf(t), targets: Object.fromEntries(LV.targets.map(tg => [tg.id, scale(thetaB(tg.id))])), attempt: ST.attempt,
         items: ST.resp.map(r => ({ skill: r.target, title: r.type, band: r.band, firstTry: true, ok: r.ok }))
           .concat(ST.slots.filter(x => x.tries).map(x => ({ skill: x.target, title: x.type, band: x.band, firstTry: false, ok: x.last.ok }))) });
     } catch (e) { }
@@ -265,12 +290,20 @@ export function run(LV) {
   }
 
   const lockWanted = () => !KEY && !!ST.id && NOLOCK !== LessonLock.offCode() && !!clk().lockOn;
-  function go() { ST.started = true; save(); $("lockres").hidden = true; route(); }
+  function go() {
+    ST.started = true; if (TIMED && !ST.tStart && ST.phase === "check") ST.tStart = Date.now(); save(); $("lockres").hidden = true; startTick();
+    if (window.MrD && MrD.live && !KEY && !liveOn) { liveOn = true; MrD.live.attach({ course: COURSE, lessonId: LV.id, who: () => ({ first: ST.id, period: ST.period }),
+      snap: () => ({ step: ST.phase, stepIdx: ST.resp.length, stepCount: LEN, answered: ST.resp.length, misses: ST.resp.filter(r => !r.ok).length,
+        exits: lockArmed ? LessonLock.stats().total : 0, secs: ST.tStart ? Math.round((Date.now() - ST.tStart) / 1000) : 0, done: ST.phase === "done" || ST.phase === "results",
+        chk: ST.phase === "done" || ST.phase === "results" ? LV.targets.map(tg => Math.round(scale(thetaB(tg.id)) / 10)).join(" ") : "" }) }); }
+    route();
+  }
+  let liveOn = false;
   function startCard() {
     header(); app.replaceChildren();
     const idHost = h("div"), msg = h("p", { class: "pesMsg no" }), btn = h("button", { class: "btn big", id: "bBegin", disabled: "" }, ST.started ? "Continue →" : "Begin →");
     app.append(h("div", { class: "card", id: "start" }, h("h2", {}, LV.title), h("p", {}, LV.intro),
-      h("p", {}, `${LEN} questions. The questions change with your answers: they get harder when you are right and easier when you are not. You will not see right or wrong while you answer. Then you look at some you missed, with the answers, and try them again. At the end you see your level and how much it went up.`),
+      h("p", {}, `${TIMED ? LV.minutes + " minutes. Answer as many as you can. " : LEN + " questions. "}The questions change with your answers: they get harder when you are right and easier when you are not. You will not see right or wrong while you answer. Then you look at some you missed, with the answers, and try them again. At the end you see your level and how much it went up.`),
       clk().lockOn && NOLOCK !== LessonLock.offCode() ? h("p", {}, h("b", {}, "This runs full screen. Leaving it is counted.")) : null, idHost, btn, msg));
     const askId = MrD.ids.ask(idHost, { id: ST.id, period: ST.period, onChange: (i) => { btn.disabled = !i.valid; msg.textContent = ""; } });
     btn.onclick = () => {
@@ -290,7 +323,7 @@ export function run(LV) {
   window.__lv = { st: () => ST, overall, thetaOf, LEN, SNAP };
   if (KEY) {
     ST = fresh(); ST.started = true;
-    MrD.teacherBar($("tb"), { course: "stats", lessonId: LV.id, gates: [], teacher: "../teacher.html", root: "../../" });
+    MrD.teacherBar($("tb"), { course: COURSE, lessonId: LV.id, gates: [], teacher: LV.teacherHref || "../teacher.html", root: LV.root || "../../" });
     return route();
   }
   LessonLock.init({ id: LV.id, root: app, onChange: () => { } });
