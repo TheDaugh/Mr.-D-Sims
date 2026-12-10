@@ -103,8 +103,12 @@ export function run(LV) {
   const pics = (q) => (Array.isArray(q.pic) ? q.pic : q.pic ? [q.pic] : []).filter(Boolean);
 
   /* one question on screen: record(entry) when answered, next() 350 ms later */
+  const SEEN = new Set();
   function present(tg, T, band, key, sub, record, next) {
-    const q = T.make(Math.min(band, 3)); window.__lvQ = q; SNAP[key] = q;
+    /* never show the exact same question twice in a sitting (thin pools like "above or below" have only a few); gives up after 30 tries */
+    let q = T.make(Math.min(band, 3)), sig = () => [q.text, typeof q.pic === "string" ? q.pic : JSON.stringify(q.pic), q.answer, (q.opts || []).join()].join("|");
+    for (let n = 0; n < 30 && SEEN.has(sig()); n++) q = T.make(Math.min(band, 3));
+    SEEN.add(sig()); window.__lvQ = q; SNAP[key] = q;
     header(sub);
     const card = h("div", { class: "card" }), c = T.input === "mc" ? 1 / q.opts.length : 0;
     pics(q).forEach(n => card.append(n));
