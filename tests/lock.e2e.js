@@ -27,6 +27,10 @@ const TARGETS = [
   ...['4-4-pt1-setup', '4-4-pt2-differentiate', '4-5-pt1-triangles', '4-5-pt2-volumes', '4-6-pt1-local-linearity', '4-6-pt2-approximating', '4-7-pt1-lhopital-once', '4-7-pt2-lhopital-more'].map(id => ({
     name: 'v3 lesson ' + id, url: '/calculus/unit-4-contextual-applications/' + id + '.html', clockAt: '2026-10-21T12:15:00-04:00', student: '65J-7TGT',
     begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#btn-next'); } })),
+  /* Unit 4 quizzes, review and test (assess.js): locked from the Begin click */
+  ...['unit-4-quiz-1', 'unit-4-quiz-2', 'unit-4-review', 'unit-4-test'].map(id => ({
+    name: 'v3 lesson ' + id, url: '/calculus/unit-4-contextual-applications/' + id + '.html', clockAt: '2026-10-21T12:15:00-04:00', student: '65J-7TGT',
+    begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#btn-next'); } })),
   { name: 'v3 lesson day-08-naming', url: '/chemistry/unit-4-bonding/day-08-naming.html', clockAt: '2026-10-21T10:45:00-04:00', student: '65J-7TGT',
     begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.evaluate(() => window.postMessage({ trailerDone: true }, '*')); await page.waitForTimeout(200); await page.click('#btn-next'); } },
   /* the ramp-and-pulley sandbox (a standalone page, locked mode from the Begin click; physics' own period) */
@@ -50,10 +54,18 @@ const TARGETS = [
     begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); } },
   { name: 'stats practice 4-5-4-6 checker', url: '/stats/unit-4-two-variable/practice-4-5-4-6.html', clockAt: '2026-10-21T13:05:00-04:00', student: '65J-7TGT',
     begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); } },
+  { name: 'stats practice 4-6 checker', url: '/stats/unit-4-two-variable/practice-4-6.html', clockAt: '2026-10-21T13:05:00-04:00', student: '65J-7TGT',
+    begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); } },
   { name: 'physics forces level check', url: '/physics/forces-level-check.html', clockAt: '2026-12-10T09:05:00-05:00', student: '65J-7TGT',
     begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); },
     gateInput: 'input[aria-label="Unlock code from your teacher"]' },
   { name: 'stats level 4-1-4-3 check', url: '/stats/unit-4-two-variable/level-4-1-4-3.html', clockAt: '2026-10-21T13:05:00-04:00', student: '65J-7TGT',
+    begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); },
+    gateInput: 'input[aria-label="Unlock code from your teacher"]' },
+  { name: 'stats level 4-4-4-6 check', url: '/stats/unit-4-two-variable/level-4-4-4-6.html', clockAt: '2026-10-21T13:05:00-04:00', student: '65J-7TGT',
+    begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); },
+    gateInput: 'input[aria-label="Unlock code from your teacher"]' },
+  { name: 'stats level unit-4 check', url: '/stats/unit-4-two-variable/level-unit-4.html', clockAt: '2026-10-21T13:05:00-04:00', student: '65J-7TGT',
     begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); },
     gateInput: 'input[aria-label="Unlock code from your teacher"]' },
   { name: 'stats practice 3-1-3-2 checker', url: '/stats/unit-3-normal-distribution/practice-3-1-3-2.html', clockAt: '2026-10-21T13:05:00-04:00', student: '65J-7TGT',
