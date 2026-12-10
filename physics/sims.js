@@ -2,6 +2,25 @@
 // then add one entry below. Nothing else needs to change.
 window.UNITS = [
   {
+    id: "forces",
+    title: "Forces (Unit 3)",
+    blurb: "Friction, inclines, connected objects and springs, in the order of the days. Take the level check to see what to study.",
+    entries: [
+      { type: "lesson", icon: "📊", title: "Forces Level Check", href: "forces-level-check.html", blurb: "25 minutes of questions on friction, inclines, connected objects and springs that change with your answers. Pictures, small sims, choose-the-steps and find-the-mistake questions. Review what you missed, then try again to raise your level.",
+        tags: ["level check", "locked mode", "3.10 to 3.14"], teacher: [{ label: "Teacher view (#key)", href: "forces-level-check.html#key" }, { label: "Teacher page", href: "lessons/teacher.html" }] },
+      { type: "sim", icon: "📦", title: "Friction Sandbox", href: "sandbox/friction-push.html", blurb: "Forces Day 3. Push a crate across a warehouse floor. Change the surface, the mass and the planet, grow the push and watch friction climb, break loose and drop on a live graph. Predict first, then three locked checkpoints (3 right in a row): how big is friction, read μ from a mystery crate, find the acceleration.", tags: ["Day 3", "sandbox", "predict first", "checkpoints", "locked mode"],
+        teacher: [{ label: "Teacher key (#key)", href: "sandbox/friction-push.html#key" }] },
+      { type: "sim", icon: "⛓️", title: "Ramp and Pulley Sandbox", href: "sandbox/ramp-pulley.html", blurb: "Slot 19. A crate on an adjustable ramp with a counterweight over a pulley. Change the angle, the masses and the friction, predict whether the crate stays put, slides up or slides down, then release it. Rain, other planets and an elevator are one click away. Three locked checkpoints (3 right in a row) go with it. Also used in slots 25, 26 and 29.", tags: ["Slot 19", "sandbox", "predict first", "checkpoints", "locked mode"],
+        teacher: [{ label: "Teacher key (#key)", href: "sandbox/ramp-pulley.html#key" }] },
+      { type: "sim", icon: "🎬", title: "Spring Test Trailer (Day 5 opener)", href: "springs-trailer.html", blurb: "An 80-second myth-test trailer that opens Day 5: twice the stretch, twice the pull? Bricks, then a bowling ball, anvil, piano, cow and elephant on one spring, a straight-line graph, and one elephant too many. Sound on.", tags: ["Day 5", "trailer", "engage", "Hooke's law"],
+        teacher: [{ label: "Scene buttons (#key)", href: "springs-trailer.html#key" }] },
+      { type: "sim", icon: "🪝", title: "Spring Sandbox", href: "sandbox/spring-hang.html", blurb: "Forces Days 5 and 6. Hang masses on a spring beside a ruler. Swap springs, go to the Moon, ride an elevator, snap one past its elastic limit. Record settled stretches and graph force against stretch to find k. Predict the stretch first, then three locked checkpoints (3 right in a row): how hard does it pull, find a mystery spring's k, predict the stretch.", tags: ["Day 6", "sandbox", "predict first", "checkpoints", "locked mode"],
+        teacher: [{ label: "Teacher key (#key)", href: "sandbox/spring-hang.html#key" }] },
+      { type: "lab", icon: "⚖️", title: "Virtual Lab 6: Spring Scale Bench", href: "virtual-lab/index.html?lab=06-spring-scales", blurb: "Forces Day 6. One spring scale, four rigs: calibrate it, put it in the string of a moving cart, read the rods of the Hyatt walkway model in both designs, and read a hanging chain link by link. Three checks, one huddle.", tags: ["Forces Day 6", "virtual lab", "locked mode"],
+        teacher: [{ label: "Teacher key (#key)", href: "virtual-lab/index.html?lab=06-spring-scales#key" }] }
+    ]
+  },
+  {
     id: "newtons-laws",
     title: "Newton’s Laws",
     blurb: "Guided online lessons: predict, investigate with a job, name the rule, then try questions that adjust to each student. Students build their own printable notes as they work.",
@@ -10,20 +29,10 @@ window.UNITS = [
         teacher: [{ label: "Teacher key (#key)", href: "lessons/newtons-first-law.html#key" }, { label: "Teacher page", href: "lessons/teacher.html" }] },
       { type: "lesson", icon: "🛒", title: "Newton’s Second Law", href: "lessons/newtons-second-law.html", blurb: "A fan cart on a track: push harder, load it up, fight friction, hang a mass over a pulley. Four hidden difficulty levels, notes that build as students work, and practice that continues until the end of class.", tags: ["Newton’s Second Law", "guided lesson", "adaptive"],
         teacher: [{ label: "Teacher key (#key)", href: "lessons/newtons-second-law.html#key" }, { label: "Teacher page", href: "lessons/teacher.html" }] },
-      { type: "sim", icon: "⛓️", title: "Ramp and Pulley Sandbox", href: "sandbox/ramp-pulley.html", blurb: "Slot 19. A crate on an adjustable ramp with a counterweight over a pulley. Change the angle, the masses and the friction, predict whether the crate stays put, slides up or slides down, then release it. Rain, other planets and an elevator are one click away. Three locked checkpoints (3 right in a row) go with it. Also used in slots 25, 26 and 29.", tags: ["Slot 19", "sandbox", "predict first", "checkpoints", "locked mode"],
-        teacher: [{ label: "Teacher key (#key)", href: "sandbox/ramp-pulley.html#key" }] },
-      { type: "sim", icon: "📦", title: "Friction Sandbox", href: "sandbox/friction-push.html", blurb: "Forces Day 3. Push a crate across a warehouse floor. Change the surface, the mass and the planet, grow the push and watch friction climb, break loose and drop on a live graph. Predict first, then three locked checkpoints (3 right in a row): how big is friction, read μ from a mystery crate, find the acceleration.", tags: ["Day 3", "sandbox", "predict first", "checkpoints", "locked mode"],
-        teacher: [{ label: "Teacher key (#key)", href: "sandbox/friction-push.html#key" }] },
-      { type: "sim", icon: "🎬", title: "Spring Test Trailer (Day 5 opener)", href: "springs-trailer.html", blurb: "An 80-second myth-test trailer that opens Day 5: twice the stretch, twice the pull? Bricks, then a bowling ball, anvil, piano, cow and elephant on one spring, a straight-line graph, and one elephant too many. Sound on.", tags: ["Day 5", "trailer", "engage", "Hooke's law"],
-        teacher: [{ label: "Scene buttons (#key)", href: "springs-trailer.html#key" }] },
-      { type: "sim", icon: "🪝", title: "Spring Sandbox", href: "sandbox/spring-hang.html", blurb: "Forces Days 5 and 6. Hang masses on a spring beside a ruler. Swap springs, go to the Moon, ride an elevator, snap one past its elastic limit. Record settled stretches and graph force against stretch to find k. Predict the stretch first, then three locked checkpoints (3 right in a row): how hard does it pull, find a mystery spring's k, predict the stretch.", tags: ["Day 6", "sandbox", "predict first", "checkpoints", "locked mode"],
-        teacher: [{ label: "Teacher key (#key)", href: "sandbox/spring-hang.html#key" }] },
-      { type: "lab", icon: "⚖️", title: "Virtual Lab 6: Spring Scale Bench", href: "virtual-lab/index.html?lab=06-spring-scales", blurb: "Forces Day 6. One spring scale, four rigs: calibrate it, put it in the string of a moving cart, read the rods of the Hyatt walkway model in both designs, and read a hanging chain link by link. Three checks, one huddle.", tags: ["Forces Day 6", "virtual lab", "locked mode"],
-        teacher: [{ label: "Teacher key (#key)", href: "virtual-lab/index.html?lab=06-spring-scales#key" }] },
-      { type: "lab", icon: "🧪", title: "Virtual Lab 5", href: "virtual-lab/index.html?lab=05-fan-cart", blurb: "Slot 7. Walk the lab room, take your own data, graph it and write what you find. Mr. D gives a code at each of the two huddles.", tags: ["Slot 7", "virtual lab", "locked mode"],
-        teacher: [{ label: "Teacher key (#key)", href: "virtual-lab/index.html?lab=05-fan-cart#key" }, { label: "Paper version", href: "virtual-lab/fan-cart-paper.html" }] },
       { type: "lesson", icon: "➡️", title: "Free-Body Diagrams and Net Force", href: "lessons/fbd-net-force.html", blurb: "Name the objects behind every force, sort contact from field, draw the diagram for rest, steady motion and speeding up, then find the net force. A mid-lesson check-in shows Mr. D the class split.", tags: ["Slot 4", "guided lesson", "adaptive"],
-        teacher: [{ label: "Teacher key (#key)", href: "lessons/fbd-net-force.html#key" }, { label: "Projector page", href: "lessons/fbd-net-force-projector.html" }, { label: "Teacher key PDF", href: "../keys/physics/fbd-net-force-teacher.pdf" }, { label: "Make-up key PDF", href: "../keys/physics/fbd-net-force-makeup.pdf" }] }
+        teacher: [{ label: "Teacher key (#key)", href: "lessons/fbd-net-force.html#key" }, { label: "Projector page", href: "lessons/fbd-net-force-projector.html" }, { label: "Teacher key PDF", href: "../keys/physics/fbd-net-force-teacher.pdf" }, { label: "Make-up key PDF", href: "../keys/physics/fbd-net-force-makeup.pdf" }] },
+      { type: "lab", icon: "🧪", title: "Virtual Lab 5: Fan Cart", href: "virtual-lab/index.html?lab=05-fan-cart", blurb: "Slot 7. Walk the lab room, take your own data, graph it and write what you find. Mr. D gives a code at each of the two huddles.", tags: ["Slot 7", "virtual lab", "locked mode"],
+        teacher: [{ label: "Teacher key (#key)", href: "virtual-lab/index.html?lab=05-fan-cart#key" }, { label: "Paper version", href: "virtual-lab/fan-cart-paper.html" }] }
     ]
   },
   {
