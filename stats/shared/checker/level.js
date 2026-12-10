@@ -109,10 +109,11 @@ export function run(LV) {
     const card = h("div", { class: "card" }), c = T.input === "mc" ? 1 / q.opts.length : 0;
     pics(q).forEach(n => card.append(n));
     card.append(h("div", { class: "q" }, q.text));
+    [].concat(q.after || []).forEach(n => card.append(n));   // optional step choosers (physics method questions)
     let sent = false;
     const send = (v) => {
       if (sent) return; sent = true;
-      const ok = v !== null && (T.input === "num" ? Math.abs(+v - +q.answer) <= (q.tol != null ? q.tol : T.tol || 0) + 1e-9 : String(v) === String(q.answer));
+      const ok = v !== null && (T.input === "num" ? Math.abs(+v - +q.answer) <= (q.tol != null ? q.tol : T.tol || 0) + 1e-9 : String(v) === String(q.answer)) && (!q.pick || KEY || q.pick());   // q.pick: every step the student chose must be right too
       record({ target: tg.id, type: T.title, band, b: B[band], c, ok, idk: v === null, at: Date.now() }); save();
       card.querySelectorAll("button,input").forEach(x => x.disabled = true);
       setTimeout(next, 350);

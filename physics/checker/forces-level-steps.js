@@ -72,7 +72,7 @@ export default {
         ...steps(choose("1. Which equation finds a?", "m2 g = (m1 + m2) a", ["T = m2 g", "m1 g = (m1 + m2) a"]), choose("2. Which equation then gives T?", "Cart alone: T = m1 a", ["Hanging mass alone: T = m2 a", "T = m2 g"])) }; } }],
   4: [
     { title: "Find the error: Atwood", input: "mc", make() { const [a, b] = pick([[9, 3], [6, 4], [8, 2]]);
-      return { ...mcErr([`A ${a} kg and a ${b} kg mass hang over a pulley. Find the acceleration.`, `${a}g − ${b}g = ${a} a`, `a = (${r1(a * G)} − ${r1(b * G)}) ÷ ${a} = ${r2((a - b) * G / a)} m/s²`], `The mass on the right side should be ${a} + ${b}, both masses`, ["The weights should be added", "The heavier mass moves up", "There is no mistake"]), hint: "Both masses accelerate, so ΣF = (m1 + m2)a." }; } },
+      return { ...mcErr([`A ${a} kg and a ${b} kg mass hang over a pulley. Find the acceleration.`, `${a}g − ${b}g = ${a} a`, `a = (${r1(a * G)} − ${r1(b * G)}) ÷ ${a} = ${r2((a - b) * G / a)} m/s²`], `The mass in ma should be ${a} + ${b}, both masses`, ["The weights should be added", "The heavier mass moves up", "There is no mistake"]), hint: "Both masses accelerate, so ΣF = (m1 + m2)a." }; } },
     { title: "New situation: third cart", input: "num", unit: " m/s²", tol: 0.05, make() { const [a, b, f, c] = pick([[7, 5, 36, 6], [6, 4, 48, 5], [8, 2, 40, 10]]);
       return { text: `A ${a} kg and a ${b} kg cart are tied together and pulled by ${f} N on a frictionless table: a = ${r2(f / (a + b))} m/s². A ${c} kg cart is now tied on behind them and the pull stays ${f} N. What is the new acceleration?`, answer: r2(f / (a + b + c)), hint: "The whole system is now three carts: F = (m1 + m2 + m3)a." }; } }] },
 

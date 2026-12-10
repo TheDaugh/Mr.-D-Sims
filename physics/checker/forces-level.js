@@ -4,6 +4,7 @@
 import { h, ri, pick, shuffle, svg } from "../../stats/shared/checker/util.js";
 import MORE from "./forces-level-more.js";
 import MORE2 from "./forces-level-more2.js";
+import MORE3 from "./forces-level-steps.js";
 
 const G = 9.8, r1 = (x) => Math.round(x * 10) / 10;
 const NS = 'xmlns="http://www.w3.org/2000/svg"';
@@ -175,7 +176,7 @@ const T314 = {
 
 const NEXT = (...a) => a;
 /* extra types (batch files) join the base ones band by band */
-const withMore = (tg) => { for (const b of [1, 2, 3, 4]) tg.types[b] = (tg.types[b] || []).concat((MORE[tg.id] || {})[b] || [], (MORE2[tg.id] || {})[b] || []); return tg; };
+const withMore = (tg) => { for (const b of [1, 2, 3, 4]) tg.types[b] = (tg.types[b] || []).concat((MORE[tg.id] || {})[b] || [], (MORE2[tg.id] || {})[b] || [], (MORE3[tg.id] || {})[b] || []); return tg; };
 export default {
   id: "physics-forces-level", title: "Forces Level Check", course: "physics", minutes: 25, maxQuestions: 60, retake: true, scoreName: "Forces Level",
   teacherHref: "lessons/teacher.html", root: "../",
