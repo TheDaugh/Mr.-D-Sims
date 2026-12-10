@@ -109,10 +109,11 @@ export function run(LV) {
     const card = h("div", { class: "card" }), c = T.input === "mc" ? 1 / q.opts.length : 0;
     pics(q).forEach(n => card.append(n));
     card.append(h("div", { class: "q" }, q.text));
+    [].concat(q.after || []).forEach(n => card.append(n));   // optional step choosers (physics method questions)
     let sent = false;
     const send = (v) => {
       if (sent) return; sent = true;
-      const ok = v !== null && (T.input === "num" ? Math.abs(+v - +q.answer) <= (q.tol != null ? q.tol : T.tol || 0) + 1e-9 : String(v) === String(q.answer));
+      const ok = v !== null && (T.input === "num" ? Math.abs(+v - +q.answer) <= (q.tol != null ? q.tol : T.tol || 0) + 1e-9 : String(v) === String(q.answer)) && (!q.pick || KEY || q.pick());   // q.pick: every step the student chose must be right too
       record({ target: tg.id, type: T.title, band, b: B[band], c, ok, idk: v === null, at: Date.now() }); save();
       card.querySelectorAll("button,input").forEach(x => x.disabled = true);
       setTimeout(next, 350);
@@ -138,9 +139,16 @@ export function run(LV) {
 
   const route = () => ST.phase === "review" ? review() : ST.phase === "retest" ? retest() : ST.phase === "check" ? ask() : results();
 
+  /* the type this student has met least (kept on this device across tries and days), so questions do not repeat while others are unused */
+  function leastSeen(tg, band) {
+    const K = "lv:seen:" + LV.id + ":" + ST.id; let seen = {}; try { seen = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { }
+    const L = tg.types[band], n = (t) => seen[tg.id + "|" + band + "|" + t.title] || 0, lo = Math.min(...L.map(n)), T = shuffle(L.filter(t => n(t) === lo))[0];
+    if (!KEY) { seen[tg.id + "|" + band + "|" + T.title] = n(T) + 1; try { localStorage.setItem(K, JSON.stringify(seen)); } catch (e) { } }
+    return T;
+  }
   function ask() {
     if (ST.resp.length >= LEN || left() <= 0) return startReview();
-    const tg = nextTarget(), band = bandFor(tg), T = shuffle(tg.types[band].slice())[0];
+    const tg = nextTarget(), band = bandFor(tg), T = leastSeen(tg, band);
     present(tg, T, band, "q" + ST.resp.length, "Answer what you can. There are no hints and no right or wrong marks. If you do not know, say so.", e => ST.resp.push(e), ask);
   }
 

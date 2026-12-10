@@ -2,6 +2,9 @@
    Every answer is a whole number or a one-decimal value built from fresh numbers. None of the numbers on the Forces test,
    the Day 7 quiz or the practice sheets are reused. Pictures are plain SVG. */
 import { h, ri, pick, shuffle, svg } from "../../stats/shared/checker/util.js";
+import MORE from "./forces-level-more.js";
+import MORE2 from "./forces-level-more2.js";
+import MORE3 from "./forces-level-steps.js";
 
 const G = 9.8, r1 = (x) => Math.round(x * 10) / 10;
 const NS = 'xmlns="http://www.w3.org/2000/svg"';
@@ -172,6 +175,8 @@ const T314 = {
 };
 
 const NEXT = (...a) => a;
+/* extra types (batch files) join the base ones band by band */
+const withMore = (tg) => { for (const b of [1, 2, 3, 4]) tg.types[b] = (tg.types[b] || []).concat((MORE[tg.id] || {})[b] || [], (MORE2[tg.id] || {})[b] || [], (MORE3[tg.id] || {})[b] || []); return tg; };
 export default {
   id: "physics-forces-level", title: "Forces Level Check", course: "physics", minutes: 25, maxQuestions: 60, retake: true, scoreName: "Forces Level",
   teacherHref: "lessons/teacher.html", root: "../",
@@ -200,5 +205,5 @@ export default {
       can: ["read how far a spring stretched", "find the force from k and x", "find k from a force and a stretch or a graph", "predict a stretch or a push on a cart"],
       types: { 1: [T314.ruler, T314.force], 2: [T314.findk], 3: [T314.graph, T314.hangs], 4: [T314.cart] },
       next: NEXT("Notes: read the stretch from the unstretched end, not from zero on the ruler's edge.", "Practice: F = kx with x in meters.", "Practice: k is the slope. Centimeters to meters first.", "Practice: a hanging mass stretches a spring until kx = mg.", "Try: spring force as the net force on a cart.") },
-  ],
+  ].map(withMore),
 };
