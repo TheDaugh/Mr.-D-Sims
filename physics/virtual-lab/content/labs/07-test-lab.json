@@ -1,0 +1,499 @@
+{
+  "id": "test-lab",
+  "checkpoints": [
+    "friction",
+    "bend",
+    "hoist"
+  ],
+  "kind": "testlab",
+  "title": "The Materials Test Lab: Earn Your Three Sign-offs",
+  "badgeTitle": "Materials Test Lab",
+  "roomFile": "physics-testlab",
+  "noPPE": true,
+  "lock": true,
+  "carry": 1,
+  "lengthMin": 40,
+  "minActiveMin": 20,
+  "tutorial": {
+    "testlab": true
+  },
+  "intro": "You are the new tech at a test lab. Three test rigs, three leads. You may not run a test alone until each lead signs your card. To earn a sign-off you learn how the rig turns a force into a number, take clean readings, and catch the fault every new tech misses.",
+  "introSteps": [
+    "Read two short cards: how a test rig reads a force, and what a sign-off is.",
+    "Walk to the friction tester and press E. Yellow arrows show each control.",
+    "Work the three rigs in order: friction tester, bend rig, hoist. Each one ends with its lead's sign-off.",
+    "A sign-off is three right in a row. Stuck? Press I need help."
+  ],
+  "keyRows": [
+    [
+      "← ↑ → ↓ or W A S D",
+      "Walk."
+    ],
+    [
+      "E",
+      "Use the rig you are facing."
+    ],
+    [
+      "Esc",
+      "Close a window."
+    ],
+    [
+      "Hover",
+      "Point at anything to see its name."
+    ]
+  ],
+  "hook": {
+    "ask": "This bar held 12 N. One more 2 N weight, and it never came back. How would you know?",
+    "note": "Real techs learn a new machine the same way: how it reads, what good data looks like, and what can fool you."
+  },
+  "goal": "Goal: earn the friction, bend and hoist sign-offs.",
+  "terms": [
+    {
+      "term": "newton",
+      "from": "Newton's Laws unit"
+    },
+    {
+      "term": "mass",
+      "from": "Newton's Laws unit"
+    },
+    {
+      "term": "weight",
+      "from": "Newton's Laws unit"
+    },
+    {
+      "term": "acceleration",
+      "from": "Newton's Laws unit"
+    },
+    {
+      "term": "friction",
+      "from": "Forces 3.11"
+    },
+    {
+      "term": "coefficient of friction",
+      "from": "Forces 3.11"
+    },
+    {
+      "term": "tension",
+      "from": "Forces 3.10"
+    },
+    {
+      "term": "spring constant",
+      "from": "Forces 3.14"
+    }
+  ],
+  "cards": [
+    {
+      "id": "sensor",
+      "term": "How a rig reads a force",
+      "body": "A force sensor is a stiff spring with a gauge on it. Push or pull on it and it bends a tiny bit, and the gauge turns that bend into newtons. Before any test, take the load off and check it reads 0. If it does not, press Zero, or every reading is off by the same amount."
+    },
+    {
+      "id": "signoff",
+      "term": "A sign-off",
+      "body": "Each rig has a lead. The lead signs your card when you can do three things: say how the rig reads, take clean readings, and work out a new reading without the rig. Three right in a row earns the signature."
+    }
+  ],
+  "steps": {
+    "a1": {
+      "do": "A1. Zero the friction tester.",
+      "why": "Nothing is pressing the pin, so friction should be 0 N. The dial says otherwise.",
+      "how": "Leave the arm empty (None) and press Zero."
+    },
+    "a2": {
+      "do": "A2. Run three different weights and record each one.",
+      "why": "More weight presses the pin harder on the disc, so friction goes up.",
+      "how": "Click a weight, then press Record. The table works out how hard it presses down."
+    },
+    "a3": {
+      "do": "A3. Find μ for your pin.",
+      "why": "μ says how grippy the pin is: friction divided by how hard it is pressed down.",
+      "how": "Pick one row. Divide its friction by its pressing-down force. Check another row."
+    },
+    "cp1": {
+      "do": "Friction sign-off: three right in a row.",
+      "why": "The friction lead checks that you can use μ without the rig.",
+      "how": "Type the number and press Check. The calculator is on the right."
+    },
+    "b1": {
+      "do": "B1. Load the bar and record three readings.",
+      "why": "The bar works like a stiff spring: more load, more bend.",
+      "how": "Click 1 to 6 weights (2 N each), then Record. Record three different loads."
+    },
+    "b2": {
+      "do": "B2. Find the bar's spring constant in N/mm.",
+      "why": "The bend is too small to see, so a lever moves the needle 10 times as far as the bar bends.",
+      "how": "Pick a row. Divide the needle reading by 10 to get the bend. Then load ÷ bend."
+    },
+    "b3": {
+      "do": "B3. Load all 7 weights, then take them all off.",
+      "why": "A bar only springs back if the load stays small enough. Watch the needle.",
+      "how": "Click 7, then 0. If the needle does not go back to 0, press Replace the bar."
+    },
+    "cp2": {
+      "do": "Bend sign-off: three right in a row.",
+      "why": "The bend lead checks that you can read the needle and use k.",
+      "how": "Remember the lever: needle = 10 × bend."
+    },
+    "c1": {
+      "do": "C1. Predict, then lift: hold still, speed up going up, slow down going up.",
+      "why": "The sensor in the hook reads the tension in the cable, not the crate's weight.",
+      "how": "Press Hold still. Before each moving run, click a prediction, then the run button."
+    },
+    "c2": {
+      "do": "C2. The plate says 500 N. Find a lift that goes over it.",
+      "why": "A hoist can go over its rating even when the crate's weight is under it.",
+      "how": "Try the heaviest crate, and each way of moving it."
+    },
+    "cp3": {
+      "do": "Hoist sign-off: three right in a row.",
+      "why": "The hoist lead checks that you can predict the hook's reading for any lift.",
+      "how": "Speeding up going up, or slowing down going down: more than the weight."
+    },
+    "done": {
+      "do": "Three sign-offs. Hand in, then take out your paper practice.",
+      "why": "",
+      "how": ""
+    }
+  },
+  "arrows": {
+    "door": "Walk to the door and go through.",
+    "bench": "Walk to the friction tester and press E.",
+    "open": "Open the rig.",
+    "unload": "Take the weights off first: click None.",
+    "zero": "Press Zero.",
+    "arm": "Click a weight to put it on the arm.",
+    "record": "Press Record.",
+    "mu": "Type μ for your pin here."
+  },
+  "demo": [
+    "Welcome. This tour shows every control. None of it counts toward your lab.",
+    "Walk with the arrow keys or WASD. The friction tester is the first rig. Press E.",
+    "With nothing on the arm, the sensor reads 0.40 N. That is a fault. Zero fixes it.",
+    "Click a weight, then Record. The table shows how hard the pin presses down and the friction you read.",
+    "The bend rig. Each weight is 2 N. The lever moves the needle 10 times as far as the bar bends.",
+    "Seven weights is too many. Take them off and the needle stays up: the bar stayed bent. Replace it.",
+    "The hoist. Predict first, then run. Speeding up going up, the hook reads more than the crate's weight.",
+    "Each lead signs your card when you pass their sign-off: three right in a row.",
+    "Stuck? I need help locks your screen until the teacher comes. So do three misses in a row.",
+    "Yellow arrows will walk you through the first rig. Press Esc to close the rig, and begin."
+  ],
+  "content": {
+    "exit": {
+      "prompt": "Do the paper practice next."
+    }
+  },
+  "clock": {},
+  "quests": [
+    {
+      "id": "door",
+      "text": "Walk through the lab door.",
+      "hint": "Walk to the door and keep going.",
+      "tutorial": true,
+      "state": "entered_lab"
+    },
+    {
+      "id": "bench",
+      "text": "Step up to the friction tester and press E.",
+      "hint": "The rig straight ahead, past the door.",
+      "tutorial": true,
+      "count": 1,
+      "event": "tl_open"
+    },
+    {
+      "id": "a_zero",
+      "text": "Zero the friction tester.",
+      "hint": "Empty arm, then Zero.",
+      "tutorial": true,
+      "state": "flame",
+      "rule": "a_zero"
+    },
+    {
+      "id": "a_rows",
+      "text": "Record three different weights.",
+      "hint": "Click a weight, then Record.",
+      "tutorial": true,
+      "state": "flame",
+      "rule": "a_rows",
+      "count": 3
+    },
+    {
+      "id": "a_mu",
+      "text": "Find μ for your pin.",
+      "hint": "Friction divided by how hard the pin is pressed down.",
+      "tutorial": true,
+      "state": "flame",
+      "rule": "a_mu"
+    },
+    {
+      "id": "cp1",
+      "text": "Friction sign-off.",
+      "hint": "μ = friction ÷ the force pressing down.",
+      "state": "flame",
+      "rule": "cp1"
+    },
+    {
+      "id": "b_rows",
+      "text": "Record three loads on the bend rig.",
+      "hint": "Click 1 to 6 weights, then Record.",
+      "state": "flame",
+      "rule": "b_rows",
+      "count": 3
+    },
+    {
+      "id": "b_k",
+      "text": "Find the bar's spring constant.",
+      "hint": "Needle ÷ 10 is the bend. Load ÷ bend is k.",
+      "state": "flame",
+      "rule": "b_k"
+    },
+    {
+      "id": "b_bent",
+      "text": "Load 7 weights, unload, and replace the bent bar.",
+      "hint": "Click 7, then 0, then Replace the bar.",
+      "state": "flame",
+      "rule": "b_bent"
+    },
+    {
+      "id": "cp2",
+      "text": "Bend sign-off.",
+      "hint": "Needle = 10 × bend, and load = k × bend.",
+      "state": "flame",
+      "rule": "cp2"
+    },
+    {
+      "id": "c_runs",
+      "text": "Hold still, speed up going up, and slow down going up, predicting each move.",
+      "hint": "Prediction first, then the run button.",
+      "state": "flame",
+      "rule": "c_runs",
+      "count": 3
+    },
+    {
+      "id": "c_over",
+      "text": "Find a lift that goes over 500 N.",
+      "hint": "The heaviest crate, every way of moving it.",
+      "state": "flame",
+      "rule": "c_over"
+    },
+    {
+      "id": "cp3",
+      "text": "Hoist sign-off.",
+      "hint": "Tension − weight = mass × acceleration.",
+      "state": "flame",
+      "rule": "cp3"
+    },
+    {
+      "id": "handin",
+      "text": "Hand in: download your record.",
+      "hint": "Press Hand in.",
+      "state": "flame",
+      "rule": "handed"
+    }
+  ],
+  "ui": {
+    "welcome": "A test lab with three rigs. Walk to the friction tester and press E.",
+    "enter": "You step into the test lab.",
+    "full": "Your hands are full.",
+    "putBack": "Put back.",
+    "huddle1Done": "Go to the friction tester.",
+    "huddle2Done": "",
+    "tutorialDone": "Tutorial done. The arrows are off. Work the rigs in order: the step card says what to do next.",
+    "coachKey": "Teacher key (creative mode): every rig is open. Use the Teacher QA bar to jump to any part. Open Key for this student's numbers and the answers.",
+    "doneInfo": "Your record is saved on this computer. Download it for your teacher.",
+    "exitHead": "Next",
+    "benchBtn": "🔧 Test rigs",
+    "stepUp_A": "You step up to the friction tester.",
+    "stepUp_B": "You step up to the bend rig.",
+    "stepUp_C": "You step up to the hoist.",
+    "notYet_A": "The friction lead waves you over.",
+    "notYet_B": "The bend lead says: get the friction lead's sign-off first.",
+    "notYet_C": "The hoist lead says: get the bend lead's sign-off first.",
+    "closeWord": "Close",
+    "tabA": "A. Friction tester",
+    "tabB": "B. Bend rig",
+    "tabC": "C. Hoist",
+    "aHead": "The friction tester",
+    "armWord": "On the arm:",
+    "noneWord": "None",
+    "zeroBtn": "Zero",
+    "recordBtn": "Record",
+    "checkBtn": "Check",
+    "zeroLoaded": "Take the weights off first. Zero means: this is what nothing reads.",
+    "zeroSay": "Zeroed. With nothing pressing, the sensor now reads 0 N.",
+    "zeroDone": "Zeroed: an empty arm reads 0 N.",
+    "zeroFirst": "Zero the tester first. Every reading would be 0.40 N too high.",
+    "recNothingA": "Put a weight on the arm first.",
+    "recSame": "That one is already in the table. Try another.",
+    "aMore": "Weights still to record: {n}.",
+    "muAsk": "What is μ for your pin?",
+    "muYes": "Right: μ = {mu} for your pin.",
+    "muSay": "That is your pin's μ.",
+    "muHint_num": "Type a number.",
+    "muHint_flip": "You divided the wrong way. μ is the friction divided by the pressing-down force, so it is less than 1 here.",
+    "muHint_mass": "Use the pressing-down force in newtons (the middle column), not the mass in kg.",
+    "muHint_rows": "Pick one row. Divide its friction by its pressing-down force. Do a second row to check.",
+    "bHead": "The bend rig",
+    "weightsWord": "2 N weights:",
+    "replaceBtn": "Replace the bar",
+    "recBent": "This bar is bent. Take every weight off and look at the needle.",
+    "recNothingB": "Put at least one weight on first.",
+    "bentLoaded": "That is too much load. Take every weight off and watch the needle.",
+    "bentEmpty": "The needle did not come back to 0. The bar stayed bent, so every reading on it is now wrong. Replace it.",
+    "bentSay": "The needle stayed up with no load: the bar is bent for good.",
+    "replaceSay": "New bar on the rig. Keep loads to 6 weights or fewer.",
+    "replacedNote": "You caught a bent bar. Its lead wants loads of 6 weights or fewer.",
+    "bMore": "Loads still to record: {n}.",
+    "kAsk": "What is the bar's spring constant?",
+    "kYes": "Right: k = {k} N/mm. Each mm of bend takes {k} N.",
+    "kSay": "That is the bar's spring constant.",
+    "kHint_num": "Type a number.",
+    "kHint_lever": "That used the needle reading. The bar bends 10 times less than the needle moves: divide the needle by 10 first.",
+    "kHint_flip": "You divided the wrong way. k is the load divided by the bend.",
+    "kHint_rows": "Pick a row. Bend = needle ÷ 10. Then k = load ÷ bend.",
+    "cHead": "The hoist",
+    "crateWord": "Crate:",
+    "predAsk": "Before a moving run: compared with holding still, the hook will read",
+    "pred_more": "more",
+    "pred_same": "the same",
+    "pred_less": "less",
+    "run_rest": "Hold still",
+    "run_up": "Speed up going up",
+    "run_steady": "Steady going up",
+    "run_slow": "Slow down going up",
+    "mo_rest": "still",
+    "mo_up": "speed up ↑",
+    "mo_steady": "steady ↑",
+    "mo_slow": "slow down ↑",
+    "predFirst": "Make a prediction first.",
+    "predHeld": "Your prediction held.",
+    "predMissed": "You predicted {p}. Look at which way the acceleration arrow points.",
+    "cProgress": "Hold still {rest}   Speed up {up}   Slow down {slow}",
+    "overSay": "The overload light is on: the hook read more than 500 N.",
+    "overDone": "You found it. A crate under 500 N can still go over 500 N while it speeds up going up.",
+    "dialFriction": "Friction",
+    "dialNeedle": "Needle",
+    "dialHook": "Hook reads",
+    "tblYours": "Your readings",
+    "colsA": [
+      "arm (kg)",
+      "pressing (N)",
+      "friction (N)"
+    ],
+    "colsB": [
+      "weights",
+      "load (N)",
+      "needle (mm)"
+    ],
+    "colsC": [
+      "crate (kg)",
+      "move",
+      "predicted",
+      "hook (N)"
+    ],
+    "rigATitle": "Friction tester: a pin pressed on a spinning disc",
+    "rigSpins": "disc spins",
+    "rigPin": "pin",
+    "rigSensor": "force sensor",
+    "rigFriction": "friction on the pin",
+    "rigReads": "Sensor reads",
+    "rigNotZero": "Nothing presses the pin, but it does not read 0.",
+    "rigBTitle": "Bend rig: a bar on two supports",
+    "rigEmptyPan": "no weights",
+    "rigLever": "lever ×10",
+    "rigMm": "mm",
+    "rigNeedle": "Needle",
+    "rigTooMuch": "Too much load.",
+    "rigStayed": "No load, but the needle stayed up: the bar is bent.",
+    "rigCTitle": "Hoist: a crate on a hook with a force sensor",
+    "rigMo_rest": "held still",
+    "rigMo_up": "speeding up going up",
+    "rigMo_steady": "steady going up",
+    "rigMo_slow": "slowing down going up",
+    "rigPlate": "Rated load",
+    "rigOver": "OVERLOAD",
+    "rigAAria": "A pin presses down on a spinning disc. Weights sit on the arm above the pin; a force sensor on the arm reads the friction.",
+    "rigBAria": "A metal bar rests on two supports with weights hanging from its middle. A lever turns the bend into a needle reading in millimetres.",
+    "rigCAria": "A crate hangs from a hook under a hoist. A force sensor above the hook reads the tension. A plate shows the rated load.",
+    "cpHead_friction": "Friction sign-off",
+    "cpHead_bend": "Bend sign-off",
+    "cpHead_hoist": "Hoist sign-off",
+    "cpWho_friction": "The friction lead asks:",
+    "cpWho_bend": "The bend lead asks:",
+    "cpWho_hoist": "The hoist lead asks:",
+    "cpRule_friction": "μ = friction ÷ pressing-down force. Pressing-down force = mass × 9.8.",
+    "cpRule_bend": "Bend = needle ÷ 10.   Load = k × bend.",
+    "cpRule_hoist": "Tension − weight = mass × acceleration. Up is +.",
+    "cpQ_findMu": "A {m} kg weight sits on the tester's arm. The zeroed sensor reads {F} N of friction. What is μ?",
+    "cpQ_findF": "A pin with μ = {mu} has {m} kg on the arm. What will the zeroed sensor read?",
+    "cpQ_findK": "A {F} N load makes the needle read {D} mm. What is the bar's spring constant?",
+    "cpQ_findDial": "A bar with k = {k} N/mm carries a {F} N load. What will the needle read?",
+    "cpQ_hoist": "A {m} kg crate is {how}. What does the sensor in the hook read?",
+    "cpHow_upFast": "going up and speeding up at {a} m/s²",
+    "cpHow_upSlow": "going up and slowing down at {a} m/s²",
+    "cpHow_downFast": "going down and speeding up at {a} m/s²",
+    "cpHow_downSlow": "going down and slowing down at {a} m/s²",
+    "cpHow_steady": "going up at a steady speed",
+    "cpRow": "In a row: {s} of {n}.",
+    "cpRight": "Right.",
+    "cpMiss": "Not yet.",
+    "cpNew": "Here is a new one.",
+    "cpHint_num": "Type a number.",
+    "cpHint_fMass": "Turn the mass into the pressing-down force first: mass × 9.8.",
+    "cpHint_fFlip": "You divided the wrong way. Friction goes on top.",
+    "cpHint_fMu": "μ is the friction divided by the pressing-down force.",
+    "cpHint_fF": "Friction is μ times the pressing-down force.",
+    "cpHint_bLever": "Check the lever. The needle moves 10 times as far as the bar bends.",
+    "cpHint_bFlip": "You divided the wrong way. Load = k × bend.",
+    "cpHint_bK": "Bend = needle ÷ 10. Then k = load ÷ bend.",
+    "cpHint_bDial": "Find the bend first: load ÷ k. Then the needle is 10 times that.",
+    "cpHint_hRest": "That is the reading when the crate is still. This crate is speeding up or slowing down.",
+    "cpHint_hSign": "Check which way the acceleration points. Speeding up going up, or slowing going down, points up.",
+    "cpHint_hMa": "That is only mass × acceleration. The cable also holds the weight.",
+    "cpHint_hMass": "The answer is a force in newtons: the tension.",
+    "cpHint_hT": "Draw the crate: tension up, weight down. Tension − weight = mass × acceleration.",
+    "signed_friction": "Signed: the friction lead signed your card. On to the bend rig.",
+    "signed_bend": "Signed: the bend lead signed your card. On to the hoist.",
+    "signed_hoist": "Signed: the hoist lead signed your card. Three of three.",
+    "qualHead": "Your sign-off card",
+    "lead_friction": "Friction lead",
+    "lead_bend": "Bend lead",
+    "lead_hoist": "Hoist lead",
+    "signedWord": "✔ Signed",
+    "notYetWord": "not yet",
+    "showHow": "Show me how",
+    "coachHead": "Watch how it works first",
+    "coachNote": "Then get {n} right in a row.",
+    "coachGo": "Try it myself",
+    "nextBtn": "Next",
+    "backWord": "Back",
+    "coach_friction": [
+      "The pin presses down because of the weight on the arm. 1.5 kg on the arm presses down with 1.5 × 9.8 = 14.7 N.",
+      "The zeroed sensor reads the friction: say 5.9 N.",
+      "μ = friction ÷ pressing-down force = 5.9 ÷ 14.7 = 0.40. Going the other way: friction = μ × pressing-down force."
+    ],
+    "coach_bend": [
+      "The lever multiplies the bend by 10. A needle reading of 15 mm means the bar bent 1.5 mm.",
+      "Three 2 N weights make a 6 N load.",
+      "k = load ÷ bend = 6 ÷ 1.5 = 4 N/mm. Going the other way: bend = load ÷ k, and the needle = 10 × bend."
+    ],
+    "coach_hoist": [
+      "Draw the crate: tension up, weight down. A 30 kg crate weighs 30 × 9.8 = 294 N.",
+      "Speeding up going up, the acceleration points up: +3.0 m/s². The net force points up too.",
+      "Tension − 294 = 30 × 3.0 = 90, so tension = 384 N. Slowing down going up, the acceleration points down: use −3.0."
+    ],
+    "redoNote": "Your teacher unlocked your screen. Get {n} new ones right in a row.",
+    "keyLock": "Teacher key: a student's screen would lock here.",
+    "helpBtn": "I need help",
+    "helpNote": "This locks your screen until your teacher comes.",
+    "calcBtn": "🧮 Calculator",
+    "handBtn": "Hand in",
+    "handWait": "Hand in opens with your third sign-off.",
+    "handReady": "Three sign-offs. Hand in.",
+    "lockHead": "Screen locked",
+    "lockMiss": "Three misses in a row on this sign-off.",
+    "lockHelp": "You asked for help.",
+    "lockBody": "Raise your hand. Your teacher will come and type a code.",
+    "unlockWord": "Unlock",
+    "pinWrong": "That code is not right."
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "id": "physics-testlab",
+  "theme": {
+    "wall": "#6f7f8f"
+  },
+  "noPPE": true,
+  "start": {
+    "x": 6,
+    "y": 8,
+    "face": "u"
+  },
+  "rows": [
+    "##############",
+    "#C..........N#",
+    "#............#",
+    "#.BB..FF..HH.#",
+    "#............#",
+    "#............#",
+    "######D#######",
+    "#............#",
+    "#............#",
+    "#............#",
+    "##############"
+  ],
+  "legend": {
+    "#": {
+      "type": "wall",
+      "solid": true
+    },
+    ".": {
+      "type": "floor"
+    },
+    "D": {
+      "type": "door",
+      "id": "door",
+      "label": "DOOR",
+      "name": "Lab door",
+      "text": "The test lab door. It opens when you have read the two cards."
+    },
+    "N": {
+      "type": "info",
+      "solid": true,
+      "id": "notice",
+      "label": "NOTICE",
+      "name": "Notice board",
+      "text": "New techs: no test runs alone until all three leads sign your card."
+    },
+    "C": {
+      "type": "chalkboard",
+      "solid": true,
+      "id": "stepcard",
+      "label": "STEP CARD",
+      "name": "Step card",
+      "text": "The step card lists every step of the lab, in order."
+    },
+    "F": {
+      "type": "station",
+      "solid": true,
+      "id": "friction_rig",
+      "label": "FRICTION",
+      "name": "Friction tester",
+      "text": "A pin pressed on a spinning disc, with a force sensor on the arm. Press E to use it."
+    },
+    "B": {
+      "type": "station",
+      "solid": true,
+      "id": "bend_rig",
+      "label": "BEND RIG",
+      "name": "Bend rig",
+      "text": "A metal bar on two supports, weights in the middle, and a lever that moves a needle. Press E to use it."
+    },
+    "H": {
+      "type": "station",
+      "solid": true,
+      "id": "hoist_rig",
+      "label": "HOIST",
+      "name": "Hoist",
+      "text": "A small hoist lifting a crate on a hook, with a force sensor above the hook. Press E to use it."
+    }
+  }
+}

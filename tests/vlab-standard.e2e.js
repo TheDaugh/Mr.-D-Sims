@@ -14,7 +14,8 @@ const LABS = [
   { name: 'chem 7 atom bench', url: '/chemistry/virtual-lab/index.html?lab=atombench' },
   { name: 'chem 8 bond builder', url: '/chemistry/virtual-lab/index.html?lab=bondbuilder' },
   { name: 'physics 5 fan cart', url: '/physics/virtual-lab/index.html', huddles: true, course: 'physics' },
-  { name: 'physics 6 spring scales', url: '/physics/virtual-lab/index.html?lab=06-spring-scales' }];
+  { name: 'physics 6 spring scales', url: '/physics/virtual-lab/index.html?lab=06-spring-scales' },
+  { name: 'physics 7 test lab', url: '/physics/virtual-lab/index.html?lab=07-test-lab' }];
 const want = process.argv[2], fails = [];
 const check = (c, m) => { if (!c) { fails.push(m); console.log('FAIL ' + m); } else console.log('ok   ' + m); };
 (async () => {

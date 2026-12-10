@@ -24,6 +24,6 @@ test("the renderer draws the bench with this folder's art, and the bench has a h
 test("the lab file and the host register lab 6: kind, room, locked mode, 25 minutes, three checks, no goggles", () => {
   assert.equal(lab.kind, "scales"); assert.equal(lab.roomFile, "physics-scales"); assert.equal(lab.lock, true); assert.equal(lab.noPPE, true); assert.equal(def.noPPE, true);
   assert.equal(lab.lengthMin, 25); assert.deepEqual(lab.checkpoints, ["spring", "string", "hang"]); assert.ok(lab.minActiveMin < lab.lengthMin);
-  const host = readFileSync(new URL("../src/host.js", import.meta.url), "utf8"); assert.match(host, /"06-spring-scales": "06-spring-scales\.json"/); assert.match(host, /kinds: \{ fancart, scales \}/);
+  const host = readFileSync(new URL("../src/host.js", import.meta.url), "utf8"); assert.match(host, /"06-spring-scales": "06-spring-scales\.json"/); assert.match(host, /kinds: \{ fancart, scales[,} ]/);
   assert.match(readFileSync(new URL("../src/ui/scales.js", import.meta.url), "utf8"), /import \* as CK from "..\/..\/..\/..\/shared\/virtual-lab\/checkpoint\.js"/);
 });

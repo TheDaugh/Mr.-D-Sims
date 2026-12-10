@@ -111,7 +111,7 @@ function behaviorSvg(diff) {
   return svgWrap(460, 192, b, "What the EN difference means");
 }
 // a small movable calculator: + − × ÷ = C, drag the title bar
-function calcPanel(host, onClose) {
+export function calcPanel(host, onClose) {
   let cur = "0", acc = null, op = null, fresh = true; const disp = h("input", { id: "abCalcDisp", readonly: "", value: "0", "aria-label": "Calculator display", style: "width:100%;box-sizing:border-box;text-align:right;font:700 20px system-ui,sans-serif;margin-bottom:4px" });
   const show = () => { disp.value = cur; }, run = () => { const a = Number(acc), b = Number(cur); const v = op === "+" ? a + b : op === "−" ? a - b : op === "×" ? a * b : op === "÷" ? (b ? a / b : NaN) : b; cur = Number.isFinite(v) ? String(+v.toFixed(8)) : "error"; };
   const press = (k) => { if (cur === "error" && k !== "C") return; if (k === "C") { cur = "0"; acc = null; op = null; fresh = true; } else if (/[0-9.]/.test(k)) { if (fresh) { cur = k === "." ? "0." : k; fresh = false; } else if (!(k === "." && cur.includes("."))) cur += k; } else if (k === "=") { if (op) { run(); acc = null; op = null; fresh = true; } } else { if (op && !fresh) run(); acc = cur; op = k; fresh = true; } show(); };
