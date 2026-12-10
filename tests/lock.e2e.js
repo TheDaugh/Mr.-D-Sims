@@ -28,7 +28,7 @@ const TARGETS = [
     name: 'v3 lesson ' + id, url: '/calculus/unit-4-contextual-applications/' + id + '.html', clockAt: '2026-10-21T12:15:00-04:00', student: '65J-7TGT',
     begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#btn-next'); } })),
   { name: 'v3 lesson day-08-naming', url: '/chemistry/unit-4-bonding/day-08-naming.html', clockAt: '2026-10-21T10:45:00-04:00', student: '65J-7TGT',
-    begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#btn-next'); } },
+    begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.evaluate(() => window.postMessage({ trailerDone: true }, '*')); await page.waitForTimeout(200); await page.click('#btn-next'); } },
   /* the ramp-and-pulley sandbox (a standalone page, locked mode from the Begin click; physics' own period) */
   { name: 'physics ramp-pulley sandbox', url: '/physics/sandbox/ramp-pulley.html', clockAt: '2026-10-21T09:05:00-04:00', student: '65J-7TGT',
     begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); } },

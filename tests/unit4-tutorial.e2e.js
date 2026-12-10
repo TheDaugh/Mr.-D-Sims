@@ -49,7 +49,7 @@ async function one(br, id) {
     await ctx.close(); }
   /* 2. student walk */
   { const { ctx, page } = await mk('');
-    await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400);
+    await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.evaluate(() => window.postMessage({ trailerDone: true }, '*'));
     const nextBtn = page.locator('#btn-next'); const next = async () => { await page.waitForTimeout(250); assert.strictEqual(await nextBtn.isDisabled(), false, id + ' Continue unlocked at ' + await step(page)); await nextBtn.click(); await page.waitForTimeout(250); };
     await next(); assert.strictEqual(await step(page), 'warmup'); assert.strictEqual(await nextBtn.isDisabled(), true, 'warm-up gates Continue'); await settle(page); await next();
     assert.strictEqual(await step(page), 'predict'); await settle(page); await next();

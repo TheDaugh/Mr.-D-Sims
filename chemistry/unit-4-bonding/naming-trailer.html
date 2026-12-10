@@ -36,7 +36,7 @@ canvas{background:#0e1620;max-width:100vw;max-height:calc(100vh - 40px);aspect-r
   var cv = document.getElementById("cv"), g = cv.getContext("2d"), W = 1280, H = 720, DUR = 72;
   var KEY = /key/.test(location.hash), STILL = (/[?&]t=([\d.]+)/.exec(location.search) || [])[1];
   var SCENES = [[0, "Two gases"], [12, "One atom"], [26, "The name counts"], [42, "Bend or crack"], [58, "Title"]];
-  var paused = false, ctx = null, t0 = 0, playing = false, muted = false, master = null, wall0 = 0, raf = 0;
+  var EMB = /[?&]embed=1/.test(location.search), far = 0, sent = false, paused = false, ctx = null, t0 = 0, playing = false, muted = false, master = null, wall0 = 0, raf = 0;
   var C = { bg: "#0e1620", ink: "#e8eef5", dim: "#9fb3c8", gold: "#f0b323", C: "#8da2b8", O: "#e2674f", N: "#5b8def", S: "#e0b341", pos: "#8fb0ee", neg: "#ee9a86", sea: "#f0b323", red: "#e2674f", grn: "#6fcf97" };
   var ATOM = { C: C.C, O: C.O, N: C.N, S: C.S };
   var FONT = "'Segoe UI', system-ui, sans-serif";
@@ -147,9 +147,9 @@ canvas{background:#0e1620;max-width:100vw;max-height:calc(100vh - 40px);aspect-r
     playing = true; cancelAnimationFrame(raf); loop();
   }
   function ui(t) { document.getElementById("cFill").style.width = (100 * clamp(t / DUR, 0, 1)) + "%"; var s = Math.floor(clamp(t, 0, DUR)); document.getElementById("cTime").textContent = Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2) + " / 1:12"; }
-  function loop() { var t = now(); frame(clamp(t, 0, DUR)); ui(t); if (t >= DUR + .6) { playing = false; document.getElementById("play").hidden = false; document.querySelector("#play .b").textContent = "↻ Replay"; return; } raf = requestAnimationFrame(loop); }
+  function loop() { var t = now(); far = Math.max(far, clamp(t, 0, DUR)); frame(clamp(t, 0, DUR)); ui(t); if (t >= DUR && !sent) { sent = true; try { parent.postMessage({ trailerDone: true }, '*'); } catch (e) { } } if (t >= DUR + .6) { playing = false; document.getElementById("play").hidden = false; document.querySelector("#play .b").textContent = "↻ Replay"; return; } raf = requestAnimationFrame(loop); }
   function toggle() { if (!playing) { start(0); return; } if (!ctx) return; paused = !paused; (paused ? ctx.suspend() : ctx.resume()).catch(function () { }); }
-  function seek(t) { if (!playing) { start(t); return; } var was = paused; start(t); if (was) { paused = true; ctx && ctx.suspend().catch(function () { }); } }
+  function seek(t) { if (EMB && !KEY) t = Math.min(t, far); if (!playing) { start(t); return; } var was = paused; start(t); if (was) { paused = true; ctx && ctx.suspend().catch(function () { }); } }
   function jump(dir) { var t = now(), i, cur = 0; for (i = 0; i < SCENES.length; i++) if (t >= SCENES[i][0]) cur = i; start(SCENES[clamp(cur + dir, 0, SCENES.length - 1)][0]); }
   function mute() { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.6; document.getElementById("cMute").textContent = muted ? "🔇" : "🔊"; }
   function full() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () { }); }
