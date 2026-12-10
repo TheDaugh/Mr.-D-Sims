@@ -607,3 +607,4 @@ PR #75 merged 2026-12-03 13:52, before the demo-pointer and teacher-QA commit, s
 - Engine `stats/shared/checker/level.js` extended additively (LV.course, minutes, maxQuestions, retake, extras, scoreName, picture options); stats pages unchanged.
 - Class-wide view needs live reporting (`liveUrl` is empty) or the per-device teacher panel. No hub card until Ian says to post.
 - 2026-12-10, batch 1 of more questions: `physics/checker/forces-level-more.js` adds about 35 types (real-life, engineering, creative contexts) and four small simulations (slip slider, ramp-angle slider, spring masses, cart run). The engine now serves the type a student has met least (`leastSeen`, kept per student on the device), so questions stop repeating while others are unused.
+- Batch 2: `forces-level-more2.js` adds about 25 more types and two more simulations (ramp-slip slider, Atwood run); 82 types in all across the five standards.
