@@ -2,6 +2,20 @@
 
 Update this at the end of every session. Newest entry first.
 
+## 2026-12-10: Unit 4 quizzes, review and test (branch `calc-4-4-to-4-7-visual-tutorials`, same PR as 4.4 to 4.7)
+
+Ian asked for quizzes for each related group of lessons, a review and a test at the end ("maybe 2 quizzes + 1 review + test"). Four self-paced pages in `calculus/unit-4-contextual-applications/`, all built on `LK.assessment` with the lessons' own skill generators (no new question bank): `unit-4-quiz-1` (4.1 to 4.3, 15 problems, next goes to 4.4 Part 1), `unit-4-quiz-2` (4.4 to 4.7, 16 problems, 2 per lesson part, next goes to the review), `unit-4-review` (all 11 lessons, two hinted problems each, not scored, next goes to the test) and `unit-4-test` (all 11, 22 problems, 2 per lesson part, next goes back to the calculus hub). Quizzes and test: one try each, no hints, band 3, pass mark 85% (13 of 15, 14 of 16, 19 of 22), next link only on a pass, retake draws different skills and numbers, scores recorded with `MrD.profile.record`, locked mode on.
+
+Split is my call: 4.1 to 4.3 (rates in context and motion) and 4.4 to 4.7 (related rates, linearization, L'Hôpital) so every lesson is on one quiz. It is a `sources` list in each `.content.js`, so moving 4.4 and 4.5 to their own quiz is a small edit. The review and test are not tied to any CED exam item list.
+
+Engine: `assess.js` gained `review:false` (no Review tab; used by the quizzes and test because a separate review page exists) and `reviewOnly:true` (Start, Review, Ready). Its result line "Show Mr. D this page" now says "your teacher".
+
+Checks run: `node --test tests/unit/*.test.js` 441 pass (new Unit 4 cases: every lesson on a quiz, review and test; counts split evenly; next links exist; every scored item well formed over four attempts and 25 seeds); `TZ=America/New_York node tests/assessment.e2e.js` all passed (extended: the three Unit 4 scored pages fail one over the line, retake differs, pass mark passes with the link, #key; the review page needs all 22 problems then shows Ready with the test link); `node tests/lock.e2e.js` Unit 4 targets 4 of 4; `node tests/smoke.js` all 61 pages load clean; `node tools/check-lessons.mjs --strict` 0 errors; review, quiz 2 and test result viewed in screenshots at 1366x768.
+
+Not done: the pass mark is enforced on the result page only (a student can open the next page by address). No key PDFs for these pages (Unit 3's have none either; the teacher view is `#key`). The teacher bar still shows the "Huddle code" chips here.
+
+Not on `main` until Ian merges. Direct URLs after merge: `/calculus/unit-4-contextual-applications/unit-4-quiz-1.html`, `unit-4-quiz-2.html`, `unit-4-review.html`, `unit-4-test.html` (add `#key` for the teacher view).
+
 ## 2026-12-10: Practice day for 4.6 alone, with five star tabs (branch `stats-checker-4-6`)
 
 - New `stats/unit-4-two-variable/practice-4-6.html` and `checker/day-4-6.js` (on the shared engine), built from Ian's 4.6 practice and exit slip key (ice cream line ŷ = −50 + 4x, data 60 to 90°F). Hub card in Unit 4, lock target in `tests/lock.e2e.js`. `day-4-5-4-6.js` now exports its lines and helpers so the two days share stories.

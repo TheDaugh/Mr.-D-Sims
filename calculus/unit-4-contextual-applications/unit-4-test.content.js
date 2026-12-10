@@ -1,0 +1,3 @@
+/* Test: Unit 4 (4.1 to 4.7) for calculus Unit 4. The wiring is LK.assessment (physics/lessons/engine/assess.js); the questions are the lessons' own skills. */
+LK.assessment({ id: 'unit-4-test', course: 'calc', title: 'Test: Unit 4 (4.1 to 4.7)', kind: 'Test', prefix: 'U4T', sources: ['4-1-derivative-context', '4-2-motion', '4-3-rates-other', '4-4-pt1-setup', '4-4-pt2-differentiate', '4-5-pt1-triangles', '4-5-pt2-volumes', '4-6-pt1-local-linearity', '4-6-pt2-approximating', '4-7-pt1-lhopital-once', '4-7-pt2-lhopital-more'],
+  count: 22, pass: 0.85, review: false, next: { label: 'Back to the calculus lessons', href: '../index.html' } });

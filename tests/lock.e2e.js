@@ -27,6 +27,10 @@ const TARGETS = [
   ...['4-4-pt1-setup', '4-4-pt2-differentiate', '4-5-pt1-triangles', '4-5-pt2-volumes', '4-6-pt1-local-linearity', '4-6-pt2-approximating', '4-7-pt1-lhopital-once', '4-7-pt2-lhopital-more'].map(id => ({
     name: 'v3 lesson ' + id, url: '/calculus/unit-4-contextual-applications/' + id + '.html', clockAt: '2026-10-21T12:15:00-04:00', student: '65J-7TGT',
     begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#btn-next'); } })),
+  /* Unit 4 quizzes, review and test (assess.js): locked from the Begin click */
+  ...['unit-4-quiz-1', 'unit-4-quiz-2', 'unit-4-review', 'unit-4-test'].map(id => ({
+    name: 'v3 lesson ' + id, url: '/calculus/unit-4-contextual-applications/' + id + '.html', clockAt: '2026-10-21T12:15:00-04:00', student: '65J-7TGT',
+    begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#btn-next'); } })),
   { name: 'v3 lesson day-08-naming', url: '/chemistry/unit-4-bonding/day-08-naming.html', clockAt: '2026-10-21T10:45:00-04:00', student: '65J-7TGT',
     begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#btn-next'); } },
   /* the ramp-and-pulley sandbox (a standalone page, locked mode from the Begin click; physics' own period) */

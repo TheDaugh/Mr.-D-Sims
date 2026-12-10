@@ -200,6 +200,17 @@ window.UNITS = [
       },
       {
         type: "lesson",
+        icon: "✅",
+        title: "Quiz 1: Unit 4 (4.1 to 4.3)",
+        href: "unit-4-contextual-applications/unit-4-quiz-1.html",
+        blurb: "A 15-question quiz on derivatives in context, motion, and rates in other settings: one try each, no hints. You need 85% to go on to 4.4. If you miss it, redo the lessons you missed and retake with new questions.",
+        tags: ["quiz", "85% to move on", "self-paced"],
+        teacher: [
+          { label: "Teacher view (#key)", href: "unit-4-contextual-applications/unit-4-quiz-1.html#key" }
+        ]
+      },
+      {
+        type: "lesson",
         icon: "🎈",
         title: "4.4 Part 1 · Related Rates: Set It Up",
         href: "unit-4-contextual-applications/4-4-pt1-setup.html",
@@ -300,6 +311,39 @@ window.UNITS = [
           { label: "Teacher key (#key)", href: "unit-4-contextual-applications/4-7-pt2-lhopital-more.html#key" },
           { label: "Teacher key PDF", href: "../keys/calc/4-7-pt2-lhopital-more-teacher.pdf" },
           { label: "Make-up notes PDF", href: "../keys/calc/4-7-pt2-lhopital-more-makeup.pdf" }
+        ]
+      },
+      {
+        type: "lesson",
+        icon: "✅",
+        title: "Quiz 2: Unit 4 (4.4 to 4.7)",
+        href: "unit-4-contextual-applications/unit-4-quiz-2.html",
+        blurb: "A 16-question quiz on related rates, linearization and L’Hôpital’s rule: one try each, no hints. You need 85% to go on to the review. If you miss it, redo the lessons you missed and retake with new questions.",
+        tags: ["quiz", "85% to move on", "self-paced"],
+        teacher: [
+          { label: "Teacher view (#key)", href: "unit-4-contextual-applications/unit-4-quiz-2.html#key" }
+        ]
+      },
+      {
+        type: "lesson",
+        icon: "🔁",
+        title: "Review: Unit 4 (4.1 to 4.7)",
+        href: "unit-4-contextual-applications/unit-4-review.html",
+        blurb: "Two problems from every lesson in the unit, with hints on. Nothing is scored. Do it before the test.",
+        tags: ["review", "not scored", "self-paced"],
+        teacher: [
+          { label: "Teacher view (#key)", href: "unit-4-contextual-applications/unit-4-review.html#key" }
+        ]
+      },
+      {
+        type: "lesson",
+        icon: "🏁",
+        title: "Test: Unit 4 (4.1 to 4.7)",
+        href: "unit-4-contextual-applications/unit-4-test.html",
+        blurb: "A 22-question test on all of Unit 4: one try each, no hints. You need 85% to finish. If you miss it, redo the lessons you missed and retake with new questions.",
+        tags: ["test", "85% to move on", "self-paced"],
+        teacher: [
+          { label: "Teacher view (#key)", href: "unit-4-contextual-applications/unit-4-test.html#key" }
         ]
       }
     ]
