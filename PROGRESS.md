@@ -2,6 +2,25 @@
 
 Update this at the end of every session. Newest entry first.
 
+## 2026-12-08: Real statistics bell (branch `stats-bell-times`)
+
+- Stats is 1:00-1:50 Monday to Thursday and 1:20-2:00 Friday (Ian). The 10:00 placeholder meant stats pages never went full screen in class. Older notes calling the times placeholders are out of date.
+
+## 2026-12-08: Three more star questions each in the 4.3-4.4 and 4.5-4.6 checkers (branch `stats-unit4-more-stars`)
+
+- Both now have five star tabs, like 4.1-4.2. 4.3-4.4: Pick the plot, The whole description, Spot the mistake about r. 4.5-4.6: Find x, How much does it change, Who beat the prediction.
+- Also carries the saved-state fix for blank new tabs (commit 9f24b24), pushed after PR #72 merged and so never on main.
+- Checks: each new generator run 400 times; new tabs opened from `#key` and from an old save, no console errors; unit tests 485 pass; `lock.e2e.js stats` pass; check-lessons 0 errors; smoke 3 errors (the three whiteboard pages).
+
+## 2026-12-08: Level Check 4.1-4.3 gets review and retest (branch `stats-level-retest`)
+
+- Ian: students did not know what they got right or wrong. Same day as the check, the student now reviews and retests. After the 20 questions: REVIEW up to 6 missed types (lowest band first, one per target and type) with the answer and a "How to get it" line (the generator's own hint), RETEST each on fresh numbers with no hints, then see their level word, score and the change ("moved up from Starting (169) to Nearly there: +25 points"). "Try the N you still missed" repeats review and retest, as often as the student likes. A perfect first try skips review.
+- Scoring: each retest replaces the miss it came from (`effective()` in level.js), so the level can only stay or rise; the displayed difference is clamped at 0 to hide a 1-point rounding wobble. `pickMissed()` and `effective()` are exported and unit tested.
+- This supersedes the 2026-12-04 rule that the student screen shows no number or level word: Ian asked to show the level and the difference. The scale bar, per-target table (now with retest marks), last-time and first-versus-final line stay behind "For your teacher" (today's unlock code) and in `#key`. Locked mode now ends at the results screen, so retries are unlocked.
+- Saved state gains `phase`, `slots`, `queue`, `rounds`, `first`; a reload mid-review or mid-retest resumes (the review of a question shown before the reload is a fresh question of the same type). History keeps `first` and final score per day. `MrD.profile.record` gets the first-try items plus the retest items (`firstTry: false`).
+- Bug found and fixed while testing: the retest list was recomputed from the still-missed slots, so a right answer shifted the list and skipped the next question; each round's list (`ST.queue`) is now frozen.
+- Checks run: unit tests 487 pass; `check-lessons --strict` 0 errors; `lock.e2e.js stats` all pass; smoke 3 errors, the same three whiteboard pages as main; Playwright walk of: half right then all retests right (169 to 194, +25), half right then all retests wrong with a second try (no change, retry loop works), perfect (no review), reload mid-review, reload after done, `#key` reaches review; no console errors.
+
 ## 2026-12-04: Day 5 springs trailer and two board sims (branch `physics-forces-day5-trailer-sim`)
 
 - Ian asked for a very exaggerated myth-buster trailer for Day 5, and a whiteboard simulation based on what the springs board already had: a spring with its graph, then the connected spring system.
@@ -10,6 +29,13 @@ Update this at the end of every session. Newest entry first.
 - Checks run: trailer every-frame run 0 to 80 s every 0.25 s (no throws), 40+ stills viewed, controls (play, +5, pause stays paused, back while paused, scrubber drag, arrow key), offline audio render (80 s, not silent; not listened to). Board frames 6 and 7 driven in Chromium (sliders, Record, Release).
 - Not run or not verified: listening to the audio; the live site (not reachable from the sandbox). `tests/lesson-board.e2e.js` always fails one check on a Chromium "unload" message, which was true before this change.
 - Not on the site until Ian merges.
+
+## 2026-12-04: Physics Forces cycle 1, practice after every notes day and a day-5 quiz (branch `physics-forces-cycle1`)
+
+- Ian: the notes need a clear objective, a hook that works, a method to memorize and practice inside them; the class forgets by day 3, so practice after every day; "quizzes on the 5th day after DI 1 and 2 and practice 1 and 2". His pick: build cycle 1 (friction, inclines) as notes, practice 1, notes, practice 2, quiz.
+- Built: do-now strips for days 2 to 4 (spaced: yesterday, two days ago, earlier), Practice 1 (friction; wet sand and the Egyptian sled) and Practice 2 (inclines; the 1-in-12 wheelchair ramp) sheets, exit slips, key, run sheet, and a 23-point quiz with key. README section; sources in `src/cycle1/`. Every answer recomputed in Python; every page rendered and read.
+- Not built: boards for the two practice days; the rebuilt Day 4 systems notes and the board animations Ian also asked about (still waiting on his go-ahead); the notes-day template (target, hook, method card, practice inside) is not yet applied to Days 1 and 2.
+- Found: the Day 7 commit (quiz, flex sheet, run sheet; f9fd171) is on `physics-forces-day6-scales` on the remote but is not in `main`. Day 6 is in `main`; Day 7 is not live.
 
 ## 2026-12-04: Level Check for stats 4.1 to 4.3, a new adaptive scaled-score format (branch `stats-level-check-4-1-4-3`)
 
@@ -584,3 +610,8 @@ Shared `shared/virtual-lab/democursor.js` (+ stage.css): a pointer that glides t
 
 ## 2026-12-04 — QA bar reached main late
 PR #75 merged 2026-12-03 13:52, before the demo-pointer and teacher-QA commit, so those shipped in PR #76 instead. QA bar now has ◀ Question / Question ▶ (question number, answer shown) on each checkpoint. Lesson: after a merge, check `git merge-base --is-ancestor <last commit> origin/main` before telling Ian it is live.
+
+## 2026-12-10: Forces Level Check (local, not pushed)
+- `physics/forces-level-check.html` + `physics/checker/forces-level.js`: adaptive check on 3.10 to 3.14, four bands each, 25-minute clock from Begin, equation sheet, picture questions (friction arrows, ramp, ruler, F-x graph), "Try again" retakes with the best try reported. Teacher view behind `MrD.codes.override()`; `#key` for the teacher.
+- Engine `stats/shared/checker/level.js` extended additively (LV.course, minutes, maxQuestions, retake, extras, scoreName, picture options); stats pages unchanged.
+- Class-wide view needs live reporting (`liveUrl` is empty) or the per-device teacher panel. No hub card until Ian says to post.

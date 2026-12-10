@@ -148,6 +148,22 @@ Sources in `src/day-06-practice/` (`python3 figs.py`, then `node make.js sheet|s
 
 `physics/sandbox/spring-hang.html` (`#key` for the teacher key; physics in `spring-hang-model.js`, checkpoints in `spring-hang-checkpoints.js`). A spring on a lab stand beside a ruler that reads the stretch; four springs (20, 60, 150, 400 N/m, `author_set`) or your own k; 0.05 to 3 kg; four planets; an elevator speeding up or slowing down (the 3.14 stretch). Let go (it bounces about 1.4 times past where it settles, then settles) or lower gently; past 45 cm the spring snaps. Force arrows, instruments, a force-against-stretch graph built from recorded points. Predict the stretch in centimetres first (within 10% or half a centimetre counts; a snap on the bounce is graded against where it would settle). Three checkpoints: how hard does it pull, find a mystery spring's k (k and the spring force hidden), predict the stretch. No question uses the test's springs (50, 200, 400 N/m). Stands in for the Hooke's law lab until there are springs and hangers.
 
+## The 5-day cycle (friction and inclines): practice after every notes day, quiz on day 5
+
+Ian (2026-12-04): the class forgets by the third day, so every notes day gets its own practice the next day, with spaced retrieval at the start of each day, and a quiz on day 5. No spare day: the exit slips decide what the next day opens with.
+
+| Cycle day | What | Material |
+|---|---|---|
+| 1 | Notes: friction | Day 1 notes, board `#lesson=friction` |
+| 2 | Practice 1: friction (Friction Sandbox, then paper; real thing: wet sand and the Egyptian sled) | do-now strip 2, `cycle1-practice1-sheet`, friction exit slip |
+| 3 | Notes: inclines | do-now strip 3, Day 2 notes, board `#lesson=inclines` |
+| 4 | Practice 2: inclines (Ramp and Pulley Sandbox, then paper; real thing: the 1-in-12 wheelchair ramp) | do-now strip 4, `cycle1-practice2-sheet`, inclines exit slip |
+| 5 | Quiz, 25 minutes, 23 points | `cycle1-quiz.pdf`, `cycle1-quiz-key.pdf` |
+
+Files: `cycle1-do-nows` (three strips on a page, days 2 to 4; each is five items: one or two from yesterday, one or two from two days ago, the rest from earlier in the unit), `cycle1-practice1-sheet`, `cycle1-practice2-sheet` (two pages each: concepts, practice, the real thing, a finisher on the sheet), `cycle1-exit-slips` (page 1 friction, page 2 inclines, four to a page), `cycle1-key` (every answer, likely errors, slip answers, what each pile decides), `cycle1-run-sheet`; each .docx with a .pdf. Sources in `src/cycle1/` (`python3 figs.py`, then `node make.js nows|p1|p2|slips|key|run`; the quiz is `quiz.tex`, pdflatex, with a `mode.tex` of `\keytrue` or `\keyfalse` that you delete after building). The old combined Day 3 practice stays for the older day map. No boards for the two practice days yet: they run from the sandboxes and the sheet.
+
+Numbers kept off every cycle piece: the test's, the Day 7 quiz's (18 kg crate, 8.0 kg on 35°) and the Day 1 to 3 notes and practice numbers. The 2400 kg sled and its μk of 0.50 and 0.30 are labeled "suppose"; the study (Bonn and colleagues, 2014, Physical Review Letters) found the right amount of water cuts the pull by about half.
+
 ## Every board, one page
 
 `teacher/boards.html` lists every lesson board by class and unit, with a button for each frame. A new board shows up there after `node tools/whiteboard/build.mjs`; title it `Physics Unit 3 · Day N · Topic` so it sorts.
