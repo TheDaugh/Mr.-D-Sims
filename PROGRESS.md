@@ -16,6 +16,23 @@ Not done: the pass mark is enforced on the result page only (a student can open 
 
 Not on `main` until Ian merges. Direct URLs after merge: `/calculus/unit-4-contextual-applications/unit-4-quiz-1.html`, `unit-4-quiz-2.html`, `unit-4-review.html`, `unit-4-test.html` (add `#key` for the teacher view).
 
+## 2026-12-10: Practice day for 4.6 alone, with five star tabs (branch `stats-checker-4-6`)
+
+- New `stats/unit-4-two-variable/practice-4-6.html` and `checker/day-4-6.js` (on the shared engine), built from Ian's 4.6 practice and exit slip key (ice cream line ŷ = −50 + 4x, data 60 to 90°F). Hub card in Unit 4, lock target in `tests/lock.e2e.js`. `day-4-5-4-6.js` now exports its lines and helpers so the two days share stories.
+- Warm-up (3 items from 4.5), six-card picture Notes (predict, where is the data, extrapolation, random residual plot, curved residual plot, say it with both checks), parts: Inside or outside, Predict, Can you trust it, Bend the data (slider sim: make the residual plot random scatter, then a curve), Why not, Is the line a good model.
+- Stars: Spot the mistake (Lia-style claims), Undo it twice (find x from actual and residual), A reasonable-looking answer (extrapolation even when the number looks fine), How many can you trust, Which prediction can you trust (two predictions, two residual plots; Only A / Only B / Both / Neither, balanced).
+- Residual plots are generated and resampled until the pattern is clear for the band (random: |r with the squared distance from centre| under 0.3; curve: at least 0.85).
+- Checks: every generator at bands 1-3, 300 runs each (answers finite, in `opts`, no repeated options, counts 1-4, no negative predictions in the "looks reasonable" tab); a student walk-through (ID, begin, warm-up, notes, six parts including the sim, five stars, practice, end, saved score) with no console errors; an old save missing the star and sim state opens every new tab.
+- Fix found on the way: closing the page in the 1.6 s after the bend sim's last task reopened onto a crash; the sim now finishes instead.
+- Known, not changed: the 4.3-4.4 "make the scatterplot" sim has the same pattern (`order[ST.k]` after the last task).
+
+## 2026-12-10: Level Checks for 4.4-4.6 and the whole of Unit 4 (branch `stats-level-4-4-unit`)
+
+- Two new checks on the `level.js` engine (check, review, retest, level and change): `level-4-4-4-6.html` (5 targets x 4 = 20 questions, for Fri Dec 11) and `level-unit-4.html` (7 targets x 3 = 21, for Mon Dec 14). "Full unit" is taken as 4.1-4.6; the repo has no 4.7 content.
+- Targets are defined once in `checker/level-unit-4-targets.js` and both checks pick from it; every question type comes from the practice-day files. Hub cards for all three level checks are in the Unit 4 block (the 4.1-4.3 card had been dropped from `stats/sims.js` upstream; restored).
+- Bug fixed in `level.js` (it affected the live 4.1-4.3 check): `overallB()` took `max(overall, base())` and `base()` is -0.5 with no earlier attempt, so every final score was floored at 190 (Nearly there) after review, even all wrong with every retest wrong. The floor now applies only when there is an earlier attempt.
+- Checked: unit tests 496 pass, `check-lessons --strict` 0 errors, `lock.e2e.js stats` all pass (two new targets), each type's `make` run 300 times per band on all three checks (finite, MC answer in options), Playwright walks on both pages (half then right, half then wrong with retry, perfect, reload mid-review and after done, `#key`), smoke has the same 3 whiteboard errors as main.
+
 ## 2026-12-08: Real statistics bell (branch `stats-bell-times`)
 
 - Stats is 1:00-1:50 Monday to Thursday and 1:20-2:00 Friday (Ian). The 10:00 placeholder meant stats pages never went full screen in class. Older notes calling the times placeholders are out of date.

@@ -29,6 +29,7 @@ function residPlot(L, curved) {
   return R;
 }
 
+export { LINES, eq, line, yhat, dataFor };
 const types = {
   predict: { title: "Predict with the line", sub: "Put x into the line. ŷ is the predicted value.", skill: "stats.4-5.predict", input: "num", tol: 0.05,
     make(b) { const L = line(b), x = xIn(L, b); return { text: `${L.y} from ${L.x.toLowerCase().replace("°f", "°F")}: ${eq(L)}. Predict when x = ${x}.`, answer: yhat(L, x), hint: `Multiply first: ${L.b} × ${x} = ${round(L.b * x, 2)}. Then add ${L.a}.` }; } },
