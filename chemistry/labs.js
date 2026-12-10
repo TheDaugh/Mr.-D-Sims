@@ -146,6 +146,26 @@ window.UNITS = [
         teacher: [{ label: "Teacher key (#key)", href: "virtual-lab/index.html?lab=atombench#key" }, { label: "Teacher page", href: "teacher.html" }]
       },
       {
+        title: "Day 8 Lesson: Naming Molecules and Bond Types",
+        type: "lesson",
+        day: 8,
+        icon: "🏷️",
+        href: "unit-4-bonding/day-08-naming.html",
+        blurb: "A self-paced picture lesson with a trailer on the Start tab: how a prefix counts atoms, name and formula both ways, which bond holds a real thing (a pantry sort), and a sea of electrons that bends foil and cracks salt. No huddle. Notes fill in from the student's own work.",
+        tags: ["naming molecules", "prefixes", "ionic", "covalent", "metallic", "sea of electrons"],
+        teacher: [{ label: "Teacher key (#key)", href: "unit-4-bonding/day-08-naming.html#key" }, { label: "Teacher page", href: "teacher.html" }]
+      },
+      {
+        title: "Day 8 Trailer: One Atom of Oxygen",
+        type: "sim",
+        day: 8,
+        icon: "🎬",
+        href: "unit-4-bonding/naming-trailer.html",
+        blurb: "A 72-second trailer for Day 8: CO2 and CO differ by one oxygen atom and the name counts it; then a metal that bends and a salt that cracks. It also plays inside the lesson's Start tab.",
+        tags: ["naming molecules", "engage", "trailer"],
+        teacher: [{ label: "Scene buttons (#key)", href: "unit-4-bonding/naming-trailer.html#key" }]
+      },
+      {
         title: "Virtual Lab: The Bond Builder (Ions, Compounds and Molecules)",
         type: "lab",
         day: 7,

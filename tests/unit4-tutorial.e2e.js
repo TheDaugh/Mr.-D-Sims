@@ -6,17 +6,27 @@ const assert = require('assert'), fs = require('fs');
 const PW = process.env.PLAYWRIGHT_DIR || ['/opt/node-tools/node_modules/playwright', '/opt/npm-tools/node_modules/playwright', '/home/claude/.npm-global/lib/node_modules/playwright'].find(p => fs.existsSync(p));
 const { chromium } = require(PW);
 const CHROME = process.env.CHROMIUM || ['/opt/pw-browsers/chromium', '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find(p => fs.existsSync(p));
-const BASE = process.env.BASE || 'http://localhost:8123', DIR = '/calculus/unit-4-contextual-applications/';
+const BASE = process.env.BASE || 'http://localhost:8123', DIR = process.env.DIR || '/calculus/unit-4-contextual-applications/';
 const ALL = ['4-4-pt1-setup', '4-4-pt2-differentiate', '4-5-pt1-triangles', '4-5-pt2-volumes', '4-6-pt1-local-linearity', '4-6-pt2-approximating', '4-7-pt1-lhopital-once', '4-7-pt2-lhopital-more'];
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
 const OUT = process.env.OUT || '/tmp/u4shots'; fs.mkdirSync(OUT, { recursive: true });
 
 async function solve(page) {
   return page.evaluate(() => { let n = 0;
+    /* a custom item (chemistry build items): fill it the way a student would, from its key text */
+    const solveCustom = (box, q) => {
+      const sels = box.querySelectorAll('select'), go = [...box.querySelectorAll('button.btn')].find(b => b.textContent === 'Check'), pick = (sel, f) => { const o = [...sel.options].find(f); if (o) { sel.value = o.value; sel.dispatchEvent(new Event('change')); } };
+      if (box.querySelector('table.vt-tbl button')) { const want = {}; String(q.keyText).split('; ').forEach(x => { const m = x.split(' = '); want[m[0]] = m[1]; });
+        box.querySelectorAll('table.vt-tbl tr').forEach(tr => { const nm = tr.cells[0] && tr.cells[0].textContent.replace(/ \(.*$/, ''), b = [...tr.querySelectorAll('button')].find(x => x.textContent.toLowerCase() === want[nm]); if (b) b.click(); }); return 1; }
+      if (sels.length === 4) { const w = String(q.answer).split(' '), P = ['mono', 'di', 'tri', 'tetra', 'penta'], p1 = P.find(x => w[0].startsWith(x) && w[0].length > x.length + 3) || '', p2 = P.find(x => w[1].startsWith(x)) || '';
+        pick(sels[0], o => o.textContent === (p1 ? p1 + '-' : '(none)')); pick(sels[1], o => o.textContent.toLowerCase() === w[0].slice(p1.length)); pick(sels[2], o => o.textContent === p2 + '-'); pick(sels[3], o => o.textContent === 'oxide'); go.click(); return 1; }
+      if (sels.length === 2) { const d = [...String(q.answer)].map(c => '₀₁₂₃₄₅₆₇₈₉'.indexOf(c)).filter(k => k > 0); pick(sels[0], o => +o.value === d[0]); pick(sels[1], o => +o.value === d[1]); go.click(); return 1; }
+      return 0; };
     document.querySelectorAll('.q[data-qid]').forEach(box => {
       const id = box.dataset.qid, q = LE.debug.qs[id], st = LE.qs(id); if (!q || (st && st.done)) return;
       if (q.type === 'choice') { const b = box.querySelector('.opt[data-i="' + q.answer + '"]'); if (b && !b.disabled) { b.click(); n++; } }
       else if (q.type === 'num') { const inp = box.querySelector('input'), btn = box.querySelector('button.btn'); if (inp && !inp.disabled) { inp.value = String(+Number(q.answer).toPrecision(6)); btn.click(); n++; } }
+      else if (q.type === 'custom') { n += solveCustom(box, q); }
       else if (q.type === 'expr') { const inp = box.querySelector('input'), btn = box.querySelector('button.btn'); if (inp && !inp.disabled) { inp.value = String(q.answer); inp.dispatchEvent(new Event('input', { bubbles: true })); btn.click(); n++; } }
     }); return n; });
 }

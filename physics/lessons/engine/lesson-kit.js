@@ -122,6 +122,11 @@
         render: function (card, c) {
           var S = c.S; card.appendChild(el('h2', null, opts.title));
           card.appendChild(el('p', 'qtext', opts.question));
+          if (opts.trailer) {   // a short film that asks the question; it plays here, so a locked page never has to leave
+            var tb = el('button', 'btn', '▶ ' + opts.trailer.label + ' (' + opts.trailer.length + ')'), tf = null; tb.type = 'button'; tb.id = 'btn-trailer';
+            tb.onclick = function () { if (tf) { tf.remove(); tf = null; tb.textContent = '▶ ' + opts.trailer.label + ' (' + opts.trailer.length + ')'; return; } tf = el('iframe'); tf.src = opts.trailer.href + '?embed=1'; tf.title = 'Trailer'; tf.allow = 'autoplay; fullscreen'; tf.style.cssText = 'width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:8px;margin:8px 0;background:#0e1620'; card.insertBefore(tf, tb.nextSibling); tb.textContent = 'Close the trailer'; };
+            card.appendChild(tb);
+          }
           card.appendChild(el('h3', null, 'By the end you can'));
           var ul = el('ul'); (opts.targets || []).forEach(function (t) { ul.appendChild(el('li', null, t)); }); card.appendChild(ul);
           card.appendChild(el('h3', null, 'Today'));

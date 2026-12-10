@@ -19,7 +19,7 @@
   function skillQ(sk, band, tag, n) { var q = sk.gen(band, LE.seedRng(tag + ':' + n + ':' + band)); q.id = tag + '.' + n; q.type = q.type || 'num'; q.math = MATH; q.head = sk.title; q.keypad = true; return q; }
 
   /* Start: ID card, targets, the day's tabs. */
-  steps.push(K.startStep({ title: SPEC.title, question: SPEC.question, targets: SPEC.targets, tabs: SPEC.tabs }));
+  steps.push(K.startStep({ title: SPEC.title, question: SPEC.question, targets: SPEC.targets, tabs: SPEC.tabs, trailer: SPEC.trailer }));
 
   /* Visual-tutorial lesson (SPEC.tutorial, calculus 4.4 on): fully independent, no huddle and no teacher talk.
      Tabs: Start, Warm-up, Predict, Concept (a slide show of pictures with questions), I do (one problem worked out on a board, step by step),
@@ -64,7 +64,7 @@
       canLeave: function (c) { return (c.S.d.more && c.S.d.more.n || 0) >= 4; },
       teacher: function () { return '<p>Practice never runs out. Everyone does at least four; the level moves with each answer.</p>'; } });
     steps.push({ id: 'check', label: T.check,
-      render: function (card, c) { K.head(card, T.check, 'I can do it without help.', 'Up next: your notes.'); var b = LE.band(); ['C1', 'C2'].forEach(function (id, i) { var q = skillQ(SPEC.skills[i], b, 'chk', i); q.id = id; q.maxMiss = 2; LE.ask(card, q); }); },
+      render: function (card, c) { K.head(card, T.check, 'I can do it without help.', 'Up next: your notes.'); var b = LE.band(); ['C1', 'C2'].forEach(function (id, i) { var q = skillQ(SPEC.skills[(SPEC.checkSkills || [0, 1])[i]], b, 'chk', i); q.id = id; q.maxMiss = 2; LE.ask(card, q); }); },
       canLeave: function () { return qdone('C1') && qdone('C2'); },
       teacher: function () { return '<p>Two questions at the student’s level, two tries each.</p>'; } });
     steps.push({ id: 'notes', label: T.notes,
@@ -156,7 +156,7 @@
     steps.push({ id: 'check', label: T.check,
       render: function (card, c) {
         K.head(card, T.check, 'I can do it without help.', 'Up next: your notes.');
-        var b = LE.band(); ['C1', 'C2'].forEach(function (id, i) { var q = skillQ(SPEC.skills[i], b, 'chk', i); q.id = id; q.maxMiss = 2; LE.ask(card, q); });
+        var b = LE.band(); ['C1', 'C2'].forEach(function (id, i) { var q = skillQ(SPEC.skills[(SPEC.checkSkills || [0, 1])[i]], b, 'chk', i); q.id = id; q.maxMiss = 2; LE.ask(card, q); });
       },
       canLeave: function () { return qdone('C1') && qdone('C2'); },
       teacher: function () { return '<p>Two questions at the student’s level, two tries each.</p>'; } });
@@ -256,7 +256,7 @@
   steps.push({ id: 'check', label: T.check,
     render: function (card, c) {
       K.head(card, T.check, 'I can do it without help.', 'Up next: your notes and stamp.');
-      var b = LE.band(); ['C1', 'C2'].forEach(function (id, i) { var q = skillQ(SPEC.skills[i], b, 'chk', i); q.id = id; q.maxMiss = 2; LE.ask(card, q); });
+      var b = LE.band(); ['C1', 'C2'].forEach(function (id, i) { var q = skillQ(SPEC.skills[(SPEC.checkSkills || [0, 1])[i]], b, 'chk', i); q.id = id; q.maxMiss = 2; LE.ask(card, q); });
     },
     canLeave: function () { return qdone('C1') && qdone('C2'); },
     teacher: function () { return '<p>Two questions at the student’s level, two tries each.</p>'; } });
