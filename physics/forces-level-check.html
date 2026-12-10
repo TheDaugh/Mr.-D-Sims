@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forces Level Check</title>
+<meta name="description" content="25-minute adaptive level check for the Forces unit (3.10 to 3.14). Scaled score by standard; retake to raise it.">
+<link rel="stylesheet" href="../stats/shared/checker/checker.css">
+</head>
+<body>
+<div id="tb"></div>
+<header><h1><a href="index.html">&larr;</a> Forces Level Check</h1><div id="chips"></div></header>
+<main id="app"></main>
+<div class="overlay" id="lockres" hidden><div class="card">
+  <h2>Your teacher needs to see you</h2><p id="lockresTxt"></p>
+  <div class="row"><input id="lockCode" type="password" inputmode="numeric" aria-label="Unlock code from your teacher"><button class="btn" id="bUnlock">Unlock</button></div>
+  <p id="lockMsg" class="pesMsg no"></p></div></div>
+<script src="../shared/config.js"></script>
+<script src="../shared/bell.js"></script>
+<script src="../shared/codes.js"></script>
+<script src="../shared/lock.js"></script>
+<script src="../shared/teacherbar.js"></script>
+<script src="../shared/ids.js"></script>
+<script src="../shared/profile.js"></script>
+<script src="../shared/live.js"></script>
+<script type="module">
+/* Forces Level Check: content in checker/forces-level.js, rules in ../stats/shared/checker/level.js. Not linked from the hub yet. */
+import { run } from "../stats/shared/checker/level.js";
+import LV from "./checker/forces-level.js";
+run(LV);
+</script>
+</body>
+</html>
