@@ -28,9 +28,24 @@ const answer = async (v) => { await page.fill("#tlCkIn", String(v)); await page.
 const cur = () => hk((k) => ({ cp1: "friction", cp2: "bend", cp3: "hoist" })[k.stepId()] || ["friction", "bend", "hoist"].find((t) => k.state().cp[t].redo));
 const passCheck = async (n) => { for (let i = 0; i < n; i++) await answer((await Q(await cur())).ans); };
 
+const lesson = async (part) => {
+  const n = await hk((k) => k.lessonPages(__vl.S.flame.tab));
+  check(await page.locator("#tlLesson").count() === 1 && (await page.locator("#tlZero, #tlRecB, #tlRun_up").count()) === 0, part + ": the station lesson shows and the controls are hidden until it is done");
+  for (let i = 0; i < n; i++) {
+    const ans = await hk((k, a) => k.lessonAns(a[0], a[1]), [part, i]), wrong = ans === 0 ? 1 : 0;
+    await page.click("#tlLesO_" + wrong); check(await page.locator("#tlLesNext").isDisabled() && /\S/.test(await page.locator("#tlLesMsg").innerText()), part + " page " + (i + 1) + ": a wrong answer gives a hint and holds the page");
+    if (SHOTS && i === 0) await page.screenshot({ path: `${SHOTS}/testlab-lesson-${part}.png` });
+    await page.click("#tlLesO_" + ans); check(await page.locator("#tlLesNext").isEnabled(), part + " page " + (i + 1) + ": the right answer opens Next");
+    await page.click("#tlLesNext");
+  }
+  await page.waitForTimeout(150); check(await page.locator("#tlLesson").count() === 0, part + ": the rig opens after the last lesson page");
+};
 // ---------- intro, cards ----------
 await page.goto(url); await page.waitForSelector("#student");
 check((await page.locator("#introDemo").count()) === 1, "the demo button is on the intro screen");
+await page.fill("#student", "Test Student");
+check(await page.locator("#introGo").isDisabled(), "Start is locked until the demo has been watched");
+await page.evaluate(() => localStorage.setItem("vlab:test-lab:demoSeen", "1")); await page.goto(url); await page.waitForSelector("#student");
 check(/Goal:/.test(await page.locator("#introBody").innerText()), "intro states the goal");
 check(!/Mr\. D|extension|challenge|optional|★/i.test(await page.locator("#introBody").innerText()), "the intro names no teacher and no tier");
 await page.fill("#student", "Test Student"); await page.click("#introGo"); await page.waitForSelector("#cardNext");
@@ -43,6 +58,7 @@ check(/door/i.test(await arrow()), "arrow 1 points at the door: " + (await arrow
 await walkTo("UUU"); await page.waitForTimeout(200);
 check(/friction tester/i.test(await arrow()), "after the door, the arrow points at the friction tester: " + (await arrow()));
 await walkTo("U"); await page.waitForTimeout(150); await page.keyboard.press("e"); await page.waitForSelector("#dlgNotebook[open]"); await page.waitForTimeout(250);
+await lesson("A");
 check(/Zero/.test(await arrow()), "at the tester, the arrow says to press Zero: " + (await arrow()));
 check(/0\.40 N/.test(await page.locator("#tlDial").innerText()), "the empty tester reads 0.40 N before it is zeroed");
 await shot("tester-start");
@@ -86,7 +102,7 @@ check(/Signed/.test(await page.locator("#tlQual").innerText()), "the sign-off ca
 check((await page.locator("#tlTab_B").isEnabled()) && (await page.locator("#tlTab_C").isDisabled()), "the bend rig is open; the hoist is not yet");
 
 // ---------- Part B ----------
-await page.click("#tlTab_B"); await page.waitForTimeout(100);
+await page.click("#tlTab_B"); await page.waitForTimeout(100); await lesson("B");
 const kb = await hk((x) => x.k());
 for (const w of [2, 4, 5]) { await page.click("#tlW_" + w); await page.click("#tlRecB"); }
 s = await st(); check(s.bd.rows.length === 3 && Math.abs(s.bd.rows[0].dial - Math.round(10 * 4 / kb * 10) / 10) < 0.01, "the needle reads 10 × load ÷ k");
@@ -123,7 +139,7 @@ check(/unlocked/.test(await page.locator("#tlCheck").innerText()), "the screen s
 await passCheck(4); s = await st(); check(s.cp.bend.passed && !s.cp.bend.redo && (await step()) === "c1", "four fresh right pass the bend sign-off and open the hoist");
 
 // ---------- Part C ----------
-await page.click("#tlTab_C"); await page.waitForTimeout(100);
+await page.click("#tlTab_C"); await page.waitForTimeout(100); await lesson("C");
 await page.click("#tlRun_rest"); s = await st(); check(s.ho.runs.length === 1 && Math.abs(s.ho.runs[0].T - 196) < 0.1, "held still, 20 kg reads its weight");
 await page.click("#tlRun_up"); check((await st()).ho.runs.length === 1, "a moving run waits for a prediction");
 await page.click("#tlPred_less"); await page.click("#tlRun_up"); await page.waitForTimeout(100);
@@ -169,15 +185,19 @@ await shot("done");
 // ---------- the demo ----------
 const ctx2 = await browser.newContext({ reducedMotion: "reduce", timezoneId: "America/New_York", viewport: { width: 1280, height: 720 } }), page2 = await ctx2.newPage();
 page2.on("pageerror", (e) => errors.push(e.message)); await page2.route(/fonts\./, (r) => r.abort()); await page2.clock.setFixedTime(new Date("2026-10-21T07:30:00-04:00"));
+await page2.addInitScript(() => localStorage.setItem("vlab:test-lab:demoSeen", "1"));
 await page2.goto(url); await page2.waitForSelector("#student"); await page2.fill("#student", "Demo Student"); await page2.click("#introGo"); await page2.click("#cardNext"); await page2.click("#cardDone"); await page2.waitForSelector("#btnDemo", { state: "visible" });
 await page2.waitForTimeout(500);
 const before = JSON.stringify(await page2.evaluate(() => ({ stage: window.__vl.S.stage, flame: window.__vl.S.flame })));
 await page2.click("#btnDemo");
-const caps = new Set(); let guard = 0, pointer = false;
-while (guard++ < 600) { await page2.waitForTimeout(250); const t = await page2.locator("#demoText").innerText().catch(() => ""); const m = /Demo (\d+) of (\d+)/.exec(t); if (m) { if (SHOTS && !caps.has(+m[1])) await page2.screenshot({ path: `${SHOTS}/testlab-demo-${m[1]}.png` }); caps.add(+m[1]); }
+const caps = new Set(); let guard = 0, pointer = false, tipSeen = false, clicks = 0;
+while (guard++ < 400) { await page2.waitForTimeout(200); const t = await page2.locator("#demoText").innerText().catch(() => ""); const m = /Demo (\d+) of (\d+)/.exec(t); if (m) { if (SHOTS && !caps.has(+m[1])) await page2.screenshot({ path: `${SHOTS}/testlab-demo-${m[1]}.png` }); caps.add(+m[1]); }
   if (!pointer) pointer = await page2.evaluate(() => [...document.querySelectorAll("body *")].some((e) => /democursor|demoPointer/i.test(e.id + " " + e.className) && getComputedStyle(e).display !== "none" && !e.hidden));
-  if (await page2.locator("#demoBar").isHidden()) break; }
-check([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].every((n) => caps.has(n)), "the demo shows all 10 captions: " + [...caps].join());
+  if (await page2.locator("#demoBar").isHidden()) break;
+  const nx = page2.locator("#demoNext"); if (await nx.isVisible().catch(() => false)) { tipSeen = true; await nx.click().catch(() => {}); clicks++; } }
+check([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].every((n) => caps.has(n)), "the demo shows all 14 steps: " + [...caps].join());
+check(tipSeen && clicks >= 10, "each step has a Next button next to the pointer (clicked " + clicks + ")");
+check(await page2.evaluate(() => localStorage.getItem("vlab:test-lab:demoSeen")) === "1", "finishing the demo records that it was seen");
 check(pointer, "the demo shows a pointer");
 const after = JSON.stringify(await page2.evaluate(() => ({ stage: window.__vl.S.stage, flame: window.__vl.S.flame })));
 check(before === after, "the student's state is the same after the demo as before");

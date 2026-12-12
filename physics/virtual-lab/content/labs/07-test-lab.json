@@ -6,7 +6,7 @@
     "hoist"
   ],
   "kind": "testlab",
-  "title": "The Materials Test Lab: Earn Your Three Sign-offs",
+  "title": "The Materials Test Lab: Learn Three Test Rigs and Get Signed Off",
   "badgeTitle": "Materials Test Lab",
   "roomFile": "physics-testlab",
   "noPPE": true,
@@ -17,11 +17,11 @@
   "tutorial": {
     "testlab": true
   },
-  "intro": "You are the new tech at a test lab. Three test rigs, three leads. You may not run a test alone until each lead signs your card. To earn a sign-off you learn how the rig turns a force into a number, take clean readings, and catch the fault every new tech misses.",
+  "intro": "You are the new tech at a test lab. There are three test rigs, and each has a lead. You may not run a test alone until the lead signs your card. To get a sign-off, you learn how the rig turns a force into a number, take clean readings, and notice when a reading cannot be trusted.",
   "introSteps": [
     "Read two short cards: how a test rig reads a force, and what a sign-off is.",
-    "Walk to the friction tester and press E. Yellow arrows show each control.",
-    "Work the three rigs in order: friction tester, bend rig, hoist. Each one ends with its lead's sign-off.",
+    "Walk to the friction tester and press E. A short lesson comes first, with a question you must answer right. Then yellow arrows show each control.",
+    "Work the three rigs in order: friction tester, bend rig, hoist. Each has a lesson, a hands-on part, and a sign-off from its lead.",
     "A sign-off is three right in a row. Stuck? Press I need help."
   ],
   "keyRows": [
@@ -43,10 +43,10 @@
     ]
   ],
   "hook": {
-    "ask": "This bar held 12 N. One more 2 N weight, and it never came back. How would you know?",
+    "ask": "If a bar is loaded past its limit, then it stays bent after the load comes off. How can you tell whether a bar is still good?",
     "note": "Real techs learn a new machine the same way: how it reads, what good data looks like, and what can fool you."
   },
-  "goal": "Goal: earn the friction, bend and hoist sign-offs.",
+  "goal": "Goal: get the friction, bend and hoist sign-offs.",
   "terms": [
     {
       "term": "newton",
@@ -96,7 +96,7 @@
   "steps": {
     "a1": {
       "do": "A1. Zero the friction tester.",
-      "why": "Nothing is pressing the pin, so friction should be 0 N. The dial says otherwise.",
+      "why": "Nothing is pressing the pin, so friction should be 0 N. If the dial reads something else, every reading will be off by that much.",
       "how": "Leave the arm empty (None) and press Zero."
     },
     "a2": {
@@ -150,7 +150,7 @@
       "how": "Speeding up going up, or slowing down going down: more than the weight."
     },
     "done": {
-      "do": "Three sign-offs. Hand in, then take out your paper practice.",
+      "do": "Three sign-offs. Hand in, then do your paper practice.",
       "why": "",
       "how": ""
     }
@@ -166,16 +166,20 @@
     "mu": "Type μ for your pin here."
   },
   "demo": [
-    "Welcome. This tour shows every control. None of it counts toward your lab.",
-    "Walk with the arrow keys or WASD. The friction tester is the first rig. Press E.",
-    "With nothing on the arm, the sensor reads 0.40 N. That is a fault. Zero fixes it.",
-    "Click a weight, then Record. The table shows how hard the pin presses down and the friction you read.",
-    "The bend rig. Each weight is 2 N. The lever moves the needle 10 times as far as the bar bends.",
-    "Seven weights is too many. Take them off and the needle stays up: the bar stayed bent. Replace it.",
-    "The hoist. Predict first, then run. Speeding up going up, the hook reads more than the crate's weight.",
-    "Each lead signs your card when you pass their sign-off: three right in a row.",
-    "Stuck? I need help locks your screen until the teacher comes. So do three misses in a row.",
-    "Yellow arrows will walk you through the first rig. Press Esc to close the rig, and begin."
+    "This demo shows what each control does. Nothing in it counts toward your lab, and your own work is put back when it ends. Press Next or the right arrow key to move on.",
+    "Each rig starts with a short lesson: read a page, try the buttons, and answer a question. You must get it right to go on. Then use the arrow keys or WASD to walk, and press E when you face a rig.",
+    "This is Zero. Nothing is on the arm, so friction should be 0 N, but the sensor reads 0.40 N. If a sensor is not zeroed, then every reading is 0.40 N too high. Zero sets the empty reading to 0.",
+    "Click a weight to put it on the arm. The weight presses the pin into the disc, and the sensor reads the friction that results.",
+    "Record adds a row to the table. The middle column is the pressing-down force (mass × 9.8). You need three rows before you can find μ.",
+    "This button zooms in about a million times to show what is happening inside the material. Here the pin's bumps catch on the disc's bumps, and the red dots are the bumps touching. Every rig has this view.",
+    "This is the bend rig. The bar rests on two supports and each weight is 2 N. A lever makes the needle move 10 times as far as the bar bends.",
+    "If the load doubles, then the needle reading doubles. The spring constant is k = load ÷ bend, and the bend is the needle reading ÷ 10.",
+    "Seven weights (14 N) is more than this bar can take. Past that point it does not spring back.",
+    "With the weights off, the needle should read 0. It stays at 2.5 mm, so the bar stayed bent. If that happens, every later reading is wrong, so press Replace the bar.",
+    "This is the hoist. The sensor in the hook reads the tension in the cable. Before a moving run, predict whether it will read more, the same, or less than when the crate is still.",
+    "If the crate speeds up going up, then the cable pulls with more than the crate's weight. The plate says 500 N, and a speeding-up lift can go over it even with a lighter crate.",
+    "Each rig ends with a sign-off: three right in a row. The card shows who has signed. If you press I need help, or miss three in a row, the screen locks until your teacher unlocks it.",
+    "The demo is done. Yellow arrows will guide you through the first rig."
   ],
   "content": {
     "exit": {
@@ -338,8 +342,8 @@
     "recBent": "This bar is bent. Take every weight off and look at the needle.",
     "recNothingB": "Put at least one weight on first.",
     "bentLoaded": "That is too much load. Take every weight off and watch the needle.",
-    "bentEmpty": "The needle did not come back to 0. The bar stayed bent, so every reading on it is now wrong. Replace it.",
-    "bentSay": "The needle stayed up with no load: the bar is bent for good.",
+    "bentEmpty": "The needle did not come back to 0, so the bar stayed bent. Every reading on it is now wrong. Replace it.",
+    "bentSay": "The needle stayed up with no load, so the bar is bent.",
     "replaceSay": "New bar on the rig. Keep loads to 6 weights or fewer.",
     "replacedNote": "You caught a bent bar. Its lead wants loads of 6 weights or fewer.",
     "bMore": "Loads still to record: {n}.",
@@ -369,7 +373,7 @@
     "predMissed": "You predicted {p}. Look at which way the acceleration arrow points.",
     "cProgress": "Hold still {rest}   Speed up {up}   Slow down {slow}",
     "overSay": "The overload light is on: the hook read more than 500 N.",
-    "overDone": "You found it. A crate under 500 N can still go over 500 N while it speeds up going up.",
+    "overDone": "A crate under 500 N can still go over 500 N while it speeds up going up.",
     "dialFriction": "Friction",
     "dialNeedle": "Needle",
     "dialHook": "Hook reads",
@@ -494,6 +498,398 @@
     "lockHelp": "You asked for help.",
     "lockBody": "Raise your hand. Your teacher will come and type a code.",
     "unlockWord": "Unlock",
-    "pinWrong": "That code is not right."
+    "pinWrong": "That code is not right.",
+    "introGoLocked": "Watch the demo first",
+    "introDemo": "▶ Watch the demo (required)",
+    "introDemoAgain": "▶ Watch the demo again",
+    "introDemoNote": "The demo is a short walk through every control. Click Next to move at your own pace.",
+    "lesHead": "Station lesson",
+    "lesTry": "Try it:",
+    "lesNext": "Next page",
+    "lesGo": "Start the station",
+    "lesRight": "Right.",
+    "lesDone": "Lesson done. The rig is open.",
+    "viewIn": "🔬 Look inside",
+    "viewOut": "↩ Whole rig",
+    "microZoom": "Zoomed in about a million times",
+    "microATitle": "Inside the friction tester: the pin meets the disc",
+    "microBTitle": "Inside the bend rig: the atoms of the bar",
+    "microCTitle": "Inside the hoist: a piece of the cable",
+    "microPress": "Pressing down",
+    "microFric": "Friction",
+    "microDiscMoves": "the disc surface moves",
+    "microContact": "{n} of {m} bumps touching",
+    "microStretch": "Bonds pulled apart",
+    "microSqueeze": "Bonds squeezed",
+    "microSlip": "Layers slid past each other and stayed there.",
+    "microTension": "Cable pulls up",
+    "microWeight": "Weight pulls down",
+    "microCaption": "The harder the cable pulls, the more its bonds stretch.",
+    "microAAria": "A magnified view of a pin with bumps pressed on a moving disc with bumps. Bumps that touch are red.",
+    "microBAria": "A magnified view of rows of atoms joined by bonds. When the bar bends, the bonds along the bottom stretch and the ones along the top squeeze.",
+    "microCAria": "A magnified view of a chain of atoms in the cable, with the pull up and the weight down drawn as arrows."
+  },
+  "demoSteps": true,
+  "lessons": {
+    "A": [
+      {
+        "title": "Every surface is bumpy",
+        "view": "micro",
+        "body": [
+          "Zoom in on a pin and a disc and neither one is smooth. Both are covered in tiny bumps.",
+          "When the disc turns, the bumps catch on each other. Those catches are friction. Press the buttons to change the weight on the arm and watch the red bumps."
+        ],
+        "try": [
+          {
+            "label": "No weight",
+            "set": {
+              "w": 0
+            }
+          },
+          {
+            "label": "1 kg",
+            "set": {
+              "w": 1
+            }
+          },
+          {
+            "label": "2 kg",
+            "set": {
+              "w": 2
+            }
+          }
+        ],
+        "q": "Why does a surface that looks smooth still cause friction?",
+        "opts": [
+          "The surface is sticky like glue.",
+          "Its tiny bumps catch on each other.",
+          "Gravity pulls the pin sideways."
+        ],
+        "ans": 1,
+        "hint": "Look at the red dots. Friction comes from bumps catching, so which choice is about the bumps?",
+        "init": {
+          "w": 1
+        }
+      },
+      {
+        "title": "More weight, more bumps, same μ",
+        "view": "micro",
+        "body": [
+          "If more weight presses the pin down, then more bumps touch, so there is more friction.",
+          "μ compares the two: μ = friction ÷ pressing-down force. Because friction grows in step with the pressing force, μ stays the same for the same pin and disc."
+        ],
+        "try": [
+          {
+            "label": "0.5 kg",
+            "set": {
+              "w": 0.5
+            }
+          },
+          {
+            "label": "1 kg",
+            "set": {
+              "w": 1
+            }
+          },
+          {
+            "label": "2 kg",
+            "set": {
+              "w": 2
+            }
+          }
+        ],
+        "q": "A pin has 4 N of friction when it is pressed down with 10 N. What is μ?",
+        "opts": [
+          "2.5",
+          "6",
+          "14",
+          "0.4"
+        ],
+        "ans": 3,
+        "hint": "Friction goes on top: 4 ÷ 10.",
+        "init": {
+          "w": 0.5
+        }
+      },
+      {
+        "title": "Zero the sensor first",
+        "view": "rig",
+        "body": [
+          "A sensor can read a force that is not there. If the empty arm reads 0.40 N, then every reading is 0.40 N too high.",
+          "Take the weight off, press Zero, and the empty reading becomes 0. Try it below."
+        ],
+        "try": [
+          {
+            "label": "Put on 1 kg",
+            "set": {
+              "w": 1
+            }
+          },
+          {
+            "label": "Take it off",
+            "set": {
+              "w": 0
+            }
+          },
+          {
+            "label": "Press Zero",
+            "set": {
+              "zeroed": true
+            }
+          }
+        ],
+        "q": "The empty arm reads 0.40 N. With a weight on, the sensor reads 3.50 N and has not been zeroed. What is the real friction?",
+        "opts": [
+          "0.40 N",
+          "3.10 N",
+          "3.50 N",
+          "3.90 N"
+        ],
+        "ans": 1,
+        "hint": "The sensor is 0.40 N too high, so take 0.40 N off the reading.",
+        "init": {
+          "w": 0,
+          "zeroed": false
+        }
+      }
+    ],
+    "B": [
+      {
+        "title": "Atoms are joined by springs",
+        "view": "micro",
+        "body": [
+          "A metal bar is made of atoms held together by bonds that act like tiny springs.",
+          "If the bar bends down in the middle, then the bonds along the bottom are pulled apart and the bonds along the top are squeezed. Add weights and watch."
+        ],
+        "try": [
+          {
+            "label": "No weight",
+            "set": {
+              "bw": 0
+            }
+          },
+          {
+            "label": "2 weights",
+            "set": {
+              "bw": 2
+            }
+          },
+          {
+            "label": "5 weights",
+            "set": {
+              "bw": 5
+            }
+          }
+        ],
+        "q": "The bar bends down in the middle. What happens to the bonds along the bottom edge?",
+        "opts": [
+          "Nothing happens to them.",
+          "They are pulled apart.",
+          "They are squeezed together."
+        ],
+        "ans": 1,
+        "hint": "Look at the orange bonds. The bottom edge is on the outside of the bend.",
+        "init": {
+          "bw": 3
+        }
+      },
+      {
+        "title": "Twice the load, twice the bend",
+        "view": "micro",
+        "body": [
+          "Each bond pulls back like a spring. If the load doubles, then every bond stretches twice as much, so the bend doubles. That is load = k × bend.",
+          "The lever on the rig makes the needle move 10 times as far as the bar bends, so you can read it."
+        ],
+        "try": [
+          {
+            "label": "1 weight",
+            "set": {
+              "bw": 1
+            }
+          },
+          {
+            "label": "2 weights",
+            "set": {
+              "bw": 2
+            }
+          },
+          {
+            "label": "4 weights",
+            "set": {
+              "bw": 4
+            }
+          }
+        ],
+        "q": "A 4 N load bends a bar 2 mm. How far will an 8 N load bend it?",
+        "opts": [
+          "1 mm",
+          "4 mm",
+          "2 mm",
+          "16 mm"
+        ],
+        "ans": 1,
+        "hint": "The load doubles, so the bend does too.",
+        "init": {
+          "bw": 1
+        }
+      },
+      {
+        "title": "Bonds can only stretch so far",
+        "view": "micro",
+        "body": [
+          "A spring goes back to its shape if you do not stretch it too far. Past that point, layers of atoms slide over each other and stay in the new place.",
+          "Try 7 weights, then take them off. If the bar stays bent, then every reading on it is wrong."
+        ],
+        "try": [
+          {
+            "label": "7 weights",
+            "set": {
+              "bw": 7
+            }
+          },
+          {
+            "label": "Take them off",
+            "set": {
+              "bw": 0
+            }
+          },
+          {
+            "label": "New bar",
+            "set": {
+              "bw": 0,
+              "bent": false
+            }
+          }
+        ],
+        "q": "You take every weight off, and the needle reads 2.5 mm instead of 0. What does that tell you?",
+        "opts": [
+          "The bar is working normally.",
+          "The bar needs more weights.",
+          "The bar is bent for good, so replace it."
+        ],
+        "ans": 2,
+        "hint": "With no load the needle should read 0. Look at the red atoms that did not move back.",
+        "init": {
+          "bw": 0
+        }
+      }
+    ],
+    "C": [
+      {
+        "title": "Two forces on the crate",
+        "view": "micro",
+        "body": [
+          "Two forces act on the crate: its weight pulls down (mass × 9.8) and the cable pulls up (tension). The sensor reads the tension.",
+          "If the crate is still, then the tension equals the weight."
+        ],
+        "try": [
+          {
+            "label": "20 kg",
+            "set": {
+              "m": 20
+            }
+          },
+          {
+            "label": "30 kg",
+            "set": {
+              "m": 30
+            }
+          },
+          {
+            "label": "40 kg",
+            "set": {
+              "m": 40
+            }
+          }
+        ],
+        "q": "A 20 kg crate hangs still. What does the sensor read?",
+        "opts": [
+          "0 N",
+          "196 N",
+          "20 N",
+          "392 N"
+        ],
+        "ans": 1,
+        "hint": "Tension equals weight, and weight = 20 × 9.8.",
+        "init": {
+          "m": 20,
+          "mo": "rest"
+        }
+      },
+      {
+        "title": "Speeding up going up",
+        "view": "micro",
+        "body": [
+          "If the crate speeds up going up, then the net force points up, so the cable must pull harder than the weight. Tension = weight + mass × acceleration.",
+          "Zoomed in, the cable's bonds stretch more when it pulls harder."
+        ],
+        "try": [
+          {
+            "label": "Hold still",
+            "set": {
+              "mo": "rest"
+            }
+          },
+          {
+            "label": "Speed up going up",
+            "set": {
+              "mo": "up"
+            }
+          }
+        ],
+        "q": "Compared with holding still, what does the sensor read while the crate speeds up going up?",
+        "opts": [
+          "More",
+          "The same",
+          "Less"
+        ],
+        "ans": 0,
+        "hint": "The net force must point up, so the cable pulls with more than the weight.",
+        "init": {
+          "m": 30,
+          "mo": "rest"
+        }
+      },
+      {
+        "title": "Slowing down, and steady speed",
+        "view": "micro",
+        "body": [
+          "If the crate slows down while going up, then the net force points down, so the tension is less than the weight.",
+          "If it moves at a steady speed, then there is no acceleration, so the tension equals the weight again."
+        ],
+        "try": [
+          {
+            "label": "Slow down going up",
+            "set": {
+              "mo": "slow"
+            }
+          },
+          {
+            "label": "Steady going up",
+            "set": {
+              "mo": "steady"
+            }
+          },
+          {
+            "label": "Hold still",
+            "set": {
+              "mo": "rest"
+            }
+          }
+        ],
+        "q": "A crate rises at a steady speed. Compared with holding still, the sensor reads",
+        "opts": [
+          "more",
+          "less",
+          "the same"
+        ],
+        "ans": 2,
+        "hint": "A steady speed means no acceleration, so the net force is zero.",
+        "init": {
+          "m": 30,
+          "mo": "rest"
+        }
+      }
+    ]
   }
 }

@@ -44,7 +44,7 @@ test("every string the code asks for is in the lab file, none is unused, and eve
   for (const c of ["fMass", "fFlip", "fMu", "fF", "bLever", "bFlip", "bK", "bDial", "hRest", "hSign", "hMa", "hMass", "hT", "num"]) assert.ok(U["cpHint_" + c], c);
   for (const f of E.HOIST_FORMS) assert.ok(U["cpHow_" + f], f);
   for (const [id, s] of Object.entries(lab.steps)) if (id !== "done") assert.ok(s.do && s.why && s.how, id);
-  assert.equal(lab.demo.length, 10);
+  assert.equal(lab.demo.length, 14);
 });
 test("no student string names the teacher, a tier, or a word above this course (stress, strain, modulus, elastic limit)", () => {
   const strings = flat([lab.title, lab.intro, lab.introSteps, lab.hook, lab.goal, lab.cards, lab.steps, lab.arrows, lab.demo, lab.quests.map((q) => [q.text, q.hint]),

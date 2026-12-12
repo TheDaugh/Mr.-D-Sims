@@ -670,3 +670,10 @@ Atom Bench's `atomG` and `CSS` are now exported for reuse. Ran: lab unit tests 1
 - Hub card in `physics/sims.js` (Forces block, after lab 6). Added to `tests/vlab-standard.e2e.js`, `tests/lock.e2e.js`, `tests/smoke.js`.
 - Ran: `physics/virtual-lab` unit tests 65 pass (new `testlab.test.js`, `testlab-room.test.js`; `room.test.js` and `scales-room.test.js` updated for the new art keys and host line), repo unit tests 500 pass, `physics/virtual-lab/test/testlab.e2e.js` all ok (full route, faults, locks, reload, codes, coach, calculator, QA bar, record, demo), `labs-display.e2e.js` all passed, `vlab-standard.e2e.js "physics 7"` all passed, `lock.e2e.js` all targets pass (with `PLAYWRIGHT_DIR=/opt/node-tools/node_modules/playwright`), `scales.e2e.js` all ok. Known, not from this change: `vlab-standard` fan-cart huddle-2 check fails; `atombench.e2e.js` fails only its `tools/bundle.mjs` step because `esbuild` is not installed here.
 - Not done: no paper practice sheet or teacher cue sheet yet; nobody new has walked the whole route (STANDARD lesson 10). Not on the site until merged to `main`.
+
+## 2026-12-12 Lab 7 (Materials Test Lab) revision
+- Demo is click-to-progress (Next, Enter or Space), follows the pointer, and Start stays locked until it has been watched once (`vlab:test-lab:demoSeen`). "Play by itself" slows to reading speed. Shared opt-in via `demoSteps` in `chemistry/virtual-lab/src/ui/{demo,app}.js`; other labs are unchanged.
+- Each rig opens with a 3-page station lesson (try-it buttons, one question per page, must be right to go on); logged as `tl_lesson` and kept in the record.
+- "Look inside" microscopic view per rig (bumps, bonds, cable). Eased animation: wobbling needle, turning disc, rising crate.
+- Student text rewritten as plain if/then sentences.
+- Checks run: unit 500 pass, physics/virtual-lab 64 pass, testlab.e2e all ok, vlab-standard (physics 7, chem 3) pass, labs-display pass. `tests/lock.e2e.js` fails for every virtual lab in this container, also with these changes stashed; smoke fails only on the three whiteboard pages (unload permissions policy).
