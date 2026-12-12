@@ -6,7 +6,7 @@ window.UNITS = [
     title: "Forces (Unit 3)",
     blurb: "Friction, inclines, connected objects and springs, in the order of the days. Take the level check to see what to study.",
     entries: [
-      { type: "lesson", icon: "📊", title: "Forces Level Check", href: "forces-level-check.html", blurb: "25 minutes of questions on friction, inclines, connected objects and springs that change with your answers. Pictures, small sims, choose-the-steps and find-the-mistake questions. Review what you missed, then try again to raise your level.",
+      { type: "lesson", icon: "📊", title: "Forces Level Check", href: "forces-level-check.html", blurb: "35 minutes, one sitting: questions on friction, inclines, connected objects and springs that change with your answers. Pictures, small sims, choose-the-steps and find-the-mistake questions. Review what you missed, then try again to raise your level.",
         tags: ["level check", "locked mode", "3.10 to 3.14"], teacher: [{ label: "Teacher view (#key)", href: "forces-level-check.html#key" }, { label: "Teacher page", href: "lessons/teacher.html" }] },
       { type: "sim", icon: "📦", title: "Friction Sandbox", href: "sandbox/friction-push.html", blurb: "Forces Day 3. Push a crate across a warehouse floor. Change the surface, the mass and the planet, grow the push and watch friction climb, break loose and drop on a live graph. Predict first, then three locked checkpoints (3 right in a row): how big is friction, read μ from a mystery crate, find the acceleration.", tags: ["Day 3", "sandbox", "predict first", "checkpoints", "locked mode"],
         teacher: [{ label: "Teacher key (#key)", href: "sandbox/friction-push.html#key" }] },
@@ -17,7 +17,9 @@ window.UNITS = [
       { type: "sim", icon: "🪝", title: "Spring Sandbox", href: "sandbox/spring-hang.html", blurb: "Forces Days 5 and 6. Hang masses on a spring beside a ruler. Swap springs, go to the Moon, ride an elevator, snap one past its elastic limit. Record settled stretches and graph force against stretch to find k. Predict the stretch first, then three locked checkpoints (3 right in a row): how hard does it pull, find a mystery spring's k, predict the stretch.", tags: ["Day 6", "sandbox", "predict first", "checkpoints", "locked mode"],
         teacher: [{ label: "Teacher key (#key)", href: "sandbox/spring-hang.html#key" }] },
       { type: "lab", icon: "⚖️", title: "Virtual Lab 6: Spring Scale Bench", href: "virtual-lab/index.html?lab=06-spring-scales", blurb: "Forces Day 6. One spring scale, four rigs: calibrate it, put it in the string of a moving cart, read the rods of the Hyatt walkway model in both designs, and read a hanging chain link by link. Three checks, one huddle.", tags: ["Forces Day 6", "virtual lab", "locked mode"],
-        teacher: [{ label: "Teacher key (#key)", href: "virtual-lab/index.html?lab=06-spring-scales#key" }] }
+        teacher: [{ label: "Teacher key (#key)", href: "virtual-lab/index.html?lab=06-spring-scales#key" }] },
+      { type: "lab", icon: "🔧", title: "Virtual Lab 7: Materials Test Lab", href: "virtual-lab/index.html?lab=07-test-lab", blurb: "The day after the Forces Level Check. You are the new tech: earn a sign-off from the lead of each test rig. Zero a friction tester and find μ, read a bend rig through its ×10 lever and catch a bar that stays bent, then predict a hoist's hook reading and find the lift that goes over its rating. Three sign-offs, no huddle.", tags: ["Forces", "virtual lab", "locked mode"],
+        teacher: [{ label: "Teacher key (#key)", href: "virtual-lab/index.html?lab=07-test-lab#key" }] }
     ]
   },
   {
