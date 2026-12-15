@@ -43,7 +43,7 @@ Before any lab reaches students, read the "Lessons from the first class to test 
 
 ## Ian's standing decisions (do not reopen)
 
-- One huddle code per day for every class (`MrD.codes.huddle()`). Never a local hash, never a `PREVIEW` flag, never a separate key page. `#key` is the teacher switch.
+- One huddle code per day for every class (`MrD.codes.huddle()`). Never a local hash, never a `PREVIEW` flag, never a separate key page. `#key` is the teacher switch, and on the live site it works only for a browser signed in at `/teacher-unlock` (Netlify env var `TEACHER_KEY`; `netlify/edge-functions/teacher-gate.js` strips `#key` for everyone else). Local servers and tests are not gated.
 - No tiers on the student page: no *extension*, *challenge*, *stars*, *optional*, no star symbol. Difficulty is hidden and moves with the student.
 - The unlock code for a locked student is always today's `MrD.codes.override()`, shown on both teacher pages beside the huddle codes. Never a per-lab PIN.
 - Every guided lesson and virtual lab runs in locked mode (`lock: true` in the lesson config; `shared/lock.js`).
