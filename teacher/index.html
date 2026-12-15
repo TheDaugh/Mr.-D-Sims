@@ -8,7 +8,17 @@
 :root{--bg:#f5f3ee;--panel:#fff;--ink:#1c2530;--muted:#566170;--line:#d8d3c6;--accent:#17607c;--ok:#23703f;--bad:#b83b24;--warn:#d99a00;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12181f;--panel:#1b232c;--ink:#e8edf2;--muted:#9aa7b5;--line:#2f3a46;--accent:#4fb0d3;--ok:#6fd093;--bad:#ff9c8a;--warn:#f0c040}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-.wrap{padding:16px clamp(12px,3vw,40px) 48px}
+.wrap{padding:16px clamp(12px,3vw,40px) 48px;display:grid;grid-template-columns:190px minmax(0,1fr);gap:8px 28px;align-items:start}
+.wrap>header{grid-column:1/-1}
+.side{position:sticky;top:56px;display:flex;flex-direction:column;gap:2px}
+.side a{display:block;padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600}
+.side a:hover,.side a:focus-visible{background:var(--line)}.side a[aria-current=true]{background:var(--accent);color:#fff}
+main section.panel{display:none}main section.panel.on-panel{display:block}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:14px}
+.tile{font:inherit;text-align:left;cursor:pointer;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tile:hover,.tile:focus-visible{border-color:var(--accent)}.tile .code{display:block;font-size:2.4rem;margin:2px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media(max-width:760px){.wrap{display:block}.side{position:static;flex-direction:row;flex-wrap:wrap;margin:0 0 12px}}
 h1{margin:6px 0 0}h2{margin:0 0 8px;font-size:1.15rem}a{color:var(--accent)}
 .sub{color:var(--muted);margin:4px 0 14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:14px}
@@ -31,69 +41,71 @@ tr.stuck td{background:rgba(184,59,36,.15)}tr.idle td{color:var(--muted)}tr.done
 </head>
 <body>
 <div class="wrap">
-  <a href="../index.html">← Mr. D's Sims</a>
-  <h1>Teacher</h1>
-  <p class="sub" id="now"></p>
-
-  <div class="grid">
+  <header><h1>Teacher</h1><p class="sub" id="now"></p></header>
+  <nav class="side" id="side" aria-label="Teacher sections">
+    <a href="#today">Today</a><a href="#lessons">Lessons and keys</a><a href="#students">Students</a><a href="#live">Live view</a><a href="#labs">Virtual labs</a><a href="#schedule">Bell schedule</a>
+  </nav>
+  <main>
+  <section class="panel" id="today">
+    <div class="tiles">
+      <button class="tile" id="hc" type="button"><span class="hint">Huddle 1 code, every class</span><span class="code"></span><span class="hint">Tap to show large</span></button>
+      <button class="tile" id="hc2" type="button"><span class="hint">Huddle 2 code (v3 lessons)</span><span class="code"></span><span class="hint">Tap to show large</span></button>
+      <button class="tile" id="ovb" type="button"><span class="hint">Unlock any locked student</span><span class="code" id="ov"></span><span class="hint">Tap to show large</span></button>
+    </div>
+    <p class="hint">Codes change at 7:00 AM each school day and can be read from then on. The unlock code frees any student on any lock: guided lessons in locked mode and every virtual lab's lock screen (three misses in a row, or "I need Mr. D").</p>
     <section class="card" id="status"><h2>Right now</h2><div id="status-body"></div></section>
-    <section class="card"><h2>Unlock any locked student</h2><div class="code" id="ov"></div>
-      <p class="hint">One code that frees any student on any lock: lessons in locked mode and every virtual lab's lock screen (three misses in a row, or "I need Mr. D"). It changes at 7:00 AM each school day, and you can read it from 7:00 AM on.</p></section>
+  </section>
+
+  <section class="panel" id="lessons">
+    <section class="card"><h2>Lessons and keys</h2>
+      <p class="hint"><b>Teacher view</b> is the student page with <code>#key</code>: every step open, answers marked, codes skipped, lock off. Absent students get the make-up key and copy it into their notes; they do not need to do the lesson at home.</p>
+      <div class="chips" id="lf" role="group" aria-label="Class"></div>
+      <div style="overflow-x:auto"><table id="keys"></table></div>
+      <h2 style="margin-top:18px">Other pages</h2>
+      <div style="overflow-x:auto"><table id="others"></table></div>
+    </section>
+  </section>
+
+  <section class="panel" id="students">
     <section class="card"><h2>Lock desk (one student's own code)</h2>
       <div class="row"><select id="ll" aria-label="Lesson"></select></div>
       <div class="row"><input id="ln" type="text" placeholder="Name as typed" aria-label="Student name" style="width:200px"><input id="lk" type="number" min="1" value="2" aria-label="Lock number" style="width:70px"><b class="code" id="lc"></b></div>
-      <p class="hint">The locked screen shows a name and a lock number. Every guided lesson and virtual lab locks during its own class's period (until the 42-minute mark Mon-Thu, the whole period Friday). Type the name exactly as the student typed it.</p></section>
-  </div>
-
-  <section class="card" style="margin-bottom:14px"><h2>Today's huddle code</h2>
-    <p><a href="#" id="hc" class="code" style="font-size:3rem;text-decoration:none"></a></p>
-    <p class="hint">Huddle 2 code (new v3 lessons only; huddle 1 and every older lesson use the code above):</p>
-    <p><a href="#" id="hc2" class="code" style="font-size:2rem;text-decoration:none"></a></p>
-    <p class="hint" id="gate-note"></p>
-    <table id="codes"></table>
+      <p class="hint">The locked screen shows a name and a lock number. Type the name exactly as the student typed it. To free anyone at once, use the unlock code under Today.</p></section>
+    <section class="card"><h2>Student IDs</h2>
+      <p class="hint">Paste your roster, one student per line: <code>Name, period</code> (or paste two spreadsheet columns). Each ID is made from the name and period with a secret that stays in this browser, so nobody can work an ID back to a name without it. Print the cards, hand them out, and grade by ID. <b>Download the backup</b> and keep it somewhere safe: without it you cannot read IDs back.</p>
+      <div class="row"><textarea id="ids-in" rows="5" style="width:min(420px,100%)" placeholder="Jane Smith, 3&#10;Sam Lee, 3" aria-label="Roster"></textarea></div>
+      <div class="row"><button class="p" id="ids-make" type="button">Add students</button><button id="ids-csv" type="button" disabled>Download CSV</button><button id="ids-print" type="button" disabled>Print ID cards</button><button id="ids-backup" type="button">Download backup</button><label class="hint">Restore backup <input id="ids-restore" type="file" accept="application/json"></label></div>
+      <p class="hint" id="ids-msg" role="status"></p>
+      <div style="overflow-x:auto"><table id="ids-out" hidden></table></div>
+      <div class="row"><input id="ids-q" type="text" placeholder="Look up an ID, e.g. K7Q-4M2" style="width:240px" aria-label="ID to look up"><button id="ids-find" type="button">Who is this?</button><span id="ids-who" class="hint"></span></div>
+    </section>
   </section>
 
-  <section class="card" style="margin-bottom:14px"><h2>Lessons, keys and make-up PDFs</h2>
-    <p class="hint">Student page, teacher view (the same page with <code>#key</code>: every tab open, answers marked), and the two PDFs for lessons built from a spec. Absent students get the make-up key and copy it into their notes; they do not need to do the lesson at home.</p>
-    <div style="overflow-x:auto"><table id="keys"></table></div>
+  <section class="panel" id="live">
+    <section class="card"><h2>Live view</h2>
+      <p class="hint">Shows where each student is in a guided lesson: step, level, answered, misses, times they left the page. It sees nothing outside the lesson page, and does not see virtual labs. It needs the small worker in <code>live/</code> deployed once (see <code>live/README.md</code>).</p>
+      <div class="row"><input id="lv-url" type="url" placeholder="https://your-worker.workers.dev" style="width:320px" aria-label="Worker address"><input id="lv-tok" type="password" placeholder="Teacher token" aria-label="Teacher token" style="width:200px"><select id="lv-les" aria-label="Lesson"></select><button class="p" id="lv-go" type="button">Watch</button><button id="lv-stop" type="button">Stop</button><span class="hint" id="lv-msg"></span></div>
+      <div style="overflow-x:auto"><table id="lv" hidden></table></div>
+    </section>
   </section>
 
-  <section class="card" style="margin-bottom:14px"><h2>Student IDs</h2>
-    <p class="hint">Paste your roster, one student per line: <code>Name, period</code> (or paste two spreadsheet columns). Each ID is made from the name and period with a secret that stays in this browser, so nobody can work an ID back to a name without it. Print the cards, hand them out, and grade by ID. <b>Download the backup</b> and keep it somewhere safe: without it you cannot read IDs back.</p>
-    <div class="row"><textarea id="ids-in" rows="5" style="width:min(420px,100%)" placeholder="Jane Smith, 3&#10;Sam Lee, 3" aria-label="Roster"></textarea></div>
-    <div class="row"><button class="p" id="ids-make" type="button">Add students</button><button id="ids-csv" type="button" disabled>Download CSV</button><button id="ids-print" type="button" disabled>Print ID cards</button><button id="ids-backup" type="button">Download backup</button><label class="hint">Restore backup <input id="ids-restore" type="file" accept="application/json"></label></div>
-    <p class="hint" id="ids-msg" role="status"></p>
-    <div style="overflow-x:auto"><table id="ids-out" hidden></table></div>
-    <div class="row"><input id="ids-q" type="text" placeholder="Look up an ID, e.g. K7Q-4M2" style="width:240px" aria-label="ID to look up"><button id="ids-find" type="button">Who is this?</button><span id="ids-who" class="hint"></span></div>
+  <section class="panel" id="labs">
+    <section class="card"><h2>Virtual labs</h2>
+      <table><tr><th>Lab</th><th>Open</th></tr>
+        <tr><td>Rutherford's Gold Foil (Manchester 1909 room, atom microscope)</td><td><a href="../chemistry/virtual-lab/index.html?lab=rutherford">Open</a> · <a href="../chemistry/virtual-lab/index.html?lab=rutherford&resume=0">fresh start</a></td></tr>
+        <tr><td>Heating Curves of Unknown Solids</td><td><a href="../chemistry/virtual-lab/index.html?lab=heating">Open</a></td></tr>
+        <tr><td>Unknown White Solids</td><td><a href="../chemistry/virtual-lab/index.html">Open</a></td></tr></table>
+      <p class="hint">Opened from here, a lab behaves as a student sees it, with the intro and pre-lab. Add <code>#key</code> for creative mode (skips the pre-lab, shows answers).</p>
+      <p>Each student's work is saved in their own browser, and they hand in a record file. Load those files on <a href="../chemistry/virtual-lab/teacher.html">Lab records</a> to see predictions, counts, attempts and CERs, and click a scale level for each part. Students type their ID at <a href="../portal/feedback.html">portal/feedback.html</a> to read the feedback.</p></section>
   </section>
 
-  <section class="card" style="margin-bottom:14px"><h2>Live view</h2>
-    <p class="hint">Shows where each student is in the lesson page: step, level, answered, misses, times they left the page. It sees nothing outside the lesson page. It needs the small worker in <code>live/</code> deployed once (see <code>live/README.md</code>).</p>
-    <div class="row"><input id="lv-url" type="url" placeholder="https://your-worker.workers.dev" style="width:320px" aria-label="Worker address"><input id="lv-tok" type="password" placeholder="Teacher token" aria-label="Teacher token" style="width:200px"><select id="lv-les" aria-label="Lesson"></select><button class="p" id="lv-go" type="button">Watch</button><button id="lv-stop" type="button">Stop</button><span class="hint" id="lv-msg"></span></div>
-    <div style="overflow-x:auto"><table id="lv" hidden></table></div>
+  <section class="panel" id="schedule">
+    <section class="card"><h2>Bell schedule</h2>
+      <table id="sched"></table>
+      <p class="hint">Edit <code>shared/bell.js</code> (the SCHEDULE block) to change a period. Mon to Thu guided notes end at the 42-minute mark and lessons lock until then. On Friday there is no early end: the lesson stays locked until the bell.</p>
+    </section>
   </section>
-
-  <section class="card" style="margin-bottom:14px"><h2>Virtual labs</h2>
-    <p class="hint">Open any lab to check it. The live view above does not see virtual labs: each student's work is saved in their own browser, and they hand in a record file. Load those files on the <a href="../chemistry/virtual-lab/teacher.html">virtual-lab teacher page</a> to see predictions, counts, attempts and CERs. They are saved there under each student's ID, you click a scale level for each part, and students type their ID at <a href="../portal/feedback.html">portal/feedback.html</a> to read the feedback.</p>
-    <table><tr><th>Lab</th><th>Open</th></tr>
-      <tr><td>Rutherford's Gold Foil (Manchester 1909 room, atom microscope)</td><td><a href="../chemistry/virtual-lab/index.html?lab=rutherford">Open</a> · <a href="../chemistry/virtual-lab/index.html?lab=rutherford&resume=0">fresh start</a></td></tr>
-      <tr><td>Heating Curves of Unknown Solids</td><td><a href="../chemistry/virtual-lab/index.html?lab=heating">Open</a></td></tr>
-      <tr><td>Unknown White Solids</td><td><a href="../chemistry/virtual-lab/index.html">Open</a></td></tr></table>
-    <p class="hint">Opened from here, a lab behaves as a student sees it, with the intro and pre-lab. The teacher build with the key (skips the pre-lab, shows answers) is <code>chemistry/virtual-lab/dist/teacher-key.html</code>, made by <code>node tools/bundle.mjs</code>; keep it off the student site.</p></section>
-
-  <section class="card" style="margin-bottom:14px"><h2>Bell schedule</h2>
-    <table id="sched"></table>
-    <p class="hint">Edit <code>shared/bell.js</code> (the SCHEDULE block) to change a period. Mon to Thu guided notes end at the 42-minute mark and lessons lock until then. On Friday there is no early end: the lesson stays locked until the bell.</p>
-  </section>
-
-  <section class="card"><h2>More</h2>
-    <p><a href="../portal/index.html">Review portal</a>: load a class's scores files to see standards by student, or hand the link to students.</p>
-    <p><a href="../physics/lessons/teacher.html">Physics teacher page</a> · <a href="../chemistry/teacher.html">Chemistry teacher page</a> · <a href="../calculus/teacher.html">Calculus teacher hub</a> · <a href="../stats/teacher.html">Statistics teacher page</a> · <a href="../stats/index.html">Statistics lesson page (student view)</a></p>
-    <p><a href="boards.html"><b>Whiteboards</b></a>: every lesson board for physics, chemistry and statistics in one place, by class and unit, with a button for each frame.</p>
-    <p><a href="../stats/whiteboard/index.html">Stats board</a>: the same kind of whiteboard for statistics. Shelves of word cards (a term, one plain sentence, pictures of examples and a non-example), density curves, normal-curve marks and shading, graph tools, and the lesson routines.</p>
-    <p><a href="../physics/whiteboard/index.html">Physics board</a>: a whiteboard for the Forces unit. Five shelves: free-body diagrams and force arrows, net force and motion maps, graphs (a vs F, a vs 1/m, friction, drag, Hooke), Newton’s laws cards and third-law pairs, and inclines, pulleys and springs. <a href="../physics/whiteboard/index.html#all">See every stencil at once.</a></p>
-    <p><a href="../chemistry/whiteboard/index.html">Chem board</a>: a whiteboard for direct-instruction notes. The stencils sit on shelves (electron configuration, atom pictures, periodic table, energy levels), and you can add a shelf per unit.</p>
-    <p class="hint">Add <code>#key</code> to any guided lesson's address to see exactly what students see, with every step open and the answers marked.</p></section>
+  </main>
 </div>
 <div id="cards-print" aria-hidden="true"></div>
 <div id="fs" hidden><div id="fsc"></div><div id="fsd" class="hint"></div><button id="fsx" type="button">Close</button></div>
@@ -102,6 +114,7 @@ tr.stuck td{background:rgba(184,59,36,.15)}tr.idle td{color:var(--muted)}tr.done
 <script src="../shared/codes.js"></script>
 <script src="../shared/lessons.js"></script>
 <script src="../shared/ids.js"></script>
+<script src="../shared/teachernav.js"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)},B=MrD.bell,L=MrD.lessons,COURSE={physics:"physics",chem:"chem",calc:"calc",stats:"stats"};
@@ -116,15 +129,12 @@ tr.stuck td{background:rgba(184,59,36,.15)}tr.idle td{color:var(--muted)}tr.done
       return "<tr><td>"+cname[c]+"</td><td>"+(s?'<span class="on">in session</span>, '+(k.friday?"locked until the bell "+B.fmtTime(s.end):k.canEnd?"notes end now":"notes end "+B.fmtTime(s.endMark)):'<span class="off">not in session</span>')+"</td></tr>";
     }).join("");
     $("status-body").innerHTML="<table>"+rows+"</table><p class=\"hint\">"+(B.gatesOn()?"Huddle codes are being asked for now (weekdays 7:00 AM to 3:00 PM).":"Huddle codes are off now: students finishing at home are never stopped for a code.")+"</p>";
-    $("ov").textContent=MrD.codes.override();
-    var hc=MrD.codes.huddle();$("hc").textContent=hc;var hc2=MrD.codes.huddle2();$("hc2").textContent=hc2;$("hc2").onclick=function(e){e.preventDefault();$("fsc").textContent=hc2;$("fsd").textContent="Huddle 2 code · v3 lessons";$("fs").hidden=false};
-    $("gate-note").textContent="One code for every class, course and lesson. It changes at 7:00 AM and is readable from then on. Tap it to show it large for the board.";
-    $("hc").onclick=function(e){e.preventDefault();$("fsc").textContent=hc;$("fsd").textContent="Huddle code · all classes";$("fs").hidden=false};
-    $("codes").innerHTML="<tr><th>Lesson</th><th>Teacher view</th></tr>"+L.map(function(l){
-      return "<tr><td>"+esc(cname[l.course])+": "+esc(l.title)+'</td><td><a href="../'+l.href+'#key">#key view</a>'+(l.teacher?' · <a href="../'+l.teacher+'">teacher page</a>':'')+'</td></tr>';
-    }).join("")+[["Physics: Forces Level Check","physics/forces-level-check.html#key"],["Physics: Forces Day 5 Spring Test Trailer","physics/springs-trailer.html#key"],["Chem: Unit 4 Day 1 Trailer","chemistry/unit-4-bonding/element-trailer.html#key"],["Chem: Unit 4 Day 8 Trailer","chemistry/unit-4-bonding/naming-trailer.html#key"],["Chem: Unit 4 Day 1 Trends Lab","chemistry/unit-4-bonding/trends-explorer.html#key"]].map(function(x){return "<tr><td>"+x[0]+'</td><td><a href="../'+x[1]+'">#key view</a></td></tr>'}).join("");
+    var big=function(id,code,label){$(id).onclick=function(){$("fsc").textContent=code;$("fsd").textContent=label;$("fs").hidden=false}};
+    var hc=MrD.codes.huddle(),hc2=MrD.codes.huddle2(),ov=MrD.codes.override();
+    $("hc").querySelector(".code").textContent=hc;$("hc2").querySelector(".code").textContent=hc2;$("ov").textContent=ov;
+    big("hc",hc,"Huddle 1 code · all classes");big("hc2",hc2,"Huddle 2 code · v3 lessons");big("ovb",ov,"Unlock any locked student");
   }
-  $("fsx").onclick=function(){$("fs").hidden=true};
+  $("fsx").onclick=function(){$("fs").hidden=true};addEventListener("keydown",function(e){if(e.key==="Escape")$("fs").hidden=true});
   paint();setInterval(paint,30000);
 
   /* lock desk */
@@ -140,6 +150,13 @@ tr.stuck td{background:rgba(184,59,36,.15)}tr.idle td{color:var(--muted)}tr.done
     function f(list){return list.map(function(p){return p[0]+" to "+p[1]}).join(", ")}
     rows+="<tr><td>"+esc(s.label)+"</td><td>"+f(s.weekday)+" (notes end "+s.weekday.map(function(p){var m=+p[0].slice(0,2)*60+ +p[0].slice(3)+B.CFG.endMinute;return B.fmtTime(new Date(2000,0,1,0,m))}).join(", ")+")</td><td>"+f(s.friday)+" (to the bell)</td></tr>"});
   $("sched").innerHTML=rows;
+
+  /* sections: one panel at a time, chosen by the address (#today, #lessons, ...) */
+  var names=["today","lessons","students","live","labs","schedule"];
+  function route(){var h=location.hash.slice(1);if(names.indexOf(h)<0)h="today";
+    names.forEach(function(n){$(n).classList.toggle("on-panel",n===h)});
+    [].forEach.call($("side").children,function(a){a.setAttribute("aria-current",a.getAttribute("href")==="#"+h)})}
+  addEventListener("hashchange",route);route();
 
   /* live view */
   var store=null,timer=0;
@@ -166,11 +183,18 @@ tr.stuck td{background:rgba(184,59,36,.15)}tr.idle td{color:var(--muted)}tr.done
 (function(){
   var $=function(i){return document.getElementById(i)},L=MrD.lessons||[],ID=MrD.ids;
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-  /* lessons and keys */
-  $("keys").innerHTML="<tr><th>Lesson</th><th>Student</th><th>Teacher view</th><th>Make-up key</th><th>Teacher key</th></tr>"+L.map(function(l){
-    var pdf=l.spec?'<a href="../keys/'+l.course+'/'+l.id+'-makeup.pdf">PDF</a>':'<span class="hint">no spec</span>',tk=l.spec?'<a href="../keys/'+l.course+'/'+l.id+'-teacher.pdf">PDF</a>':'<span class="hint">no spec</span>';
-    return "<tr><td>"+esc(l.title)+' <span class="hint">'+esc(l.unit||"")+'</span></td><td><a href="../'+l.href+'">Open</a></td><td><a href="../'+l.href+'#key">#key</a></td><td>'+pdf+"</td><td>"+tk+"</td></tr>";
-  }).join("");
+  /* lessons and keys: one table, filtered by class */
+  var CN={physics:"Physics",chem:"Chemistry",calc:"Calculus",stats:"Statistics"},shown="all";
+  function lessons(){
+    $("keys").innerHTML="<tr><th>Lesson</th><th>Student page</th><th>Teacher view</th><th>Teacher page</th><th>Make-up key</th><th>Teacher key</th></tr>"+L.filter(function(l){return shown==="all"||l.course===shown}).map(function(l){
+      var pdf=l.spec?'<a href="../keys/'+l.course+'/'+l.id+'-makeup.pdf">PDF</a>':'<span class="hint">no spec</span>',tk=l.spec?'<a href="../keys/'+l.course+'/'+l.id+'-teacher.pdf">PDF</a>':'<span class="hint">no spec</span>';
+      return "<tr><td>"+esc(l.title)+' <span class="hint">'+esc(CN[l.course]||l.course)+(l.unit?" · "+esc(l.unit):"")+'</span></td><td><a href="../'+l.href+'">Open</a></td><td><a href="../'+l.href+'#key">#key</a></td><td>'+(l.teacher?'<a href="../'+l.teacher+'">Open</a>':"")+"</td><td>"+pdf+"</td><td>"+tk+"</td></tr>";
+    }).join("");
+  }
+  var chips=[["all","All"]].concat(Object.keys(CN).map(function(c){return[c,CN[c]]}));
+  chips.forEach(function(c){var b=document.createElement("button");b.type="button";b.textContent=c[1];b.setAttribute("aria-pressed",c[0]==="all");b.onclick=function(){shown=c[0];[].forEach.call($("lf").children,function(x){x.setAttribute("aria-pressed",x===b)});lessons()};$("lf").appendChild(b)});
+  lessons();
+  $("others").innerHTML="<tr><th>Page</th><th>Teacher view</th></tr>"+[["Physics: Forces Level Check","physics/forces-level-check.html"],["Physics: Forces Day 5 Spring Test Trailer","physics/springs-trailer.html"],["Chem: Unit 4 Day 1 Trailer","chemistry/unit-4-bonding/element-trailer.html"],["Chem: Unit 4 Day 8 Trailer","chemistry/unit-4-bonding/naming-trailer.html"],["Chem: Unit 4 Day 1 Trends Lab","chemistry/unit-4-bonding/trends-explorer.html"]].map(function(x){return"<tr><td>"+x[0]+'</td><td><a href="../'+x[1]+'#key">#key</a></td></tr>'}).join("");
   /* student ids */
   var table=[];
   function show(){

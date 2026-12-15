@@ -12,7 +12,7 @@ Open `index.html` for the front page. It links to `physics/`, `chemistry/`, `cal
 | `shared/` | Code every lesson and lab uses: the school clock (`bell.js`), daily codes (`codes.js`), student IDs, locked mode (`lock.js`), printable notes, the one teacher bar, the live view client, the student score profile, the course hub, and the lesson registry (`lessons.js`). |
 | `shared/virtual-lab/` | What every virtual lab shares (engine, stage, huddle clock, checkpoints) and `STANDARD.md`, the rules a lab follows. |
 | `shared/whiteboard/` | The bundled whiteboard behind the chem and stats boards (see Class boards). |
-| `teacher/` | `teacher/index.html`: today's codes, the unlock-any-student code, lock desk, bell schedule, live view, Student IDs, and a link to every lesson's `#key` view and key PDFs. |
+| `teacher/` | `teacher/index.html`: one hub with sections (Today's codes, Lessons and keys, Students, Live view, Virtual labs, Bell schedule). Every teacher page shows the same top bar from `shared/teachernav.js`. |
 | `portal/` | `portal/index.html`: the standards-based review portal. It reads students' scores and gives personalized practice. |
 | `templates/` | A runnable template lesson for each course. Every new guided lesson starts here. |
 | `tools/` | `new-lesson.mjs` (start a lesson from a template), `build-keys.mjs` (spec to PDF keys, needs `pdflatex`), `check-lessons.mjs` (standard conformance), `build-toolkit.mjs`, and `whiteboard/` (the board build). |
@@ -89,7 +89,7 @@ Unit 3 follows the UbD schedule in the unit's Stage 1 file (25 numbered slots, w
 
 ### Teacher switch and locked mode
 
-Every guided lesson and virtual lab uses the same teacher switch: add `#key` to its address. You see the real student page with every step open, the correct answers marked, huddle codes skipped, locked mode off and a teacher bar with today's codes. There is no separate key page to rebuild. `chemistry/teacher.html` has the chemistry codes, lock desk and stamp checker.
+Every guided lesson and virtual lab uses the same teacher switch: add `#key` to its address. You see the real student page with every step open, the correct answers marked, huddle codes skipped, locked mode off and a teacher bar with today's codes. There is no separate key page to rebuild. On the live site `#key` works only after you sign in once per browser at `/teacher-unlock` with the passphrase in the Netlify environment variable `TEACHER_KEY` (scope must include Functions); for anyone else `netlify/edge-functions/teacher-gate.js` strips it from the address before the page runs. Local servers are not gated. `chemistry/teacher.html` has the chemistry codes, lock desk and stamp checker.
 
 `shared/lock.js` is the locked mode. Every guided lesson and virtual lab uses it, and template-built lessons turn it on by default. Fullscreen, every exit logged, a lock from the second exit that needs a per-student code, and a code after closing the page. It runs only during the course's period, until the 42-minute mark Monday to Thursday and the whole period on Friday. The lock desk (in `#key` and on `teacher/index.html`) shows one **unlock-any-student** code (`MrD.codes.override()`) that frees every locked student, so you are never locked out. It deters. It cannot stop a Chromebook from opening a tab, so real enforcement stays with the school's Chromebook management.
 

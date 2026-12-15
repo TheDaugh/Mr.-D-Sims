@@ -2,6 +2,11 @@
 
 Update this at the end of every session. Newest entry first.
 
+## 2026-12-15: `#key` gated to the teacher, teacher hub reorganized (branch `claude/key-gate-teacher-hub`)
+- `netlify/edge-functions/teacher-gate.js`: on the live site, anyone not signed in at `/teacher-unlock` (passphrase = Netlify env var `TEACHER_KEY`, scope includes Functions) gets a script first in `<head>` that removes any hash part containing "key" or "preview". No env var set means `#key` is off for everyone. Local servers and tests are untouched. Test: `tests/unit/teacher-gate.test.js`.
+- `teacher/index.html` is now one hub with a side menu (Today, Lessons and keys, Students, Live view, Virtual labs, Bell schedule); the two duplicate lesson tables are one, filtered by class. `shared/teachernav.js` puts the same top bar on every teacher page (hub, boards, four course pages, lab records).
+- Not done: teacher pages and the key PDFs under `keys/` are still public URLs, and answers still ship inside the student page scripts. Codes are computed in public JS (`shared/codes.js`).
+
 ## 2026-12-10: Unit 4 quizzes, review and test (branch `calc-4-4-to-4-7-visual-tutorials`, same PR as 4.4 to 4.7)
 
 Ian asked for quizzes for each related group of lessons, a review and a test at the end ("maybe 2 quizzes + 1 review + test"). Four self-paced pages in `calculus/unit-4-contextual-applications/`, all built on `LK.assessment` with the lessons' own skill generators (no new question bank): `unit-4-quiz-1` (4.1 to 4.3, 15 problems, next goes to 4.4 Part 1), `unit-4-quiz-2` (4.4 to 4.7, 16 problems, 2 per lesson part, next goes to the review), `unit-4-review` (all 11 lessons, two hinted problems each, not scored, next goes to the test) and `unit-4-test` (all 11, 22 problems, 2 per lesson part, next goes back to the calculus hub). Quizzes and test: one try each, no hints, band 3, pass mark 85% (13 of 15, 14 of 16, 19 of 22), next link only on a pass, retake draws different skills and numbers, scores recorded with `MrD.profile.record`, locked mode on.
