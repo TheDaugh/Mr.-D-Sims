@@ -26,6 +26,13 @@ Not on `main` until Ian merges. Direct URLs after merge: `/calculus/unit-4-conte
 - Fix found on the way: closing the page in the 1.6 s after the bend sim's last task reopened onto a crash; the sim now finishes instead.
 - Known, not changed: the 4.3-4.4 "make the scatterplot" sim has the same pattern (`order[ST.k]` after the last task).
 
+## 2026-12-15: Level Check rubric and progress panel (branch `stats-level-rubric`)
+
+- Rubric, 10 points per check (`portal/level-rubric.js`, tested in `tests/unit/level-rubric.test.js`): Completion 0-3 (finished, retested the misses), Growth 0-3 (retest gain; a first try already at 210 earns full marks), Achievement 0-4 (final level against the student's own goal level, default On target; only an unfinished check scores 0). Totals: 9-10 Exceeds, 7-8 Meets, 5-6 Approaching, 0-4 Beginning. The written rubric is a doc in the project ("Level Check Rubric (Stats, Unit 4)").
+- Level checks now save their scaled scores in the profile record (`rec.lv`: score, first try, level, counts, per-target scores); `MrD.profile.clean()` used to drop them. Records made before this carry no `lv`: the portal's "Use the scores saved on this device" fills them in from the check's own `lv:history` on that laptop.
+- Portal: a "Level checks" panel (class table by check with score, level, first try, gain, rubric total and parts; per-student goal select kept in `mrd.lvgoals` on the teacher's computer; per-student chart against the 210 line and the lowest targets of the latest check). Level-check records no longer feed the standards tally (adaptive, so first-try share means nothing there).
+- Checked: unit tests 507 pass, strict lessons 0 errors, lock e2e stats pass, browser runs of the portal (class and student views, old-record backfill, export keeps `lv`) and a real check writing `lv`.
+
 ## 2026-12-10: Level Checks for 4.4-4.6 and the whole of Unit 4 (branch `stats-level-4-4-unit`)
 
 - Two new checks on the `level.js` engine (check, review, retest, level and change): `level-4-4-4-6.html` (5 targets x 4 = 20 questions, for Fri Dec 11) and `level-unit-4.html` (7 targets x 3 = 21, for Mon Dec 14). "Full unit" is taken as 4.1-4.6; the repo has no 4.7 content.

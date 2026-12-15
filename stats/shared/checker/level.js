@@ -278,7 +278,8 @@ export function run(LV) {
     if (KEY || !ST.resp.length) return;
     try {
       MrD.profile.record({ course: COURSE, lesson: LV.id, title: LV.title, first: ST.id, period: ST.period, day: MrD.bell.dayKey(),
-        score: scale(t), level: levelOf(t), targets: Object.fromEntries(LV.targets.map(tg => [tg.id, scale(thetaB(tg.id))])), attempt: ST.attempt,
+        lv: { score: scale(t), level: levelOf(t), first: ST.first ? ST.first.score : scale(t), attempt: ST.attempt, answered: ST.resp.length, of: LEN, missed: ST.slots.length, retested: ST.slots.filter(x => x.tries).length,
+          targets: Object.fromEntries(LV.targets.map(tg => [tg.id, scale(thetaB(tg.id))])) },
         items: ST.resp.map(r => ({ skill: r.target, title: r.type, band: r.band, firstTry: true, ok: r.ok }))
           .concat(ST.slots.filter(x => x.tries).map(x => ({ skill: x.target, title: x.type, band: x.band, firstTry: false, ok: x.last.ok }))) });
     } catch (e) { }
