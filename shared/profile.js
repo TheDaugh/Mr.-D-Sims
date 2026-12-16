@@ -25,8 +25,13 @@
     var items = (r.items || []).map(function (x) {
       return { skill: String(x.skill), title: x.title ? String(x.title) : undefined, band: x.band == null ? null : +x.band, firstTry: !!x.firstTry, ok: !!x.ok };
     });
-    return { course: String(r.course), lesson: String(r.lesson), title: String(r.title || r.lesson), first: String(r.first || ""), period: String(r.period || ""),
+    var out = { course: String(r.course), lesson: String(r.lesson), title: String(r.title || r.lesson), first: String(r.first || ""), period: String(r.period || ""),
       day: String(r.day), reached: r.reached | 0, of: r.of | 0, items: items, source: r.source || "lesson", saved: Date.now() };
+    if (r.lv) {    // a level check's scaled scores: numbers and a level word only, so the portal can show progress
+      var t = {}; Object.keys(r.lv.targets || {}).forEach(function (k) { t[k] = +r.lv.targets[k]; });
+      out.lv = { score: +r.lv.score, first: +r.lv.first, level: String(r.lv.level), attempt: r.lv.attempt | 0, answered: r.lv.answered | 0, of: r.lv.of | 0, missed: r.lv.missed | 0, retested: r.lv.retested | 0, targets: t };
+    }
+    return out;
   }
 
   MrD.profile = {
