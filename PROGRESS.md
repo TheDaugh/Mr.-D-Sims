@@ -2,6 +2,12 @@
 
 Update this at the end of every session. Newest entry first.
 
+## 2026-12-17: Unit 5 Day 2 practice sandbox (branch `claude/unit5-day01-momentum`)
+
+- Ian: practice days are application, funny and sandboxy, nothing like running someone over, answer not obvious. Built `physics/sandbox/momentum-gate.html` (single file, no network): a Warm-up tab (match a target momentum with mass, speed and direction) and The Gate tab (silly things fired from a left cannon, +, or a right cannon, -, at a foam gate that opens for a momentum window; four quests; prediction before each quest shot; shot table). `#key` adds a Key button with sample solutions. `window.__sim` for tests.
+- Shortcuts: no lock mode, checkpoints or huddle clock (it is a sandbox like the other three in `physics/sandbox/`, but unlike them has no `-model.js` or `-checkpoints.js`); not linked from the hub or teacher page; flight is slowed for the screen and says so in the key.
+- Checks: Playwright run of all four quests by solution (all open the gate), no page errors, screenshots of warm-up, gate, hit and flight. Not run: repo unit tests for this page, lock e2e, smoke.
+
 ## 2026-12-17: Unit 5 (Momentum and Energy) Day 1 (branch `claude/unit5-day01-momentum`)
 
 - Ian is building Unit 5 day by day from the learning targets (UbD slots dropped), a practice day after every notes day. Plan is in project memory, not in the repo. Day 1 = momentum (ME1).

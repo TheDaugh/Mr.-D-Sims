@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Squish Gate: a momentum sandbox · Mr. D's Sims</title>
+<meta name="description" content="Fire silly things at a foam gate that only opens for the right momentum. A one-minute warm-up (match a momentum number), then the gate: pick the thing, pick the speed, pick the side.">
+<style>
+:root{--bg:#0f1720;--panel:#17222e;--panel2:#1d2b39;--ink:#eaf0f6;--muted:#9fb0c1;--line:#2c3e50;--go:#2fae6b;--accent:#4f8cff;--gold:#f2b84b;--bad:#ff8a73;--ok:#59d596}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%}
+button,select,input{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex:none}
+header h1{font-size:1.05rem;margin:0}
+.sp{flex:1}
+.tab,.hbtn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 14px;cursor:pointer}
+.tab[aria-pressed=true],.hbtn[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
+#main{flex:1;display:flex;min-height:0}
+#stagewrap{position:relative;flex:1;min-width:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#side{width:300px;flex:none;background:var(--panel);border-left:1px solid var(--line);padding:10px 14px;overflow:auto}
+#side h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:12px 0 4px}
+#side h2:first-child{margin-top:2px}
+.row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;margin:3px 0}
+.row output{font-variant-numeric:tabular-nums;color:var(--gold);text-align:right}
+.row input[type=range]{grid-column:1/3;width:100%;accent-color:var(--accent);height:22px;margin:2px 0}
+select,input[type=number]{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:100%}
+.num{display:flex;gap:8px;align-items:center}
+.num input{width:6.5em}
+#bar{display:flex;gap:8px;padding:9px 12px;background:var(--panel);border-top:1px solid var(--line);flex:none;flex-wrap:wrap;justify-content:center}
+.big{min-height:46px;min-width:112px;padding:6px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:600}
+.big:hover{border-color:var(--accent)}
+.big.go{background:var(--go);border-color:var(--go);color:#06220f}
+.big:disabled{opacity:.4;cursor:not-allowed}
+.float{position:absolute;background:rgba(18,28,38,.94);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.4)}
+#quest{left:12px;top:12px;width:min(330px,60%)}
+#quest h3{margin:0 0 4px;font-size:.95rem}
+#quest p{margin:2px 0}
+#quest .opts{display:flex;gap:8px;margin-top:6px}
+.small{font-size:.85rem;color:var(--muted)}
+.opt{padding:5px 12px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);cursor:pointer}
+.opt[aria-pressed=true]{background:var(--gold);color:#2b1c00;border-color:var(--gold)}
+#tablePanel{right:12px;bottom:12px;width:min(520px,calc(100% - 24px));max-height:44%;overflow:auto}
+#tablePanel table{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}
+#tablePanel th,#tablePanel td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;white-space:nowrap}
+#tablePanel th{color:var(--muted)}
+td.ok{color:var(--ok)} td.no{color:var(--bad)}
+#keyPanel{left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 24px));font-size:.9rem;z-index:5}
+[hidden]{display:none!important}
+#toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:8px 16px;border-radius:99px;background:rgba(18,28,38,.95);border:1px solid var(--line);font-weight:600}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>The Squish Gate</h1>
+    <button class="tab" id="tabWarm" aria-pressed="true">Warm-up</button>
+    <button class="tab" id="tabGate" aria-pressed="false">The gate</button>
+    <span class="sp"></span>
+    <button class="hbtn" id="btnTable" aria-pressed="false" title="Shot table (T)">📋 Shots</button>
+    <button class="hbtn" id="btnSnd" aria-pressed="true" title="Sound (M)">🔊</button>
+  </header>
+  <div id="main">
+    <div id="stagewrap">
+      <canvas id="cv"></canvas>
+      <div class="float" id="quest" hidden></div>
+      <div id="toast" hidden></div>
+      <div class="float" id="tablePanel" hidden>
+        <table aria-label="Shots"><thead><tr><th>#</th><th>Thing</th><th>Side</th><th>m (kg)</th><th>v (m/s)</th><th>p (kg·m/s)</th><th>Gate said</th></tr></thead><tbody id="tbody"></tbody></table>
+        <p class="small" id="tableNote">The gate reads p = m v with a sign: the left cannon is +, the right cannon is −.</p>
+      </div>
+      <div class="float" id="keyPanel" hidden></div>
+    </div>
+    <aside id="side">
+      <h2>Thing</h2>
+      <select id="selThing" aria-label="Thing to fire"></select>
+      <h2 id="hMass">Mass</h2>
+      <div class="row"><label for="rMass">Mass</label><output id="oMass"></output><input type="range" id="rMass" min="0" max="100" value="50"></div>
+      <h2>Speed</h2>
+      <div class="num"><input type="number" id="nSpeed" min="0" max="100" step="0.1" value="10" aria-label="Speed in metres per second"> <span>m/s</span></div>
+      <div class="row"><label for="rSpeed">Slide it</label><span></span><input type="range" id="rSpeed" min="0" max="100" step="0.5" value="10"></div>
+      <div id="warmOnly">
+        <h2>Direction</h2>
+        <div class="num"><button class="big" id="bDir" style="min-width:0;flex:1">→ right (+)</button></div>
+        <h2>Quick changes</h2>
+        <div class="num"><button class="big" id="bDm" style="min-width:0;flex:1">mass × 2</button><button class="big" id="bDv" style="min-width:0;flex:1">speed × 2</button></div>
+      </div>
+    </aside>
+  </div>
+  <div id="bar">
+    <button class="big go" id="bFireL">Fire left cannon (+)</button>
+    <button class="big go" id="bFireR">Fire right cannon (−)</button>
+    <button class="big" id="bQuest">Quests</button>
+    <button class="big" id="bNew">New target</button>
+    <button class="big" id="bReset">Reset</button>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var KEY = /key/.test(location.hash);
+  function $(id) { return document.getElementById(id); }
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function fmt(x) { var a = Math.abs(x); return a >= 100 ? String(Math.round(x)) : a >= 10 ? x.toFixed(1).replace(/\.0$/, "") : x.toFixed(2).replace(/0$/, "").replace(/\.$/, ""); }
+  function sgn(x) { return (x >= 0 ? "+" : "−") + fmt(Math.abs(x)); }
+
+  /* ---------- the things ---------- */
+  var THINGS = [
+    { id: "duck", name: "Rubber duck", m: 0.10, e: "🦆", min: 0.05, max: 0.2 },
+    { id: "pie", name: "Cream pie", m: 0.50, e: "🥧", min: 0.3, max: 1 },
+    { id: "trex", name: "Inflatable T. rex", m: 0.80, e: "🦖", min: 0.4, max: 1.5 },
+    { id: "melon", name: "Watermelon", m: 6.0, e: "🍉", min: 3, max: 12 },
+    { id: "bowl", name: "Bowling ball", m: 7.0, e: "🎳", min: 3, max: 8 },
+    { id: "couch", name: "Couch", m: 60, e: "🛋️", min: 30, max: 120 },
+    { id: "fridge", name: "Refrigerator", m: 90, e: "🧊", min: 60, max: 150 },
+    { id: "piano", name: "Grand piano", m: 300, e: "🎹", min: 200, max: 450 }
+  ];
+  /* the mass slider runs between the thing's own lightest and heaviest version, in 0.1 steps of its range */
+  function thing() { return THINGS[+$("selThing").value]; }
+  THINGS.forEach(function (t, i) { var o = document.createElement("option"); o.value = i; o.textContent = t.e + "  " + t.name; $("selThing").appendChild(o); });
+  var mass = THINGS[0].m;
+
+  var mode = "warm", sound = true, shots = [], shotN = 0, fly = null, fx = [], toastT = 0, shake = 0, squish = 0, mouth = "meh", hat = 0, bubble = null, dirR = false;
+  var quests = [
+    { id: "q1", title: "Door 1", text: "The gate opens for a momentum of +20 kg·m/s (give or take 2). Any thing, any speed.", side: "L", target: 20, tol: 2 },
+    { id: "q2", title: "Door 2: slow cannon", text: "This cannon only goes up to 10 m/s. The gate wants +300 (give or take 30).", side: "L", target: 300, tol: 30, vmax: 10 },
+    { id: "q3", title: "Back door", text: "The back door opens for −12 (give or take 1.5). Which cannon can do that?", side: "R", target: -12, tol: 1.5 },
+    { id: "q4", title: "Tie the duck", text: "A rubber duck at 100 m/s hit the gate. Hit it with a watermelon so the gate feels the same momentum (give or take 0.6).", side: "L", target: 10, tol: 0.6, only: "melon" }
+  ];
+  var qi = 0, qdone = {}, predicted = null;
+  var warm = { target: 0, ok: false };
+  function newTarget() {
+    var opts = [6, 12, 15, 24, 30, 36, 45, 60, 90, 120, 150], s = Math.random() < 0.35 ? -1 : 1;
+    warm.target = s * opts[Math.floor(Math.random() * opts.length)]; warm.ok = false;
+  }
+  newTarget();
+
+  function curV() { return +$("nSpeed").value; }
+  function rng() { var t = thing(); return mode === "warm" ? { min: 0.05, max: 400 } : t; }
+  function setMass(m) { mass = m; var t = rng(), u = Math.log(m / t.min) / Math.log(t.max / t.min); $("rMass").value = Math.round(clamp(u, 0, 1) * 100); label(); }
+  function label() { $("oMass").textContent = fmt(mass) + " kg"; }
+  function onThing() { var t = thing(); setMass(t.m); }
+  $("selThing").addEventListener("change", onThing);
+  $("rMass").addEventListener("input", function () { var t = rng(); mass = t.min * Math.pow(t.max / t.min, +$("rMass").value / 100); mass = +mass.toPrecision(2); label(); });
+  $("rSpeed").addEventListener("input", function () { $("nSpeed").value = $("rSpeed").value; });
+  $("nSpeed").addEventListener("input", function () { var v = clamp(+$("nSpeed").value || 0, 0, vmax()); $("rSpeed").value = v; });
+  function vmax() { return mode === "gate" && quest() && quest().vmax ? quest().vmax : 100; }
+  function quest() { return qi >= 0 ? quests[qi] : null; }
+  function setSpeedLimit() { var m = vmax(); $("rSpeed").max = m; $("nSpeed").max = m; if (+$("nSpeed").value > m) { $("nSpeed").value = m; $("rSpeed").value = m; } }
+  $("bDir").addEventListener("click", function () { dirR = !dirR; $("bDir").textContent = dirR ? "← left (−)" : "→ right (+)"; });
+  $("bDm").addEventListener("click", function () { mass = +(mass * 2).toPrecision(3); var t = rng(); label(); var u = Math.log(mass / t.min) / Math.log(t.max / t.min); $("rMass").value = Math.round(clamp(u, 0, 1) * 100); });
+  $("bDv").addEventListener("click", function () { var v = clamp(curV() * 2, 0, 100); $("nSpeed").value = v; $("rSpeed").value = v; });
+
+  /* ---------- sound ---------- */
+  var AC = null;
+  function snd(fn) { if (!sound) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); fn(AC, AC.currentTime); } catch (e) { } }
+  function tone(c, t, f, d, ty, v, f2) { var o = c.createOscillator(), g = c.createGain(); o.type = ty || "sine"; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.2, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.05); }
+  function noise(c, t, d, v) { var n = c.sampleRate * d, b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0), i; for (i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n); var s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = v; s.connect(g); g.connect(c.destination); s.start(t); }
+  function sBoom() { snd(function (c, t) { tone(c, t, 160, 0.25, "sine", 0.4, 50); noise(c, t, 0.1, 0.15); }); }
+  function sHit(id, p) { snd(function (c, t) {
+    if (id === "duck") tone(c, t, 1500, 0.12, "square", 0.12, 700); else if (id === "pie") noise(c, t, 0.25, 0.3); else if (id === "melon") { noise(c, t, 0.3, 0.3); tone(c, t, 120, 0.2, "sine", 0.3, 60); }
+    else if (id === "piano") { [262, 330, 392, 523].forEach(function (f) { tone(c, t, f, 0.8, "triangle", 0.1); }); tone(c, t, 70, 0.4, "sawtooth", 0.15, 30); } else tone(c, t, 100 + 80 * Math.min(1, Math.log10(1 + p) / 3), 0.25, "sine", 0.35, 45); }); }
+  function sWin() { snd(function (c, t) { [392, 523, 659, 784].forEach(function (f, i) { tone(c, t + i * 0.1, f, 0.3, "square", 0.1); }); }); }
+  function sNo() { snd(function (c, t) { tone(c, t, 220, 0.3, "sawtooth", 0.1, 150); }); }
+
+  /* ---------- firing ---------- */
+  var W = 1280, H = 560, GATEX = 640, GROUND = 470;
+  function say(s, ms) { bubble = { s: s, t: ms || 2600 }; }
+  function toast(s) { $("toast").textContent = s; $("toast").hidden = !s; toastT = s ? 2500 : 0; }
+  function fire(right) {
+    if (fly) return;
+    var t = thing(), v = clamp(curV(), 0, vmax()), q = mode === "gate" ? quest() : null;
+    if (v <= 0) { toast("Speed 0 does nothing. Slide it up."); return; }
+    if (q && q.only && t.id !== q.only) { toast("This quest uses the " + THINGS.filter(function (x) { return x.id === q.only; })[0].name + "."); return; }
+    if (q && !qdone[q.id] && predicted == null) { toast("Predict first: will the gate open?"); return; }
+    var p = mass * v * (right ? -1 : 1), dur = 2.3 - 1.5 * Math.min(1, v / 100);
+    mouth = "meh"; bubble = null; hat = 0; fly = { t: 0, dur: dur, right: right, thing: t, m: mass, v: v, p: p, pred: predicted };
+    predicted = null; renderQuest(); sBoom(); shake = 4; $("bFireL").disabled = $("bFireR").disabled = true;
+  }
+  function gateSays(p, q) {
+    var a = Math.abs(p);
+    if (q) {
+      if (Math.abs(p - q.target) <= q.tol) return ["open", "OPEN SESAME!"];
+      if (Math.sign(p) !== Math.sign(q.target)) return ["wrong", "Wrong door. Rude."];
+      return a < Math.abs(q.target) ? ["low", "Too gentle. I barely noticed."] : ["high", "Too much! I am wearing a hat now."];
+    }
+    return a < 2 ? ["low", "Did something touch me?"] : a < 15 ? ["low", "A polite knock."] : a < 60 ? ["mid", "Okay, that stung."] : a < 250 ? ["high", "Ow. Ow. OW."] : ["high", "I am now a hat."];
+  }
+  function land() {
+    var f = fly, q = mode === "gate" ? quest() : null, g = gateSays(f.p, q), win = g[0] === "open" && (!q.side || true);
+    if (q && q.side === "R" && !f.right) { g = ["wrong", "Wrong door. Rude."]; win = false; } else if (q && q.side === "L" && f.right) { g = ["wrong", "Wrong door. Rude."]; win = false; }
+    shotN += 1; shots.unshift({ n: shotN, name: f.thing.name, side: f.right ? "right (−)" : "left (+)", m: f.m, v: f.v, p: f.p, said: g[1], win: win }); if (shots.length > 40) shots.pop();
+    squish = 1; shake = 3 + Math.min(14, Math.log10(1 + Math.abs(f.p)) * 4); mouth = g[0]; if (g[0] === "high") hat = 1; say(g[1]); sHit(f.thing.id, Math.abs(f.p)); if (!win && q) sNo();
+    var i, n = 8 + Math.min(40, Math.round(Math.abs(f.p) / 20)); for (i = 0; i < n; i++) fx.push({ x: GATEX + (f.right ? 90 : -90), y: GROUND - 150, vx: (f.right ? 1 : -1) * (Math.random() * 6 + 1) * (f.thing.id === "piano" ? 0.6 : 1), vy: -Math.random() * 7 - 2, life: 1, e: f.thing.id === "pie" ? "💥" : f.thing.id === "melon" ? "🍉" : f.thing.id === "duck" ? "🪶" : "✨" });
+    if (win) { qdone[q.id] = true; sWin(); for (i = 0; i < 30; i++) fx.push({ x: GATEX, y: GROUND - 300, vx: (Math.random() - 0.5) * 9, vy: -Math.random() * 6, life: 1.6, e: "⭐" }); }
+    fly = null; $("bFireL").disabled = $("bFireR").disabled = false; renderTable(); renderQuest();
+  }
+
+  /* ---------- the panels ---------- */
+  function renderQuest() {
+    var el = $("quest"); el.hidden = mode !== "gate" && mode !== "warm";
+    if (mode === "warm") {
+      el.innerHTML = "<h3>Warm-up: match the number</h3><p>Make the momentum <b>" + sgn(warm.target) + " kg·m/s</b>. Change the mass, the speed and the direction.</p><p class=small>p = m × v. A thing going left has a minus sign.</p>" + (warm.ok ? "<p style='color:var(--ok);font-weight:700'>Matched! Press New target.</p>" : "");
+      return;
+    }
+    var q = quest(); if (!q) { el.hidden = true; return; }
+    var done = Object.keys(qdone).length;
+    el.innerHTML = "<h3>" + q.title + (qdone[q.id] ? " ✔" : "") + " <span class=small>(" + (qi + 1) + " of " + quests.length + ")</span></h3><p>" + q.text + "</p>" +
+      (qdone[q.id] ? "<p style='color:var(--ok);font-weight:700'>Gate open! Next quest, or keep playing.</p>" :
+        "<p class=small>Before you fire:</p><div class=opts><button class=opt id=pYes aria-pressed=" + (predicted === true) + ">It will open</button><button class=opt id=pNo aria-pressed=" + (predicted === false) + ">It won't</button></div>");
+    if ($("pYes")) { $("pYes").onclick = function () { predicted = true; renderQuest(); }; $("pNo").onclick = function () { predicted = false; renderQuest(); }; }
+  }
+  function renderTable() {
+    var b = $("tbody"); b.innerHTML = "";
+    shots.forEach(function (s) { var tr = document.createElement("tr"); tr.innerHTML = "<td>" + s.n + "</td><td>" + s.name + "</td><td>" + s.side + "</td><td>" + fmt(s.m) + "</td><td>" + fmt(s.v) + "</td><td>" + sgn(s.p) + "</td><td class='" + (s.win ? "ok" : "") + "'>" + s.said + "</td>"; b.appendChild(tr); });
+  }
+  function setMode(m) {
+    mode = m; $("tabWarm").setAttribute("aria-pressed", m === "warm"); $("tabGate").setAttribute("aria-pressed", m === "gate");
+    $("warmOnly").hidden = m !== "warm"; $("bFireL").hidden = $("bFireR").hidden = m === "warm"; $("bQuest").hidden = m === "warm"; $("bNew").hidden = m !== "warm";
+    $("btnTable").hidden = m === "warm"; if (m === "warm") $("tablePanel").hidden = true;
+    mouth = "meh"; bubble = null; setSpeedLimit(); setMass(thing().m); renderQuest();
+  }
+  $("tabWarm").onclick = function () { setMode("warm"); }; $("tabGate").onclick = function () { setMode("gate"); };
+  $("bFireL").onclick = function () { fire(false); }; $("bFireR").onclick = function () { fire(true); };
+  $("bNew").onclick = function () { newTarget(); renderQuest(); };
+  $("bQuest").onclick = function () { qi = (qi + 1) % quests.length; predicted = null; setSpeedLimit(); renderQuest(); toast(quests[qi].title); };
+  $("bReset").onclick = function () { fly = null; fx = []; shots = []; shotN = 0; qi = 0; qdone = {}; predicted = null; mouth = "meh"; hat = 0; bubble = null; $("bFireL").disabled = $("bFireR").disabled = false; $("selThing").value = 0; onThing(); $("nSpeed").value = 10; $("rSpeed").value = 10; newTarget(); setSpeedLimit(); renderTable(); renderQuest(); };
+  $("btnTable").onclick = function () { var h = $("tablePanel").hidden; $("tablePanel").hidden = !h; $("btnTable").setAttribute("aria-pressed", h); };
+  $("btnSnd").onclick = function () { sound = !sound; $("btnSnd").setAttribute("aria-pressed", sound); $("btnSnd").textContent = sound ? "🔊" : "🔇"; };
+  document.addEventListener("keydown", function (e) {
+    if (e.target && /INPUT|SELECT/.test(e.target.tagName) && e.key !== "Enter") return;
+    var k = e.key.toLowerCase(); if (k === "t" && mode === "gate") $("btnTable").click(); else if (k === "m") $("btnSnd").click(); else if (k === "r") $("bReset").click();
+    else if (k === " " && mode === "gate") { e.preventDefault(); fire(false); } else if (k === "b" && mode === "gate") fire(true);
+    if (e.target && e.target.blur && e.target.tagName === "BUTTON") e.target.blur();
+  });
+  if (KEY) {
+    var kp = $("keyPanel"), kb = document.createElement("button"); kb.className = "hbtn"; kb.textContent = "Key"; kb.onclick = function () { kp.hidden = !kp.hidden; }; document.querySelector("header").insertBefore(kb, $("btnTable"));
+    kp.innerHTML = "<h3 style='margin:0 0 6px'>Teacher key</h3><button class=hbtn style='float:right' id=kx>Close</button><p><b>Warm-up:</b> any m and v with p = m v equal to the target, sign from the direction.</p><p><b>Door 1 (+20):</b> pie 0.50 kg at 40 m/s; T. rex 0.80 kg at 25; melon 6.0 kg at 3.3; duck at 200 is out of range, so heavier things are needed.</p><p><b>Door 2 (+300, max 10 m/s):</b> couch 60 kg at 5; fridge 90 kg at 3.3; piano 300 kg at 1.0. A light thing cannot do it.</p><p><b>Back door (−12):</b> right cannon. Pie at 24 m/s; melon at 2.0 m/s.</p><p><b>Tie the duck (+10):</b> duck 0.10 kg × 100 = 10, so melon 6.0 kg at 1.7 m/s.</p><p class=small>The flight is slowed down for the screen. The gate reads p = m v at the hit. Nothing here uses energy or collisions.</p>";
+    $("kx").onclick = function () { kp.hidden = true; };
+  }
+
+  /* ---------- drawing ---------- */
+  var cv = $("cv"), g = cv.getContext("2d"), DPR = 1, SC = 1, OX = 0, OY = 0;
+  function fit() { DPR = window.devicePixelRatio || 1; var w = cv.clientWidth, h = cv.clientHeight; cv.width = w * DPR; cv.height = h * DPR; SC = Math.min(w / W, h / H); OX = (w - W * SC) / 2; OY = (h - H * SC) / 2; }
+  window.addEventListener("resize", fit);
+  function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function emoji(e, x, y, s, rot) { g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.font = s + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(e, 0, 0); g.restore(); }
+  function cannon(x, flip) {
+    g.save(); g.translate(x, GROUND - 40); g.scale(flip ? -1 : 1, 1);
+    g.fillStyle = "#3b4a5a"; g.save(); g.rotate(-0.12); rr(-10, -26, 130, 52, 20); g.fill(); g.fillStyle = "#2a3643"; rr(106, -32, 24, 64, 8); g.fill(); g.restore();
+    g.fillStyle = "#c98a3a"; g.beginPath(); g.arc(0, 20, 34, 0, 7); g.fill(); g.fillStyle = "#6b4a1f"; g.beginPath(); g.arc(0, 20, 12, 0, 7); g.fill(); g.restore();
+  }
+  function gate() {
+    var sq = squish * Math.sin(squish * 9) * 0.06, cx = GATEX, w = 190 * (1 - sq), h = 360 * (1 + sq * 0.6);
+    g.save(); g.translate(cx, GROUND); g.fillStyle = "#e9c46a"; rr(-w / 2, -h, w, h, 36); g.fill(); g.strokeStyle = "#b8862f"; g.lineWidth = 6; g.stroke();
+    g.fillStyle = "rgba(0,0,0,.12)"; for (var i = 0; i < 5; i++) rr(-w / 2 + 20, -h + 30 + i * 62, w - 40, 6, 3), g.fill();
+    var ey = -h + 110; g.fillStyle = "#fff"; g.beginPath(); g.arc(-34, ey, 22, 0, 7); g.arc(34, ey, 22, 0, 7); g.fill(); g.fillStyle = "#222";
+    var px = fly ? (fly.right ? 8 : -8) : 0; g.beginPath(); g.arc(-34 + px, ey + 2, mouth === "high" ? 4 : 9, 0, 7); g.arc(34 + px, ey + 2, mouth === "high" ? 4 : 9, 0, 7); g.fill();
+    g.strokeStyle = "#222"; g.lineWidth = 6; g.lineCap = "round"; g.beginPath();
+    if (mouth === "open") g.arc(0, ey + 50, 34, 0, Math.PI), g.stroke(); else if (mouth === "high") g.arc(0, ey + 74, 26, Math.PI, 0), g.stroke(); else if (mouth === "low" || mouth === "wrong") g.moveTo(-26, ey + 64), g.lineTo(26, ey + 64), g.stroke(); else g.moveTo(-22, ey + 62), g.quadraticCurveTo(0, ey + 74, 22, ey + 62), g.stroke();
+    if (mouth === "open") { g.fillStyle = "rgba(47,174,107,.35)"; rr(-w / 2 + 12, -h + 12, w - 24, h - 12, 26); g.fill(); }
+    if (hat > 0) { emoji("🎩", 0, -h - 14 + (1 - Math.min(1, hat)) * -60, 90, 0.35 * Math.sin(hat * 8)); }
+    g.restore();
+    var q = mode === "gate" ? quest() : null;
+    if (q) { g.fillStyle = "#fff"; g.font = "bold 22px system-ui,sans-serif"; g.textAlign = "center"; g.fillText("I open for " + sgn(q.target) + " ± " + fmt(q.tol), cx, GROUND - h - 40); }
+  }
+  function frame(dt) {
+    g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = "#0f1720"; g.fillRect(0, 0, cv.clientWidth, cv.clientHeight);
+    g.setTransform(DPR * SC, 0, 0, DPR * SC, DPR * OX, DPR * OY);
+    var sx = shake > 0.1 ? (Math.random() - 0.5) * shake : 0, sy = shake > 0.1 ? (Math.random() - 0.5) * shake : 0; g.translate(sx, sy);
+    var grd = g.createLinearGradient(0, 0, 0, GROUND); grd.addColorStop(0, "#1b2d44"); grd.addColorStop(1, "#33557a"); g.fillStyle = grd; g.fillRect(0, 0, W, GROUND);
+    g.fillStyle = "#2c6b4f"; g.fillRect(0, GROUND, W, H - GROUND); g.fillStyle = "#245944"; g.fillRect(0, GROUND, W, 10);
+    if (mode === "warm") drawWarm(); else { cannon(70, false); cannon(W - 70, true); gate(); drawFly(); }
+    fx.forEach(function (f) { f.life -= dt * 0.8; f.x += f.vx; f.y += f.vy; f.vy += 0.35; g.globalAlpha = clamp(f.life, 0, 1); emoji(f.e, f.x, f.y, 28); g.globalAlpha = 1; }); fx = fx.filter(function (f) { return f.life > 0 && f.y < H; });
+    if (bubble) { bubble.t -= dt * 1000; if (bubble.t <= 0) bubble = null; else { var bx = GATEX, by = GROUND - 460; g.font = "bold 24px system-ui,sans-serif"; var tw = g.measureText(bubble.s).width + 36; g.fillStyle = "#fff"; rr(bx - tw / 2, by - 24, tw, 48, 16); g.fill(); g.beginPath(); g.moveTo(bx - 10, by + 24); g.lineTo(bx, by + 44); g.lineTo(bx + 10, by + 24); g.fill(); g.fillStyle = "#222"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(bubble.s, bx, by); } }
+    shake *= 0.9; squish *= 0.93; hat = Math.max(0, hat - dt * 0.35);
+  }
+  function drawFly() {
+    if (!fly) return; fly.t += 1 / 60; var u = Math.min(1, fly.t / fly.dur), eu = u, x0 = fly.right ? W - 70 - 130 : 70 + 130, x1 = fly.right ? GATEX + 95 : GATEX - 95, x = x0 + (x1 - x0) * eu, y = GROUND - 62 - Math.sin(u * Math.PI) * 0.0, s = 56 + Math.min(40, Math.log10(1 + fly.m) * 22);
+    var n = Math.round(fly.v / 12), i, dir = fly.right ? 1 : -1; g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 3; for (i = 0; i < n; i++) { g.beginPath(); g.moveTo(x + dir * (s * 0.6 + i * 6), y - 14 + i * 7 - n * 3); g.lineTo(x + dir * (s * 0.6 + 40 + fly.v * 1.2), y - 14 + i * 7 - n * 3); g.stroke(); }
+    emoji(fly.thing.e, x, y, s, fly.t * 3 * dir); g.fillStyle = "#fff"; g.font = "bold 18px system-ui,sans-serif"; g.textAlign = "center"; g.fillText(fmt(fly.m) + " kg · " + fmt(fly.v) + " m/s", x, y - s * 0.7 - 6);
+    if (fly.t >= fly.dur) land();
+  }
+  function drawWarm() {
+    var t = thing(), v = clamp(curV(), 0, 100) * (dirR ? -1 : 1), p = mass * v, s = 70 + Math.min(70, Math.log10(1 + mass) * 28), cx = W / 2 + clamp(v, -100, 100) * 3.2, tt = Date.now() / 1000;
+    emoji(t.e, cx, GROUND - s * 0.7 + Math.sin(tt * 6) * 3, s, 0);
+    if (Math.abs(v) > 0.05) { var L = Math.min(480, Math.abs(v) * 4.5 + 20), d = v > 0 ? 1 : -1, ax = cx + d * (s * 0.6 + 8); g.strokeStyle = "#ff922b"; g.fillStyle = "#ff922b"; g.lineWidth = 8; g.lineCap = "round"; g.beginPath(); g.moveTo(ax, GROUND - s * 0.7); g.lineTo(ax + d * L, GROUND - s * 0.7); g.stroke(); g.beginPath(); g.moveTo(ax + d * (L + 22), GROUND - s * 0.7); g.lineTo(ax + d * (L - 2), GROUND - s * 0.7 - 14); g.lineTo(ax + d * (L - 2), GROUND - s * 0.7 + 14); g.fill(); }
+    g.fillStyle = "#fff"; g.font = "bold 24px system-ui,sans-serif"; g.textAlign = "center"; g.fillText(t.name + ":  m = " + fmt(mass) + " kg,   v = " + sgn(v) + " m/s", W / 2 + 150, 70);
+    g.fillStyle = "#f2b84b"; g.font = "bold 64px system-ui,sans-serif"; g.fillText("p = " + sgn(p) + " kg·m/s", W / 2 + 150, 150);
+    var bx0 = W / 2 + 150, bw = clamp(Math.abs(p) / 150 * 300, 0, 480); g.fillStyle = p >= 0 ? "#4f8cff" : "#e0613f"; if (p >= 0) g.fillRect(bx0, 190, bw, 26); else g.fillRect(bx0 - bw, 190, bw, 26); g.fillStyle = "#fff"; g.fillRect(bx0 - 2, 184, 4, 38);
+    var ok = Math.abs(p - warm.target) <= Math.max(0.5, Math.abs(warm.target) * 0.05); if (ok !== warm.ok) { warm.ok = ok; renderQuest(); if (ok) sWin(); }
+    if (ok) { g.fillStyle = "#59d596"; g.font = "bold 30px system-ui,sans-serif"; g.fillText("Matched!", W / 2 + 150, 260); }
+  }
+  var last = performance.now(); function loop(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; frame(dt); if (toastT > 0) { toastT -= dt * 1000; if (toastT <= 0) $("toast").hidden = true; } requestAnimationFrame(loop); }
+  fit(); onThing(); setMode("warm"); requestAnimationFrame(loop);
+  window.__sim = { fire: fire, mode: function (m) { setMode(m); }, shots: function () { return shots; }, quest: function (i) { qi = i; setSpeedLimit(); renderQuest(); }, state: function () { return { qdone: qdone, qi: qi, warm: warm, mass: mass, fly: !!fly }; }, setThing: function (i) { $("selThing").value = i; onThing(); }, setV: function (v) { $("nSpeed").value = v; $("rSpeed").value = v; }, predict: function (b) { predicted = b; }, setMass: setMass, setDir: function (r) { dirR = r; }, finish: function () { while (fly) { fly.t = fly.dur; drawFly(); } } };
+})();
+</script>
+</body>
+</html>
