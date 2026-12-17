@@ -122,7 +122,7 @@ window.MrD.lessons = [
     href: "calculus/unit-4-contextual-applications/unit-4-review.html", gates: [] },
   { course: "calc", id: "unit-4-test", title: "Test: Unit 4 (4.1 to 4.7)", unit: "unit-4-contextual-applications",
     href: "calculus/unit-4-contextual-applications/unit-4-test.html", gates: [] },
-  { course: "chem", id: "day-08-naming", title: "Day 8 · Naming Molecules and Bond Types", unit: "unit-4-bonding",
+  { course: "chem", id: "day-08-naming", title: "4.8 · Naming Molecules and Bond Types", unit: "unit-4-bonding",
     href: "chemistry/unit-4-bonding/day-08-naming.html", teacher: "chemistry/teacher.html",
     spec: "chemistry/unit-4-bonding/day-08-naming.spec.js",
     gates: [], live: true }

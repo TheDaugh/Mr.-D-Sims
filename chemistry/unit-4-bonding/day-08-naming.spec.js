@@ -75,7 +75,7 @@
   var Q = function (prompt, options, answer, why, traps, hint) { var o = { type: 'choice', prompt: prompt, options: options, answer: answer, why: why }; if (traps) o.traps = traps; if (hint) o.hint = hint; return o; };
 
   var SPEC = {
-    id: 'day-08-naming', course: 'chem', unit: 'Unit 4 · Trends, Bonding and Naming', title: 'Day 8 · Naming Molecules and Bond Types',
+    id: 'day-08-naming', course: 'chem', unit: 'Unit 4 · Trends, Bonding and Naming', title: '4.8 · Naming Molecules and Bond Types',
     selfPaced: true, math: false,
     trailer: { href: 'naming-trailer.html', label: 'Watch the trailer: one atom of oxygen', length: 'about 70 seconds' },
     question: 'How do we name a molecular compound, and how do the elements in a substance tell us which kind of bond holds it together?',

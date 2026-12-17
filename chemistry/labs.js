@@ -146,7 +146,7 @@ window.UNITS = [
         teacher: [{ label: "Teacher key (#key)", href: "virtual-lab/index.html?lab=atombench#key" }, { label: "Teacher page", href: "teacher.html" }]
       },
       {
-        title: "Day 8 Lesson: Naming Molecules and Bond Types",
+        title: "4.8 Lesson: Naming Molecules and Bond Types",
         type: "lesson",
         day: 8,
         icon: "🏷️",
@@ -156,12 +156,12 @@ window.UNITS = [
         teacher: [{ label: "Teacher key (#key)", href: "unit-4-bonding/day-08-naming.html#key" }, { label: "Teacher page", href: "teacher.html" }]
       },
       {
-        title: "Day 8 Trailer: One Atom of Oxygen",
+        title: "4.8 Trailer: One Atom of Oxygen",
         type: "sim",
         day: 8,
         icon: "🎬",
         href: "unit-4-bonding/naming-trailer.html",
-        blurb: "A 72-second trailer for Day 8: CO2 and CO differ by one oxygen atom and the name counts it; then a metal that bends and a salt that cracks. It also plays inside the lesson's Start tab.",
+        blurb: "A 72-second trailer for 4.8: CO2 and CO differ by one oxygen atom and the name counts it; then a metal that bends and a salt that cracks. It also plays inside the lesson's Start tab.",
         tags: ["naming molecules", "engage", "trailer"],
         teacher: [{ label: "Scene buttons (#key)", href: "unit-4-bonding/naming-trailer.html#key" }]
       },
