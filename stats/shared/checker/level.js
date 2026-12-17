@@ -255,7 +255,7 @@ export function run(LV) {
       row.append(h("button", { class: still ? "btn ghost" : "btn", onclick: () => { ST.phase = "done"; save(); results(); } }, still ? "I'm done" : "Finish"));
       card.append(row);
     }
-    app.append(card, studentResult(t));
+    app.append(card, studentResult(t), pointsCard(t));
     const host = h("div");
     if (KEY) host.append(teacherResult(t));
     else {
@@ -274,11 +274,23 @@ export function run(LV) {
     Object.assign(ST, { attempt: ST.attempt + 1, resp: [], order: [], slots: [], queue: [], cur: 0, rounds: 0, first: null, ended: false, phase: "check", tStart: 0 }); save();
     LessonLock.enter(ST.id).then(ok => { lockArmed = !!ok; go(); });
   }
+  const lvNow = t => ({ score: scale(t), first: ST.first ? ST.first.score : scale(t), level: levelOf(t), attempt: ST.attempt, answered: ST.resp.length, of: LEN, missed: ST.slots.length, retested: ST.slots.filter(x => x.tries).length,
+    targets: Object.fromEntries(LV.targets.map(tg => [tg.id, scale(thetaB(tg.id))])) });
+  /* the part of the rubric a student can earn alone (portal/level-rubric.js); the teacher adds Achievement against the student's goal */
+  function pointsCard(t) {
+    const R = window.LevelRubric; if (!R) return "";
+    const lv = lvNow(t), x = R.score({ lv }), gain = lv.score - lv.first;
+    const c = ["Finish all the questions.", "Try the questions you missed again.", "Try the rest of the ones you missed again.", "You answered every question and tried every missed one again."][x.completion];
+    const g = !lv.missed || lv.first >= R.STANDARD ? "You started strong, so this part is full." : ["Try the ones you missed again to raise your score.", `Your score rose ${gain} points. A rise of 8 or more earns more.`, `Your score rose ${gain} points. A rise of 15 earns the top score.`, `Your score rose ${gain} points. Top score.`][x.growth];
+    return h("div", { class: "card" }, h("h3", {}, `Your points so far: ${x.completion + x.growth} of 6`),
+      h("p", {}, h("b", {}, `Finishing ${x.completion} of 3. `), c), h("p", {}, h("b", {}, `Growth ${x.growth} of 3. `), g),
+      h("p", { class: "sub" }, "Your teacher adds the last 4 points from your level and your goal."));
+  }
   function record(t) {
     if (KEY || !ST.resp.length) return;
     try {
       MrD.profile.record({ course: COURSE, lesson: LV.id, title: LV.title, first: ST.id, period: ST.period, day: MrD.bell.dayKey(),
-        score: scale(t), level: levelOf(t), targets: Object.fromEntries(LV.targets.map(tg => [tg.id, scale(thetaB(tg.id))])), attempt: ST.attempt,
+        lv: lvNow(t),
         items: ST.resp.map(r => ({ skill: r.target, title: r.type, band: r.band, firstTry: true, ok: r.ok }))
           .concat(ST.slots.filter(x => x.tries).map(x => ({ skill: x.target, title: x.type, band: x.band, firstTry: false, ok: x.last.ok }))) });
     } catch (e) { }

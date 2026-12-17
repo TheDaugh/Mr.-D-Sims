@@ -9,7 +9,9 @@ export async function runDemo(api) {
   let wake = () => {};
   const SLOW = 0.6; const wait = (ms) => new Promise((r) => { const t = setTimeout(r, ms * SLOW); wake = () => { clearTimeout(t); r(); }; });
   const live = () => { if (stopped) throw new Error("stop"); };
-  const say = async (n, text, ms = 2600) => { live(); api.caption(n, text); await wait(ms); live(); };
+  // a lab with demoSteps waits for the student's Next (or, with auto-play on, a slow reading time) instead of a fixed pause
+  const hold = (ms, text) => new Promise((r) => { wake = r; api.steps.hold(r, ms, text); });
+  const say = async (n, text, ms = 2600) => { live(); api.caption(n, text); if (api.steps) await hold(ms, text); else await wait(ms); live(); };
   const walk = async (route) => { if (api.keys) api.keys([...route].map((c) => ({ U: "↑", D: "↓", L: "←", R: "→" })[c]).join(" ")); for (const d of path(route)) { live(); api.walk(d); await wait(230); } };
   const total = 9;
   try {

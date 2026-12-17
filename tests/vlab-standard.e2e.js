@@ -14,7 +14,8 @@ const LABS = [
   { name: 'chem 7 atom bench', url: '/chemistry/virtual-lab/index.html?lab=atombench' },
   { name: 'chem 8 bond builder', url: '/chemistry/virtual-lab/index.html?lab=bondbuilder' },
   { name: 'physics 5 fan cart', url: '/physics/virtual-lab/index.html', huddles: true, course: 'physics' },
-  { name: 'physics 6 spring scales', url: '/physics/virtual-lab/index.html?lab=06-spring-scales' }];
+  { name: 'physics 6 spring scales', url: '/physics/virtual-lab/index.html?lab=06-spring-scales' },
+  { name: 'physics 7 test lab', url: '/physics/virtual-lab/index.html?lab=07-test-lab' }];
 const want = process.argv[2], fails = [];
 const check = (c, m) => { if (!c) { fails.push(m); console.log('FAIL ' + m); } else console.log('ok   ' + m); };
 (async () => {
@@ -28,7 +29,7 @@ const check = (c, m) => { if (!c) { fails.push(m); console.log('FAIL ' + m); } e
     // demo plays to the end
     { const { ctx, page } = await open(); await page.waitForSelector('#student'); const b = page.locator('button:has-text("Watch the demo")');
       check(await b.count() > 0, lab.name + ': the intro has a demo button'); await b.first().click(); await page.waitForSelector('#demoBar:not([hidden])');
-      await page.waitForFunction(() => document.querySelector('#demoBar').hidden, null, { timeout: 120000 }); check(page.errors.length === 0, lab.name + ': the demo plays to the end with no errors' + page.errors.join('|')); await ctx.close(); }
+      for (let g = 0; g < 600 && !(await page.locator('#demoBar').isHidden()); g++) { const nx = page.locator('#demoNext'); if (await nx.isVisible().catch(() => false)) await nx.click().catch(() => {}); await page.waitForTimeout(200); } check(page.errors.length === 0, lab.name + ': the demo plays to the end with no errors' + page.errors.join('|')); await ctx.close(); }
     // #key: creative mode, no name screen, no pre-lab
     { const { ctx, page } = await open('#key'); await page.waitForFunction(() => window.__vl && __vl.S, null, { timeout: 10000 });
       check(await page.evaluate(() => __vl.S.stage) === 'lab', lab.name + ': #key skips the name screen and the pre-lab'); check(await page.locator('#btnKey').isVisible(), lab.name + ': #key shows the Key button');

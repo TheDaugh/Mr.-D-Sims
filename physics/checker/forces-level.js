@@ -178,10 +178,10 @@ const NEXT = (...a) => a;
 /* extra types (batch files) join the base ones band by band */
 const withMore = (tg) => { for (const b of [1, 2, 3, 4]) tg.types[b] = (tg.types[b] || []).concat((MORE[tg.id] || {})[b] || [], (MORE2[tg.id] || {})[b] || [], (MORE3[tg.id] || {})[b] || []); return tg; };
 export default {
-  id: "physics-forces-level", title: "Forces Level Check", course: "physics", minutes: 25, maxQuestions: 60, retake: true, scoreName: "Forces Level",
+  id: "physics-forces-level", title: "Forces Level Check", course: "physics", minutes: 35, maxQuestions: 60, retake: true, scoreName: "Forces Level",
   teacherHref: "lessons/teacher.html", root: "../",
   perTarget: 4,
-  intro: "This check shows where you are on the five Forces targets. You have 25 minutes. Answer as many as you can. You can take it again, and your best try counts.",
+  intro: "This check shows where you are on the five Forces targets. You have 35 minutes. Answer as many as you can. You can take it again, and your best try counts.",
   extras: () => h("details", { class: "card", style: "margin-top:10px" }, h("summary", {}, h("b", {}, "Equation sheet")),
     h("p", { style: "font-size:18px;line-height:1.7" }, "ΣF = ma    W = mg    fk = μk N    fs ≤ μs N    F = kx", h("br"), "g = 9.8 m/s²    1 N = 1 kg·m/s²", h("br"), "sin θ = opposite ÷ hypotenuse    cos θ = adjacent ÷ hypotenuse")),
   targets: [

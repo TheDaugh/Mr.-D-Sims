@@ -53,6 +53,7 @@ td.c-review{background:rgba(192,57,43,.18)}td.c-getting{background:rgba(217,154,
 
   <section id="who" class="card" hidden></section>
   <section id="class" class="card" hidden></section>
+  <section id="lvl" class="card" hidden></section>
   <section id="me" hidden></section>
   <section class="card" id="practice" hidden></section>
   <footer>Your scores stay on your device. Nothing is sent anywhere unless you save the file and hand it in. · <span id="std-note"></span></footer>
@@ -63,6 +64,7 @@ td.c-review{background:rgba(192,57,43,.18)}td.c-getting{background:rgba(217,154,
 <script src="../shared/codes.js"></script>
 <script src="../shared/profile.js"></script>
 <script src="adapters.js"></script>
+<script src="level-rubric.js"></script>
 <!-- physics question generators (the same ones the lesson uses) -->
 <script src="../physics/lessons/engine/lesson.js"></script>
 <script src="../physics/lessons/engine/ice-sim.js"></script>
@@ -119,7 +121,8 @@ td.c-review{background:rgba(192,57,43,.18)}td.c-getting{background:rgba(217,154,
   function tally(rs) {
     var T = {}, unmapped = {};
     Object.keys(STD.standards).forEach(function (id) { T[id] = { n: 0, sum: 0, days: {} }; });
-    rs.forEach(function (r) { r.items.forEach(function (it) {
+    rs.forEach(function (r) { if (r.lv) return;   // level checks are adaptive, so first-try share means nothing here; they have their own panel
+      r.items.forEach(function (it) {
       var id = strandFor(r, it);
       if (!id || !T[id]) { unmapped[r.course + '/' + it.skill] = (unmapped[r.course + '/' + it.skill] || 0) + 1; return; }
       T[id].n++; T[id].sum += score(it); T[id].days[r.day] = 1;
@@ -151,10 +154,63 @@ td.c-review{background:rgba(192,57,43,.18)}td.c-getting{background:rgba(217,154,
       st.forEach(function (s) { var o = el('option', null, Q.esc(s.first) + (s.period ? ' · period ' + Q.esc(s.period) : '')); o.value = s.key; sel.appendChild(o); });
       sel.value = who || ''; sel.onchange = function () { who = sel.value || null; renderAll(); }; w.appendChild(sel);
     }
-    if (!st.length) { $('class').hidden = true; $('practice').hidden = true; return; }
-    if (multi && !who) { renderClass(st); $('practice').hidden = true; return; }
+    if (!st.length) { $('class').hidden = true; $('practice').hidden = true; $('lvl').hidden = true; return; }
+    if (multi && !who) { renderClass(st); renderLevels(st, false); $('practice').hidden = true; return; }
     var mine = multi ? st.filter(function (s) { return s.key === who; })[0] : st[0];
-    renderMe(mine);
+    renderMe(mine); renderLevels([mine], true);
+  }
+  /* ---------- level checks: progress and the 10-point rubric (portal/level-rubric.js) ---------- */
+  var GKEY = 'mrd.lvgoals';
+  function goals() { try { return JSON.parse(localStorage.getItem(GKEY)) || {}; } catch (e) { return {}; } }
+  function setGoal(k, v) { var g = goals(); g[k] = v; try { localStorage.setItem(GKEY, JSON.stringify(g)); } catch (e) { } }
+  function shortName(r) { return String(r.title || r.lesson).replace(/^Level Check:?\s*/, ''); }
+  function goalSelect(s) {
+    var sel = el('select'), g = goals()[s.key]; sel.setAttribute('aria-label', 'Goal level for ' + s.first);
+    LevelRubric.LEVELS.forEach(function (n, i) { var o = el('option', null, Q.esc(n)); o.value = i; sel.appendChild(o); });
+    sel.value = g == null ? LevelRubric.DEFAULT_GOAL : g; sel.onchange = function () { setGoal(s.key, +sel.value); renderAll(); }; return sel;
+  }
+  function trajectory(rows) {
+    var W = 120 + rows.length * 110, H = 210, x = function (i) { return 70 + i * 110; }, y = function (v) { return 180 - (v - 140) / 120 * 150; }, g = '';
+    g += '<line x1="40" x2="' + (W - 20) + '" y1="' + y(210) + '" y2="' + y(210) + '" stroke="#238246" stroke-dasharray="5 4"/><text x="' + (W - 20) + '" y="' + (y(210) - 4) + '" text-anchor="end" font-size="11" fill="#238246">210 regular-level standard</text>';
+    [140, 170, 190, 230, 260].forEach(function (v) { g += '<text x="34" y="' + (y(v) + 4) + '" text-anchor="end" font-size="10" fill="#777">' + v + '</text>'; });
+    rows.forEach(function (r, i) {
+      var f = r.lv.first, v = r.lv.score;
+      if (i) g += '<line x1="' + x(i - 1) + '" y1="' + y(rows[i - 1].lv.score) + '" x2="' + x(i) + '" y2="' + y(v) + '" stroke="#8896a5" stroke-width="1.5"/>';
+      g += '<line x1="' + x(i) + '" y1="' + y(f) + '" x2="' + x(i) + '" y2="' + y(v) + '" stroke="#238246" stroke-width="5" stroke-linecap="round" opacity=".55"/>' +
+        '<circle cx="' + x(i) + '" cy="' + y(f) + '" r="4.5" fill="#fff" stroke="#555"/><circle cx="' + x(i) + '" cy="' + y(v) + '" r="5.5" fill="#1b6e6a"/>' +
+        '<text x="' + (x(i) + 10) + '" y="' + (y(v) + 4) + '" font-size="12" font-weight="700">' + v + '</text><text x="' + x(i) + '" y="200" text-anchor="middle" font-size="11">' + Q.esc(shortName(r)) + '</text>';
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="max-width:' + W + 'px;width:100%" role="img" aria-label="Final score on each level check, with the first try shown as a hollow dot">' + g + '</svg>' +
+      '<p class="hint">Hollow dot = first try. Teal dot = final score after review and retest. Dashed line = the regular-level standard.</p>';
+  }
+  function renderLevels(list, single) {
+    var box = $('lvl'), any = list.some(function (s) { return LevelRubric.trend(s.recs).length; });
+    box.hidden = !any; if (!any) return;
+    var G = goals(), checks = [], seen = {};
+    list.forEach(function (s) { LevelRubric.trend(s.recs).forEach(function (r) { if (!seen[r.lesson]) { seen[r.lesson] = 1; checks.push(r); } }); });
+    checks.sort(function (a, b) { return a.day < b.day ? -1 : 1; });
+    box.innerHTML = '<h2>Level checks</h2><p class="hint">Score is the final scaled score after review and retest (first try in small print). Rubric (out of 10): Completion 0-3 + Growth 0-3 + Achievement 0-4, with Achievement measured against the goal you set for each student. The level word is always against the standard (210 = On target).</p>';
+    var t = el('table', 'cls'), head = '<tr><th>Student</th><th>Goal</th>' + checks.map(function (c) { return '<th>' + Q.esc(shortName(c)) + '<br><small>' + Q.esc(c.day) + '</small></th>'; }).join('') + '</tr>';
+    t.innerHTML = head; var tb = el('tbody');
+    list.forEach(function (s) {
+      var tr = el('tr'), gi = G[s.key] == null ? LevelRubric.DEFAULT_GOAL : G[s.key], by = {}; LevelRubric.trend(s.recs).forEach(function (r) { by[r.lesson] = r; });
+      tr.appendChild(el('td', null, single ? Q.esc(s.first) : '<a href="#" data-k="' + Q.esc(s.key) + '">' + Q.esc(s.first) + (s.period ? ' p' + Q.esc(s.period) : '') + '</a>'));
+      var gt = el('td'); gt.appendChild(goalSelect(s)); tr.appendChild(gt);
+      checks.forEach(function (c) {
+        var r = by[c.lesson]; if (!r) { tr.appendChild(el('td', 'c-few', '-')); return; }
+        var x = LevelRubric.score(r, gi), ok = LevelRubric.levelIndex(r.lv.score) >= gi;
+        tr.appendChild(el('td', ok ? 'c-strong' : 'c-getting', '<b>' + r.lv.score + '</b> ' + Q.esc(x.level) + '<br><small>first ' + r.lv.first + (x.gain > 0 ? ' · +' + x.gain : '') + '</small><br><small>' + x.total + '/10 ' + Q.esc(x.label) + ' (C' + x.completion + ' G' + x.growth + ' A' + x.achievement + ')</small>'));
+      });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); box.appendChild(el('div', 'scrollx', '')).appendChild(t);
+    box.querySelectorAll('a[data-k]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); who = a.getAttribute('data-k'); renderAll(); }; });
+    box.appendChild(el('p', 'hint', 'Green = at or above that student’s goal level; amber = below it. C = Completion, G = Growth, A = Achievement.'));
+    if (single) {
+      var rows = LevelRubric.trend(list[0].recs); box.appendChild(el('div', null, trajectory(rows)));
+      var last = rows[rows.length - 1], tg = last.lv.targets || {}, ks = Object.keys(tg);
+      if (ks.length) box.appendChild(el('div', null, '<h3>Where the latest check was lowest</h3>' + ks.sort(function (a, b) { return tg[a] - tg[b]; }).map(function (k) { var c = tg[k] >= 210 ? '#238246' : tg[k] >= 190 ? '#8a6500' : '#c0392b'; return '<span style="display:inline-block;margin:2px 6px 2px 0;padding:2px 10px;border:1px solid ' + c + ';border-radius:99px;color:' + c + ';font:700 .85rem var(--mono,monospace)">' + Q.esc(k) + ' ' + tg[k] + '</span>'; }).join('') + '<p class="hint">Target scores from the latest check, lowest first. Reteach the red and amber ones.</p>'));
+    }
   }
   function renderClass(st) {
     var c = $('class'); c.hidden = false; c.innerHTML = '<h2>Class overview</h2><p class="hint">Each cell is the share of that student’s answers that were right on the first try (a right answer after a retry counts half). Red cells are the ones to reteach or group. A cell needs 3 or more answers before it is colored.</p>';
@@ -259,7 +315,17 @@ td.c-review{background:rgba(192,57,43,.18)}td.c-getting{background:rgba(217,154,
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
-  function fromDevice() { var n = addRecs(MrD.profile.all()); $('load-msg').textContent = n ? '' : 'There are no scores saved on this device yet. Finish a lesson first.'; renderAll(); }
+  /* level checks taken before records carried their scores: take them from the check's own history on this device (lv:history, keyed by student ID) */
+  function backfillLevels(list) {
+    var H; try { H = JSON.parse(localStorage.getItem('lv:history')) || {}; } catch (e) { H = {}; }
+    return list.map(function (r) {
+      var h = !r.lv && H[r.first] && H[r.first].filter(function (x) { return x.lesson === r.lesson && x.day === r.day; })[0]; if (!h) return r;
+      var ft = r.items.filter(function (i) { return i.firstTry; }), n = ft.length;
+      return Object.assign({}, r, { lv: { score: h.score, first: h.first, level: LevelRubric.LEVELS[LevelRubric.levelIndex(h.score)], attempt: 0, answered: n, of: n,
+        missed: Math.min(6, ft.filter(function (i) { return !i.ok; }).length), retested: r.items.length - n, targets: {} } });
+    });
+  }
+  function fromDevice() { var n = addRecs(backfillLevels(MrD.profile.all())); $('load-msg').textContent = n ? '' : 'There are no scores saved on this device yet. Finish a lesson first.'; renderAll(); }
   $('b-device').onclick = fromDevice;
   $('b-clear').onclick = function () { recs = []; who = null; P = null; $('practice').hidden = true; renderAll(); };
   $('b-export').onclick = function () { download('my-scores.json', PortalAdapters.bundle(recs.length ? recs : MrD.profile.all())); };

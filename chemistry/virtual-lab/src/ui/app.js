@@ -1009,6 +1009,29 @@ function start(speciesData, reactionData, lab, roomDef, hazardData, modeInfo, re
 
   // scripted demo: runs on the real room and bench, then restores the student's own state
   const dcur = createDemoCursor($("#stage"));
+  // Step mode (lab.demoSteps): the caption is a card beside the pointer with a Next button. "Play by itself" advances on a slow reading timer.
+  const steps = lab.demoSteps ? (() => {
+    const auto = h("input", { type: "checkbox", id: "demoAuto" }), next = h("button", { id: "demoNext", class: "primary", type: "button" }, "Next ▶"), txt = h("p", { id: "demoTipText" }), num = h("b", { id: "demoTipNum" });
+    const tip = h("div", { id: "demoTip", hidden: "" }, num, txt, h("div", { class: "row" }, next)), stage = $("#stage"); stage.append(tip);
+    $("#demoBar").append(h("label", { id: "demoAutoLbl" }, auto, " Play by itself"));
+    let done = null, timer = 0, raf = 0, ms0 = 0;
+    const readMs = (text) => Math.max(5000, text.split(" ").length * 420 + 2500);   // slow on purpose: a student reads it once, unhurried
+    const go = () => { clearTimeout(timer); const d = done; done = null; if (d) d(); };
+    const arm = () => { clearTimeout(timer); if (auto.checked && done) timer = setTimeout(go, ms0); };
+    next.addEventListener("click", go); auto.addEventListener("change", arm);
+    document.addEventListener("keydown", (e) => { if (done && !tip.hidden && (e.key === "Enter" || e.key === " ") && e.target === document.body) { e.preventDefault(); go(); } });
+    const place = () => {   // follow the pointer; with no pointer on screen, sit in the middle of the room view
+      const c = $("#demoCursor"), W = stage.offsetWidth, H = stage.offsetHeight, w = tip.offsetWidth, hh = tip.offsetHeight;
+      let x = W / 2 - w / 2, y = H / 2 - hh / 2;
+      if (c && !c.hidden) { const cx = c.offsetLeft, cy = c.offsetTop; x = cx + 34; y = cy + 30; if (x + w > W - 8) x = cx - w - 10; if (y + hh > H - 8) y = cy - hh - 10; }
+      tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px"; raf = requestAnimationFrame(place);
+    };
+    return {
+      show(n, total, text) { num.textContent = `Step ${n} of ${total}`; txt.textContent = text; tip.hidden = false; next.textContent = n === total ? "Finish the demo ✔" : "Next ▶"; if (!raf) place(); },
+      hold(r, ms, text) { done = r; ms0 = readMs(text); arm(); next.focus({ preventScroll: true }); },
+      hide() { tip.hidden = true; done = null; clearTimeout(timer); cancelAnimationFrame(raf); raf = 0; }
+    };
+  })() : null;
   const demoApi = {
     demo: { running: false, stop() {} }, kind: KIND ? fl : null, flame: FL && !KIND ? { fl, openNb: (t) => openFlNb(t), closeNb: () => closeDlg("dlgNotebook"), state: () => S.flame, act: { fresh: () => fl.fresh(), dip: (id) => fl.dipIn(id), hold: () => fl.holdStart(), step: (t) => fl.step(t) } } : null, heat: HEAT, scat: SCAT ? scat : null, openScatter: () => openScatter(), closeScatter: () => closeDlg("dlgNotebook"), openScope: () => { openScatter(); }, scope: SCAT ? scat.scope : null,
     freeze() {
@@ -1025,12 +1048,13 @@ function start(speciesData, reactionData, lab, roomDef, hazardData, modeInfo, re
     },
     thaw({ snap, extra }) {
       demoApi.removePractice(); visited.clear(); restore(snap, true); S.feed = extra.feed; renderFeed();
-      S.demo = false; demoApi.demo.running = false; $("#demoBar").hidden = true; dcur.hide(); document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+      S.demo = false; demoApi.demo.running = false; $("#demoBar").hidden = true; dcur.hide(); if (steps) steps.hide(); document.querySelectorAll("dialog[open]").forEach((d) => d.close());
       { const n = log.events.length; setView(extra.view); if (KIND) log.events.length = n; }   // putting the view back is not the student's action: the lab from another folder keeps its log exactly as it was
       renderPPE(); renderInv(); renderControls(); syncUnit(); qsig = "";
     },
     point: (t, o) => dcur.point(t, o), keys: (t) => dcur.keys(t),
-    caption(n, text) { $("#demoBar").hidden = false; $("#demoText").textContent = `Demo ${n} of ${KIND ? KIND.demoTotal : HEAT ? 10 : SCAT ? 9 : 9} · ${text}`; },
+    steps,
+    caption(n, text) { const total = KIND ? KIND.demoTotal : HEAT ? 10 : SCAT ? 9 : 9; $("#demoBar").hidden = false; $("#demoText").textContent = `Demo ${n} of ${total}` + (steps ? "" : ` · ${text}`); if (steps) steps.show(n, total, text); },
     walk: (d) => walk(d[0], d[1]), interact: () => interact(facingTile(room, P)), closePanel, togglePPE, take,
     addPractice() {
       world.species.set("practice", { id: "practice", name: "Practice salt (NaI)", formula: "NaI", phase: "s", solubility: 184, color: "#f4f4f0", heatEvents: [] });
