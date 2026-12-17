@@ -2,6 +2,12 @@
 
 Update this at the end of every session. Newest entry first.
 
+## 2026-12-17: Unit 5 (Momentum and Energy) Day 1 (branch `claude/unit5-day01-momentum`)
+
+- Ian is building Unit 5 day by day from the learning targets (UbD slots dropped), a practice day after every notes day. Plan is in project memory, not in the repo. Day 1 = momentum (ME1).
+- Added: `physics/momentum-trailer.html` (69 s, same player as `springs-trailer.html`; the bowling ball vs baseball sled test, p = mv, the tie at 93 m/s); quiz set `quiz/sets/physics-momentum-1.txt` (12 questions, listed in `quiz/host.html`); physics lesson board `tools/whiteboard/src/lessons/physics-momentum.js` (7 frames, links to the trailer and quiz; bundle rebuilt); Day 1 Cornell notes and key in `physics/Unit 5 - Momentum and Energy/day-01-momentum/`.
+- Checks: `node --test tests/unit/*.test.js` 519 pass; trailer every-frame run and controls checked in Playwright; board frames screenshotted. Not run: lock/smoke e2e, no teacher-page row yet, no hub card. Not on the site until merged to `main`.
+
 ## 2026-12-17: Live quiz for student devices (branch `claude/live-quiz`)
 
 - Ian asked for a free Kahoot-style game: students join on their own devices by QR code or link, the projector shows the questions and a live leaderboard, and questions come from plain text he pastes in. New `quiz/`: `host.html` (projector: pick a set or paste text, Open game, QR and code, Start, question with timer and answer count, answer bars, top-5 leaderboard, podium, CSV of scores), `index.html` (student: code and first name, four colored answer buttons with shapes and text, right or wrong with points and place). Space bar or a presenter clicker moves the game on.

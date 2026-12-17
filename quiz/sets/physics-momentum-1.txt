@@ -1,0 +1,74 @@
+Title: Physics: momentum (Unit 5, Day 1)
+Time: 25
+
+What is momentum?
+- mass plus velocity
+* mass times velocity
+- mass divided by velocity
+- force times mass
+
+Which unit is a unit of momentum?
+- m/s
+- kg·m
+* kg·m/s
+- N·m
+
+A 2.0 kg cart moves right at 5.0 m/s. Right is +. What is its momentum?
+- 2.5 kg·m/s
+* +10 kg·m/s
+- +7.0 kg·m/s
+- −10 kg·m/s
+
+A 3.0 kg cart moves left at 4.0 m/s. Right is +. What is its momentum?
+- +12 kg·m/s
+- −7.0 kg·m/s
+* −12 kg·m/s
+- −0.75 kg·m/s
+
+Two carts move at the same speed. One is 1.0 kg and one is 3.0 kg. Which is harder to stop?
+- the 1.0 kg cart
+* the 3.0 kg cart
+- they are the same
+- it depends on the color
+
+A 0.50 kg ball moves at 20 m/s. A 5.0 kg ball moves at 3.0 m/s. Which is harder to stop?
+- the 0.50 kg ball
+* the 5.0 kg ball
+- they are tied
+- you cannot tell
+
+A cart's speed doubles and its mass stays the same. What happens to its momentum?
+- it stays the same
+* it doubles
+- it is cut in half
+- it gets 4 times bigger
+
+A cart turns around and comes back at the same speed. What happens to its momentum?
+- it stays exactly the same
+- it becomes zero
+* same size, opposite sign
+- it doubles
+
+The momentum of A is +8.0 and the momentum of B is −10. Right is +. Which is harder to stop?
+- A, because it is positive
+* B, because its size is bigger
+- they are tied
+- B, because it is negative
+
+A 1000 kg car moves at 20 m/s. A 4000 kg truck moves at 5.0 m/s. Which is harder to stop?
+- the car
+- the truck
+* they are tied
+- you cannot tell
+
+In p = mv, where does the minus sign come from?
+- the mass
+* the velocity
+- the units
+- the answer is always positive
+
+A 4.0 kg cart sits at rest. What is its momentum?
+- 4.0 kg·m/s
+- it depends on the mass
+* zero
+- −4.0 kg·m/s
