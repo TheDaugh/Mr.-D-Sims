@@ -1,0 +1,25 @@
+/* Live quiz: shared look for the projector page (host.html) and the student page (index.html). */
+:root { --bg: #18122b; --panel: #251c40; --ink: #fff; --dim: #b9b2d3; --a0: #e2453c; --a1: #2f6fd6; --a2: #d89a00; --a3: #26890c; --good: #2fbf71; --bad: #e2453c; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font-family: "Source Sans 3", system-ui, sans-serif; }
+h1, h2, .big { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 800; margin: 0; }
+button { font: inherit; cursor: pointer; border: 0; border-radius: 10px; padding: .7em 1.3em; background: #fff; color: #18122b; font-weight: 700; }
+button:disabled { opacity: .4; cursor: default; }
+button.ghost { background: transparent; color: var(--dim); border: 2px solid #4a3f70; }
+input, textarea, select { font: inherit; border-radius: 10px; border: 2px solid #4a3f70; background: #120d22; color: var(--ink); padding: .6em .8em; }
+textarea { width: 100%; min-height: 50vh; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 15px; line-height: 1.45; }
+.hide { display: none !important; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 24px; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.dim { color: var(--dim); }
+.err { color: #ff9b94; }
+.panel { background: var(--panel); border-radius: 16px; padding: 20px; }
+sub, sup { font-size: .65em; line-height: 0; }
+
+/* the four answer colors, each with a shape so color is never the only cue */
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.tile { display: flex; align-items: center; gap: .6em; padding: .8em 1em; border-radius: 12px; color: #fff; font-weight: 700; text-align: left; font-size: inherit; }
+.tile .sh { font-size: 1.3em; width: 1.2em; text-align: center; flex: none; }
+.tile.k0 { background: var(--a0); } .tile.k1 { background: var(--a1); } .tile.k2 { background: var(--a2); } .tile.k3 { background: var(--a3); }
+.tile.off { opacity: .25; }
+.tile.right { outline: 5px solid #fff; }
