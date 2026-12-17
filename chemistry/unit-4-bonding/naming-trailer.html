@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>One atom of oxygen · 4.8 trailer · Mr. D's Sims</title>
-<meta name="description" content="A 72-second trailer for 4.8: carbon dioxide and carbon monoxide differ by one atom, and the name counts it. Then a metal that bends and a salt that cracks.">
+<title>4.8 · Naming molecules and bond types · trailer · Mr. D's Sims</title>
+<meta name="description" content="A 100-second trailer for 4.8: carbon dioxide and carbon monoxide differ by one atom, and the name counts it. Then a metal that bends and a salt that cracks.">
 <style>
 html,body{margin:0;height:100%;background:#0e1620;overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif;color:#e8eef5}
 #wrap{position:fixed;inset:0 0 40px 0;display:flex;align-items:center;justify-content:center}
@@ -28,14 +28,14 @@ canvas{background:#0e1620;max-width:100vw;max-height:calc(100vh - 40px);aspect-r
 <body>
 <div id="wrap"><canvas id="cv" width="1280" height="720"></canvas></div>
 <div id="keybar" aria-label="Teacher scene jump"></div>
-<div id="play"><h1>One atom of oxygen</h1><p>About 72 seconds. Sound on.</p><div class="b">▶ Play</div></div>
-<div id="ctl"><button id="cBack" title="Back 5 seconds (left arrow)">−5s</button><button id="cPlay" title="Play or pause (space)">⏯</button><button id="cFwd" title="Forward 5 seconds (right arrow)">+5s</button><div id="cBar" title="Drag to jump"><div id="cFill"></div></div><div id="cTime">0:00 / 1:12</div><button id="cMute" title="Mute (M)">🔊</button><button id="cFull" title="Full screen (F)">⛶</button></div>
+<div id="play"><h1>Naming molecules and bond types</h1><p>About 100 seconds. Sound on.</p><div class="b">▶ Play</div></div>
+<div id="ctl"><button id="cBack" title="Back 5 seconds (left arrow)">−5s</button><button id="cPlay" title="Play or pause (space)">⏯</button><button id="cFwd" title="Forward 5 seconds (right arrow)">+5s</button><div id="cBar" title="Drag to jump"><div id="cFill"></div></div><div id="cTime">0:00 / 1:41</div><button id="cMute" title="Mute (M)">🔊</button><button id="cFull" title="Full screen (F)">⛶</button></div>
 <script>
 (function () {
   "use strict";
-  var cv = document.getElementById("cv"), g = cv.getContext("2d"), W = 1280, H = 720, DUR = 72;
+  var cv = document.getElementById("cv"), g = cv.getContext("2d"), W = 1280, H = 720, D0 = 72, K = 1.4, DUR = D0 * K;
   var KEY = /key/.test(location.hash), STILL = (/[?&]t=([\d.]+)/.exec(location.search) || [])[1];
-  var SCENES = [[0, "Two gases"], [12, "One atom"], [26, "The name counts"], [42, "Bend or crack"], [58, "Title"]];
+  var SC0 = [[0, "Two gases"], [12, "One atom"], [26, "The name counts"], [42, "Bend or crack"], [58, "Title"]], SCENES = SC0.map(function (x) { return [x[0] * K, x[1]]; });  /* K slows every caption: scenes are written in 72 s of scene time, shown 1.4 times as long */
   var EMB = /[?&]embed=1/.test(location.search), far = 0, sent = false, paused = false, ctx = null, t0 = 0, playing = false, muted = false, master = null, wall0 = 0, raf = 0;
   var C = { bg: "#0e1620", ink: "#e8eef5", dim: "#9fb3c8", gold: "#f0b323", C: "#8da2b8", O: "#e2674f", N: "#5b8def", S: "#e0b341", pos: "#8fb0ee", neg: "#ee9a86", sea: "#f0b323", red: "#e2674f", grn: "#6fcf97" };
   var ATOM = { C: C.C, O: C.O, N: C.N, S: C.S };
@@ -113,9 +113,9 @@ canvas{background:#0e1620;max-width:100vw;max-height:calc(100vh - 40px);aspect-r
   }
   var SC = [sceneTwo, sceneOne, sceneName, sceneBend, sceneTitle];
   function frame(t) {
-    var i, cur = 0; g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); g.globalAlpha = 1; g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-    for (i = 0; i < SCENES.length; i++) if (t >= SCENES[i][0]) cur = i;
-    var u = t - SCENES[cur][0], len = (SCENES[cur + 1] ? SCENES[cur + 1][0] : DUR) - SCENES[cur][0];
+    var i, cur = 0; t = t / K; g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); g.globalAlpha = 1; g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+    for (i = 0; i < SC0.length; i++) if (t >= SC0[i][0]) cur = i;
+    var u = t - SC0[cur][0], len = (SC0[cur + 1] ? SC0[cur + 1][0] : D0) - SC0[cur][0];
     SC[cur](u);
     var fo = seg(u, len - .6, len); if (fo > 0 && cur < SC.length - 1) { g.globalAlpha = fo; g.fillStyle = C.bg; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
     if (cur === SC.length - 1) { var f2 = seg(u, 12.6, 14); if (f2 > 0) { g.globalAlpha = f2; g.fillStyle = C.bg; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } }
@@ -141,7 +141,7 @@ canvas{background:#0e1620;max-width:100vw;max-height:calc(100vh - 40px);aspect-r
     TN(58 + 1, 98, 4, "sine", .16);
     ev(66, function (c, at) { master.gain.setValueAtTime(muted ? 0 : 0.6, at); master.gain.linearRampToValueAtTime(0, at + 5); });
   })();
-  function schedule(c, from) { var base = c.currentTime + 0.15; EV.forEach(function (e) { if (e[0] >= from - 0.001) e[1](c, base + (e[0] - from)); }); return base - from; }
+  function schedule(c, from) { var base = c.currentTime + 0.15; EV.forEach(function (e) { if (e[0] * K >= from - 0.001) e[1](c, base + (e[0] * K - from)); }); return base - from; }
 
   /* ---------- play, pause, seek ---------- */
   function now() { return ctx ? ctx.currentTime - t0 : (performance.now() - wall0) / 1000; }
@@ -151,7 +151,7 @@ canvas{background:#0e1620;max-width:100vw;max-height:calc(100vh - 40px);aspect-r
     catch (e) { ctx = null; wall0 = performance.now() - from * 1000; }
     playing = true; cancelAnimationFrame(raf); loop();
   }
-  function ui(t) { document.getElementById("cFill").style.width = (100 * clamp(t / DUR, 0, 1)) + "%"; var s = Math.floor(clamp(t, 0, DUR)); document.getElementById("cTime").textContent = Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2) + " / 1:12"; }
+  function ui(t) { document.getElementById("cFill").style.width = (100 * clamp(t / DUR, 0, 1)) + "%"; var s = Math.floor(clamp(t, 0, DUR)); document.getElementById("cTime").textContent = Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2) + " / 1:41"; }
   function loop() { var t = now(); far = Math.max(far, clamp(t, 0, DUR)); frame(clamp(t, 0, DUR)); ui(t); if (t >= DUR && !sent) { sent = true; try { parent.postMessage({ trailerDone: true }, '*'); } catch (e) { } } if (t >= DUR + .6) { playing = false; document.getElementById("play").hidden = false; document.querySelector("#play .b").textContent = "↻ Replay"; return; } raf = requestAnimationFrame(loop); }
   function toggle() { if (!playing) { start(0); return; } if (!ctx) return; paused = !paused; (paused ? ctx.suspend() : ctx.resume()).catch(function () { }); }
   function seek(t) { if (EMB && !KEY) t = Math.min(t, far); if (!playing) { start(t); return; } var was = paused; start(t); if (was) { paused = true; ctx && ctx.suspend().catch(function () { }); } }
