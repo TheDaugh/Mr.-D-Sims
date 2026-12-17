@@ -98,6 +98,8 @@ export function run(LV) {
     app.append(h("h2", {}, LV.title)); if (sub) app.append(h("p", { class: "sub" }, sub));
   }
 
+  const GOAL_ON = LV.goal != null, GOALKEY = "lv:goal:", GOAL_AT = [0, 170, 190, 210, 230];
+  const goalIdx = () => { let v = null; try { v = localStorage.getItem(GOALKEY + ST.id); } catch (e) { } return v != null ? +v : GOAL_ON ? LV.goal : 3; };
   const SNAP = {};   // the questions shown this visit, so review can show the same one; after a reload it makes a fresh one of the same type
   const lookup = (x) => { const tg = LV.targets.find(t => t.id === x.target); return { tg, T: tg.types[x.band].find(t => t.title === x.type) || tg.types[x.band][0] }; };
   const pics = (q) => (Array.isArray(q.pic) ? q.pic : q.pic ? [q.pic] : []).filter(Boolean);
@@ -114,7 +116,8 @@ export function run(LV) {
     const send = (v) => {
       if (sent) return; sent = true;
       const ok = v !== null && (T.input === "num" ? Math.abs(+v - +q.answer) <= (q.tol != null ? q.tol : T.tol || 0) + 1e-9 : String(v) === String(q.answer)) && (!q.pick || KEY || q.pick());   // q.pick: every step the student chose must be right too
-      record({ target: tg.id, type: T.title, band, b: B[band], c, ok, idk: v === null, at: Date.now() }); save();
+      const m = ok ? null : { text: q.text, ans: String(q.answer), unit: T.unit || "", hint: q.hint || "", given: v };   // kept so the results can show what was missed and why
+      record({ target: tg.id, type: T.title, band, b: B[band], c, ok, idk: v === null, at: Date.now(), m }); save();
       card.querySelectorAll("button,input").forEach(x => x.disabled = true);
       setTimeout(next, 350);
     };
@@ -255,17 +258,31 @@ export function run(LV) {
       row.append(h("button", { class: still ? "btn ghost" : "btn", onclick: () => { ST.phase = "done"; save(); results(); } }, still ? "I'm done" : "Finish"));
       card.append(row);
     }
-    app.append(card, studentResult(t), pointsCard(t));
-    const host = h("div");
-    if (KEY) host.append(teacherResult(t));
-    else {
-      const inp = h("input", { type: "password", inputmode: "numeric", "aria-label": "Teacher code" }), msg = h("span", { class: "sub" });
+    if (GOAL_ON && !KEY) card.append(h("p", { class: scale(t) >= GOAL_AT[goalIdx()] ? "fb ok" : "fb no" }, scale(t) >= GOAL_AT[goalIdx()] ? `Goal reached: ${LEVELS[goalIdx()][1]} (${GOAL_AT[goalIdx()]}). Well done.` : `Your goal is ${LEVELS[goalIdx()][1]} (${GOAL_AT[goalIdx()]}). You are not there yet. You take the check again until you reach it.`));
+    if (GOAL_ON) app.append(card, gradeCard(t), missedCard(), studentResult(t), teacherResult(t));   // a check with a goal shows students everything
+    else {   // checks without a goal (physics) keep the teacher view behind today's code
+      app.append(card, studentResult(t));
+      const host = h("div"), inp = h("input", { type: "password", inputmode: "numeric", "aria-label": "Teacher code" }), msg = h("span", { class: "sub" });
       const open = () => { if (String(inp.value).trim() === String(MrD.codes.override())) host.replaceChildren(teacherResult(t)); else msg.textContent = " Not the code."; };
       inp.addEventListener("keydown", e => { if (e.key === "Enter") open(); });
-      host.append(h("details", { class: "card" }, h("summary", {}, "For your teacher"), h("div", { class: "row" }, inp, h("button", { class: "btn ghost", onclick: open }, "Show"), msg)));
+      if (KEY) host.append(teacherResult(t)); else host.append(h("details", { class: "card" }, h("summary", {}, "For your teacher"), h("div", { class: "row" }, inp, h("button", { class: "btn ghost", onclick: open }, "Show"), msg)));
+      app.append(host);
     }
-    app.append(host);
-    if (LV.retake && !KEY && ST.phase === "done") app.append(h("div", { class: "card" }, h("h3", {}, "Raise your level"), h("p", {}, "Take the whole check again with new questions. Your best try is the one that counts."), h("button", { class: "btn", id: "bAgain", onclick: again }, "Try again →")));
+    if (GOAL_ON && !KEY && ST.phase === "done" && scale(t) < GOAL_AT[goalIdx()]) app.append(h("div", { class: "card" }, h("h3", {}, "Take the check again"),
+      h("p", {}, `Your goal is ${LEVELS[goalIdx()][1]} (${GOAL_AT[goalIdx()]}). Take the whole check again with new questions. Your best try is the one that counts. You keep taking it until you reach your goal.`), h("button", { class: "btn", id: "bAgain", onclick: again }, "Take it again →")));
+    else if (LV.retake && !KEY && ST.phase === "done") app.append(h("div", { class: "card" }, h("h3", {}, "Raise your level"), h("p", {}, "Take the whole check again with new questions. Your best try is the one that counts."), h("button", { class: "btn", id: "bAgain", onclick: again }, "Try again →")));
+    if (GOAL_ON && !KEY) {   // the goal is the teacher's to change: this computer only, behind today's unlock code
+      const host = h("div"), inp = h("input", { type: "password", inputmode: "numeric", "aria-label": "Teacher code" }), msg = h("span", { class: "sub" });
+      const open = () => {
+        if (String(inp.value).trim() !== String(MrD.codes.override())) { msg.textContent = " Not the code."; return; }
+        const sel = h("select", { "aria-label": "Goal level" }, ...LEVELS.map((L, i) => h("option", { value: String(i) }, `${L[1]} (${GOAL_AT[i]} or more)`)));
+        sel.value = String(goalIdx()); sel.onchange = () => { try { localStorage.setItem(GOALKEY + ST.id, sel.value); } catch (e) { } results(); };
+        host.replaceChildren(h("div", { class: "row" }, h("span", {}, "Goal for this student on this computer: "), sel));
+      };
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") open(); });
+      host.append(h("details", { class: "card" }, h("summary", {}, "Teacher: set this student's goal"), h("div", { class: "row" }, inp, h("button", { class: "btn ghost", onclick: open }, "Show"), msg)));
+      app.append(host);
+    }
     record(t); remember(scale(t), f.score);
   }
   /* another try: fresh questions and a fresh clock; the best try so far is what gets reported */
@@ -274,17 +291,39 @@ export function run(LV) {
     Object.assign(ST, { attempt: ST.attempt + 1, resp: [], order: [], slots: [], queue: [], cur: 0, rounds: 0, first: null, ended: false, phase: "check", tStart: 0 }); save();
     LessonLock.enter(ST.id).then(ok => { lockArmed = !!ok; go(); });
   }
-  const lvNow = t => ({ score: scale(t), first: ST.first ? ST.first.score : scale(t), level: levelOf(t), attempt: ST.attempt, answered: ST.resp.length, of: LEN, missed: ST.slots.length, retested: ST.slots.filter(x => x.tries).length,
+  const lvNow = t => ({ score: scale(t), first: ST.first ? ST.first.score : scale(t), level: levelOf(t), attempt: ST.attempt, ...(GOAL_ON ? { goal: goalIdx() } : {}), answered: ST.resp.length, of: LEN, missed: ST.slots.length, retested: ST.slots.filter(x => x.tries).length,
     targets: Object.fromEntries(LV.targets.map(tg => [tg.id, scale(thetaB(tg.id))])) });
-  /* the part of the rubric a student can earn alone (portal/level-rubric.js); the teacher adds Achievement against the student's goal */
-  function pointsCard(t) {
+  /* the condensed rubric with the earned cell in each row highlighted, so the grade reads at a glance (portal/level-rubric.js scores it) */
+  function gradeCard(t) {
     const R = window.LevelRubric; if (!R) return "";
-    const lv = lvNow(t), x = R.score({ lv }), gain = lv.score - lv.first;
-    const c = ["Finish all the questions.", "Try the questions you missed again.", "Try the rest of the ones you missed again.", "You answered every question and tried every missed one again."][x.completion];
-    const g = !lv.missed || lv.first >= R.STANDARD ? "You started strong, so this part is full." : ["Try the ones you missed again to raise your score.", `Your score rose ${gain} points. A rise of 8 or more earns more.`, `Your score rose ${gain} points. A rise of 15 earns the top score.`, `Your score rose ${gain} points. Top score.`][x.growth];
-    return h("div", { class: "card" }, h("h3", {}, `Your points so far: ${x.completion + x.growth} of 6`),
-      h("p", {}, h("b", {}, `Finishing ${x.completion} of 3. `), c), h("p", {}, h("b", {}, `Growth ${x.growth} of 3. `), g),
-      h("p", { class: "sub" }, "Your teacher adds the last 4 points from your level and your goal."));
+    const gi = goalIdx(), lv = lvNow(t), x = R.score({ lv }, gi), HI = "background:#cfe8cf;font-weight:700;outline:2px solid #238246";
+    const cell = (txt, on) => h("td", { style: "border:1px solid #b9cbd0;padding:.35em .5em;vertical-align:top;font-size:.85em;" + (on ? HI : "color:#667") }, txt || "");
+    const row = (name, got, max, texts) => h("tr", {}, h("td", { style: "border:1px solid #b9cbd0;padding:.35em .5em;font-weight:700" }, name),
+      ...[4, 3, 2, 1, 0].map(k => cell(texts[k], got === k && texts[k] != null)), h("td", { style: "border:1px solid #b9cbd0;padding:.35em .5em;font-weight:700;text-align:center;white-space:nowrap" }, `${got} of ${max}`));
+    const tbl = h("table", { style: "border-collapse:collapse;width:100%;margin:.4em 0" }, h("tr", {}, h("th", { style: "text-align:left" }, "Part"), ...[4, 3, 2, 1, 0].map(k => h("th", { style: "border:1px solid #b9cbd0;background:#e6f2f1;padding:.25em" }, String(k))), h("th", {}, "You")),
+      row("Finishing", x.completion, 3, { 3: "Answered all, retried every miss", 2: "Retried half or more", 1: "Retried fewer than half", 0: "Did not finish" }),
+      row("Growth", x.growth, 3, { 3: "Up 15+ points, or started On target", 2: "Up 8 to 14", 1: "Up 1 to 7", 0: "No rise" }),
+      row("Level", x.achievement, 4, { 4: "At or above your goal", 3: "One level below", 2: "Two below", 1: "Three or more below" }));
+    const strip = h("div", { style: "display:flex;gap:.5em;margin-top:.4em" }, ...[["Exceeds", "9-10"], ["Meets", "7-8"], ["Approaching", "5-6"], ["Beginning", "0-4"]].map(([n, r]) =>
+      h("div", { style: "flex:1;text-align:center;padding:.3em;border:1px solid #b9cbd0;border-radius:6px;" + (x.label === n ? HI : "color:#667") }, h("div", {}, n), h("div", { style: "font-size:.8em" }, r))));
+    return h("div", { class: "card" }, h("h3", {}, `Your grade: ${x.total} of 10, ${x.label}`),
+      h("p", { class: "sub" }, `Your goal: ${R.LEVELS[gi]} (${GOAL_AT[gi]} or more). You are at ${levelOf(t)} (${scale(t)}).`), tbl, strip);
+  }
+  /* every question missed in this try, with what the student said, the answer and why */
+  function missedCard() {
+    const misses = ST.resp.map((r, i) => ({ r, i })).filter(x => !x.r.ok && x.r.m);
+    if (!misses.length) return "";
+    const card = h("div", { class: "card" }, h("h3", {}, `What you missed and why (${misses.length})`));
+    misses.forEach(({ r, i }) => {
+      const tg = LV.targets.find(t => t.id === r.target), slot = ST.slots.find(x => x.i === i), m = r.m, u = m.unit ? " " + m.unit : "";
+      const box = h("div", { style: "border-top:1px solid #d5dde0;padding:.6em 0" }, h("div", { class: "sub" }, tg ? tg.name : r.target));
+      pics(SNAP["q" + i] || {}).forEach(n => box.append(n));
+      box.append(h("div", { class: "q" }, m.text), h("p", {}, h("b", {}, "You said: "), m.given == null ? "I don't know yet" : String(m.given) + u), h("p", {}, h("b", {}, "Answer: "), m.ans + u));
+      if (m.hint) box.append(h("p", {}, h("b", {}, "Why: "), m.hint));
+      if (slot) box.append(h("p", { class: slot.tries && slot.last.ok ? "fb ok" : "sub" }, slot.tries && slot.last.ok ? "✔ You got this kind right on the retest." : slot.tries ? "Still missed on the retest." : "Not retried yet."));
+      card.append(box);
+    });
+    return card;
   }
   function record(t) {
     if (KEY || !ST.resp.length) return;
@@ -323,7 +362,7 @@ export function run(LV) {
     header(); app.replaceChildren();
     const idHost = h("div"), msg = h("p", { class: "pesMsg no" }), btn = h("button", { class: "btn big", id: "bBegin", disabled: "" }, ST.started ? "Continue →" : "Begin →");
     app.append(h("div", { class: "card", id: "start" }, h("h2", {}, LV.title), h("p", {}, LV.intro),
-      h("p", {}, `${TIMED ? LV.minutes + " minutes. Answer as many as you can. " : LEN + " questions. "}The questions change with your answers: they get harder when you are right and easier when you are not. You will not see right or wrong while you answer. Then you look at some you missed, with the answers, and try them again. At the end you see your level and how much it went up.`),
+      h("p", {}, `${TIMED ? LV.minutes + " minutes. Answer as many as you can. " : LEN + " questions. "}The questions change with your answers: they get harder when you are right and easier when you are not. You will not see right or wrong while you answer. Then you look at some you missed, with the answers, and try them again. At the end you see your level, how much it went up, everything you missed and why, and your grade.${GOAL_ON ? " You keep taking the check until you reach your goal." : ""}`),
       clk().lockOn && NOLOCK !== LessonLock.offCode() ? h("p", {}, h("b", {}, "This runs full screen. Leaving it is counted.")) : null, idHost, btn, msg));
     const askId = MrD.ids.ask(idHost, { id: ST.id, period: ST.period, onChange: (i) => { btn.disabled = !i.valid; msg.textContent = ""; } });
     btn.onclick = () => {

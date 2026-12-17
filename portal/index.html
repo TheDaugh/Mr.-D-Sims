@@ -167,7 +167,7 @@ td.c-review{background:rgba(192,57,43,.18)}td.c-getting{background:rgba(217,154,
   function goalSelect(s) {
     var sel = el('select'), g = goals()[s.key]; sel.setAttribute('aria-label', 'Goal level for ' + s.first);
     LevelRubric.LEVELS.forEach(function (n, i) { var o = el('option', null, Q.esc(n)); o.value = i; sel.appendChild(o); });
-    sel.value = g == null ? LevelRubric.DEFAULT_GOAL : g; sel.onchange = function () { setGoal(s.key, +sel.value); renderAll(); }; return sel;
+    sel.value = g == null ? (function () { var t = LevelRubric.trend(s.recs).pop(); return t && t.lv.goal != null ? t.lv.goal : LevelRubric.DEFAULT_GOAL; })() : g; sel.onchange = function () { setGoal(s.key, +sel.value); renderAll(); }; return sel;
   }
   function trajectory(rows) {
     var W = 120 + rows.length * 110, H = 210, x = function (i) { return 70 + i * 110; }, y = function (v) { return 180 - (v - 140) / 120 * 150; }, g = '';
@@ -193,7 +193,7 @@ td.c-review{background:rgba(192,57,43,.18)}td.c-getting{background:rgba(217,154,
     var t = el('table', 'cls'), head = '<tr><th>Student</th><th>Goal</th>' + checks.map(function (c) { return '<th>' + Q.esc(shortName(c)) + '<br><small>' + Q.esc(c.day) + '</small></th>'; }).join('') + '</tr>';
     t.innerHTML = head; var tb = el('tbody');
     list.forEach(function (s) {
-      var tr = el('tr'), gi = G[s.key] == null ? LevelRubric.DEFAULT_GOAL : G[s.key], by = {}; LevelRubric.trend(s.recs).forEach(function (r) { by[r.lesson] = r; });
+      var tr = el('tr'), gi = G[s.key] == null ? (function () { var t = LevelRubric.trend(s.recs).pop(); return t && t.lv.goal != null ? t.lv.goal : LevelRubric.DEFAULT_GOAL; })() : G[s.key], by = {}; LevelRubric.trend(s.recs).forEach(function (r) { by[r.lesson] = r; });
       tr.appendChild(el('td', null, single ? Q.esc(s.first) : '<a href="#" data-k="' + Q.esc(s.key) + '">' + Q.esc(s.first) + (s.period ? ' p' + Q.esc(s.period) : '') + '</a>'));
       var gt = el('td'); gt.appendChild(goalSelect(s)); tr.appendChild(gt);
       checks.forEach(function (c) {

@@ -690,3 +690,10 @@ Atom Bench's `atomG` and `CSS` are now exported for reuse. Ran: lab unit tests 1
 - "Look inside" microscopic view per rig (bumps, bonds, cable). Eased animation: wobbling needle, turning disc, rising crate.
 - Student text rewritten as plain if/then sentences.
 - Checks run: unit 500 pass, physics/virtual-lab 64 pass, testlab.e2e all ok, vlab-standard (physics 7, chem 3) pass, labs-display pass. `tests/lock.e2e.js` fails for every virtual lab in this container, also with these changes stashed; smoke fails only on the three whiteboard pages (unload permissions policy).
+
+## 2026-12-17: level checks show students everything, goal and retake, highlighted rubric
+- Students now see the whole results screen (scale bar, first vs final, per-target table). The code-gated "For your teacher" box is gone on checks that set `goal`.
+- New "What you missed and why": every missed question (not only the 6 retested) with the student's answer, the answer, the generator's hint and the retest status. Miss detail is kept in `ST.resp[i].m`.
+- New grade card: the condensed rubric (Finishing, Growth, Level) with the earned cell highlighted, "N of 10", and the Exceeds / Meets / Approaching / Beginning strip with the earned one highlighted.
+- Goal and retake: a content file with `goal: 3` (On target) sends a student who finishes below it to "Take the check again" until they reach it; best try counts. The teacher can change one student's goal on that computer behind today's `MrD.codes.override()` (`localStorage lv:goal:<id>`). `lv.goal` is saved in the record and the portal uses it as the default goal.
+- Applied to the three Unit 4 checks and the physics Forces level check (`goal: 3`, loads `portal/level-rubric.js`). A check without `goal` keeps the old gated teacher view.
