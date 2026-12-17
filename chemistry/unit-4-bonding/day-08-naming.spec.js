@@ -77,7 +77,7 @@
   var SPEC = {
     id: 'day-08-naming', course: 'chem', unit: 'Unit 4 · Trends, Bonding and Naming', title: '4.8 · Naming Molecules and Bond Types',
     selfPaced: true, math: false,
-    trailer: { href: 'naming-trailer.html', label: 'Watch the trailer: one atom of oxygen', length: 'about 70 seconds' },
+    trailer: { href: 'naming-trailer.html', label: 'Watch the trailer: naming molecules and bond types', length: 'about 100 seconds' },
     question: 'How do we name a molecular compound, and how do the elements in a substance tell us which kind of bond holds it together?',
     targets: ['I can name a molecular compound with prefixes.', 'I can write a formula from a name.', 'I can tell the bond from the elements: ionic, covalent or metallic.', 'I can use the sea of electrons to explain why metals conduct and bend.'],
     tabs: ['Warm-up', 'Predict', 'Concept (pictures)', 'I do (watch)', 'You do', 'Practice', 'Check', 'Wrap-up'],
