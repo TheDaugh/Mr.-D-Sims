@@ -122,10 +122,12 @@
         render: function (card, c) {
           var S = c.S; card.appendChild(el('h2', null, opts.title));
           card.appendChild(el('p', 'qtext', opts.question));
-          if (opts.trailer) {   // a short film that asks the question; it plays here, so a locked page never has to leave
-            var tb = el('button', 'btn', '▶ ' + opts.trailer.label + ' (' + opts.trailer.length + ')'), tf = null; tb.type = 'button'; tb.id = 'btn-trailer';
-            tb.onclick = function () { if (tf) { tf.remove(); tf = null; tb.textContent = '▶ ' + opts.trailer.label + ' (' + opts.trailer.length + ')'; return; } tf = el('iframe'); tf.src = opts.trailer.href + '?embed=1'; tf.title = 'Trailer'; tf.allow = 'autoplay; fullscreen'; tf.style.cssText = 'width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:8px;margin:8px 0;background:#0e1620'; card.insertBefore(tf, tb.nextSibling); tb.textContent = 'Close the trailer'; };
-            card.appendChild(tb);
+          if (opts.trailer) {   // the trailer opens with the page and must be watched to the end before Continue; it plays here so a locked page never has to leave
+            var tf = el('iframe'); tf.id = 'trailer-frame'; tf.src = opts.trailer.href + '?embed=1'; tf.title = 'Trailer, ' + opts.trailer.length; tf.allow = 'autoplay; fullscreen'; tf.setAttribute('allowfullscreen', '');
+            tf.style.cssText = 'width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:8px;margin:8px 0;background:#0e1620'; card.appendChild(tf);
+            var tm = el('p', 'hint', S.trailerSeen ? 'You have watched the trailer. Press Play to watch it again.' : 'Press Play and watch the whole trailer (' + opts.trailer.length + '). Continue unlocks when it ends.'); card.appendChild(tm);
+            if (!K._trailerListen) { K._trailerListen = true; window.addEventListener('message', function (e) { if (e.data && e.data.trailerDone && K._trailerS && !K._trailerS.trailerSeen) { K._trailerS.trailerSeen = true; LE.save(); LE.gate(); var t2 = document.querySelector('#trailer-frame + .hint'); if (t2) t2.textContent = 'Trailer watched. Continue is open.'; } }); }
+            K._trailerS = S;
           }
           card.appendChild(el('h3', null, 'By the end you can'));
           var ul = el('ul'); (opts.targets || []).forEach(function (t) { ul.appendChild(el('li', null, t)); }); card.appendChild(ul);
@@ -143,7 +145,7 @@
             f.addEventListener('input', upd); pe.addEventListener('input', upd);
           }
         },
-        canLeave: function (c) { return c.S.first.trim().length > 0 && c.S.period.trim().length > 0; },
+        canLeave: function (c) { return c.S.first.trim().length > 0 && c.S.period.trim().length > 0 && (!opts.trailer || c.S.trailerSeen || LE.isKey()); },
         teacher: function () { return '<p>' + (cfg.identity === 'id' ? 'Students type the ID from their card; a typo is caught on the page. Numbers are seeded from the ID, so a student gets the same values on any device.' : 'First name and period only.') + '</p>'; } };
     };
 

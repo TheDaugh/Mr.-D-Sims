@@ -194,7 +194,7 @@ tr.stuck td{background:rgba(184,59,36,.15)}tr.idle td{color:var(--muted)}tr.done
   var chips=[["all","All"]].concat(Object.keys(CN).map(function(c){return[c,CN[c]]}));
   chips.forEach(function(c){var b=document.createElement("button");b.type="button";b.textContent=c[1];b.setAttribute("aria-pressed",c[0]==="all");b.onclick=function(){shown=c[0];[].forEach.call($("lf").children,function(x){x.setAttribute("aria-pressed",x===b)});lessons()};$("lf").appendChild(b)});
   lessons();
-  $("others").innerHTML="<tr><th>Page</th><th>Teacher view</th></tr>"+[["Physics: Forces Level Check","physics/forces-level-check.html"],["Physics: Forces Day 5 Spring Test Trailer","physics/springs-trailer.html"],["Chem: Unit 4 Day 1 Trailer","chemistry/unit-4-bonding/element-trailer.html"],["Chem: Unit 4 Day 8 Trailer","chemistry/unit-4-bonding/naming-trailer.html"],["Chem: Unit 4 Day 1 Trends Lab","chemistry/unit-4-bonding/trends-explorer.html"]].map(function(x){return"<tr><td>"+x[0]+'</td><td><a href="../'+x[1]+'#key">#key</a></td></tr>'}).join("");
+  $("others").innerHTML="<tr><th>Page</th><th>Teacher view</th></tr>"+[["Physics: Forces Level Check","physics/forces-level-check.html"],["Physics: Forces Day 5 Spring Test Trailer","physics/springs-trailer.html"],["Chem: Unit 4 Day 1 Trailer","chemistry/unit-4-bonding/element-trailer.html"],["Chem: 4.8 Trailer","chemistry/unit-4-bonding/naming-trailer.html"],["Chem: Unit 4 Day 1 Trends Lab","chemistry/unit-4-bonding/trends-explorer.html"]].map(function(x){return"<tr><td>"+x[0]+'</td><td><a href="../'+x[1]+'#key">#key</a></td></tr>'}).join("");
   /* student ids */
   var table=[];
   function show(){
