@@ -1,0 +1,110 @@
+Title: Chemical reactions
+Time: 20
+
+In 2H2 + O2 -> 2H2O, which are the reactants?
+* H2 and O2
+- H2O only
+- H2, O2 and H2O
+- the 2s in front
+
+Which one is a sign of a chemical change?
+* A gas forms when two liquids mix
+- Ice melts into water
+- Sugar dissolves in tea
+- A glass breaks
+
+A solid forms when two clear solutions are mixed. The solid is called a...
+* precipitate
+- catalyst
+- reactant
+- solvent
+
+Why must a chemical equation be balanced?
+* Atoms are not created or destroyed
+- Molecules are not created or destroyed
+- The coefficients must add to the same number
+- Each side must have the same number of compounds
+
+How many oxygen atoms are in 3H2O?
+* 3
+- 1
+- 2
+- 6
+
+How many hydrogen atoms are in 2NH3?
+* 6
+- 3
+- 5
+- 2
+
+To balance an equation, you may change...
+* the coefficients
+- the subscripts
+- both coefficients and subscripts
+- the products
+
+Which equation is balanced?
+* 2H2 + O2 -> 2H2O
+- H2 + O2 -> H2O
+- H2 + O2 -> 2H2O
+- 2H2 + 2O2 -> 2H2O
+
+Balance: __N2 + __H2 -> __NH3. What are the coefficients?
+* 1, 3, 2
+- 1, 1, 2
+- 2, 3, 2
+- 1, 3, 1
+
+What type of reaction is A + B -> AB?
+* synthesis
+- decomposition
+- single replacement
+- double replacement
+
+What type of reaction is 2H2O -> 2H2 + O2?
+* decomposition
+- synthesis
+- combustion
+- single replacement
+
+What type of reaction is Zn + 2HCl -> ZnCl2 + H2?
+* single replacement
+- double replacement
+- synthesis
+- decomposition
+
+What type of reaction is AgNO3 + NaCl -> AgCl + NaNO3?
+* double replacement
+- single replacement
+- decomposition
+- synthesis
+
+What type of reaction is CH4 + 2O2 -> CO2 + 2H2O?
+* combustion
+- synthesis
+- decomposition
+- double replacement
+
+The burning of a hydrocarbon in plenty of oxygen always makes...
+* CO2 and H2O
+- CO2 and H2
+- C and H2O
+- CO and O2
+
+What does (aq) mean after a formula?
+* dissolved in water
+- a liquid
+- a gas
+- a solid
+
+Predict the product: 2Na + Cl2 -> ?
+* 2NaCl
+- Na2Cl
+- NaCl2
+- 2Na + 2Cl
+
+10 g of reactants react in a sealed bag. What is the mass of the products?
+* 10 g
+- less than 10 g
+- more than 10 g
+- it depends on the reaction

@@ -25,6 +25,7 @@ Run from the repo root with a static server (`python3 -m http.server 8123`). Pla
 | `TZ=America/New_York node tests/assessment.e2e.js` | The calculus Unit 3 Review + Quiz and Review + Test pages: review needs every item, the pass mark, a retake with different questions, the next-lesson link only on a pass, no hints in the scored part. |
 | `cd chemistry/virtual-lab && npm test`, and the e2e files in `chemistry/virtual-lab/test/` (`pes.e2e.js`, `pes-guide.e2e.js`, `zeff.e2e.js`) | The photoelectron and Pull Bench labs, including the checkpoint rule (3 right, 3 misses lock, today's unlock code). |
 | `node tests/smoke.js` | Every lesson, hub, teacher page and the portal load with no JavaScript errors (`KEY=1` also opens each lesson at `#key`). |
+| `node tests/quiz.e2e.js` | Live quiz: projector plus four students through a local PeerJS server (`npm i peer`, then `npx peerjs --port 9000 --host 127.0.0.1`). |
 
 ## New lesson checklist (spec-based, preferred)
 
