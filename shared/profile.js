@@ -30,6 +30,7 @@
     if (r.lv) {    // a level check's scaled scores: numbers and a level word only, so the portal can show progress
       var t = {}; Object.keys(r.lv.targets || {}).forEach(function (k) { t[k] = +r.lv.targets[k]; });
       out.lv = { score: +r.lv.score, first: +r.lv.first, level: String(r.lv.level), attempt: r.lv.attempt | 0, answered: r.lv.answered | 0, of: r.lv.of | 0, missed: r.lv.missed | 0, retested: r.lv.retested | 0, targets: t };
+      if (r.lv.goal != null) out.lv.goal = r.lv.goal | 0;   // set only by checks that have a goal
     }
     return out;
   }

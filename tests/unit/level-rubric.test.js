@@ -35,5 +35,7 @@ test("MrD.profile keeps a level check's lv and drops anything else", () => {
   vm.runInNewContext(fs.readFileSync("shared/profile.js", "utf8"), { window: win, localStorage: win.localStorage });
   win.MrD.profile.record({ course: "stats", lesson: "L", day: "2026-12-14", first: "A", period: "3", items: [{ skill: "s", ok: true }], lv: { score: 195, first: 171, level: "Nearly there", attempt: 0, answered: 20, of: 20, missed: 4, retested: 4, targets: { t1: 180 }, junk: "x" } });
   const r = win.MrD.profile.all()[0]; assert.strictEqual(JSON.stringify(r.lv), JSON.stringify({ score: 195, first: 171, level: "Nearly there", attempt: 0, answered: 20, of: 20, missed: 4, retested: 4, targets: { t1: 180 } }));
-  win.MrD.profile.record({ course: "stats", lesson: "M", day: "2026-12-14", first: "A", period: "3", items: [{ skill: "s", ok: true }] }); assert.strictEqual(win.MrD.profile.all()[1].lv, undefined);
+  win.MrD.profile.record({ course: "stats", lesson: "G", day: "2026-12-15", first: "A", period: "3", items: [{ skill: "s", ok: true }], lv: { score: 195, first: 171, level: "Nearly there", attempt: 0, goal: 3, answered: 20, of: 20, missed: 4, retested: 4, targets: { t1: 180 } } });
+  assert.strictEqual(win.MrD.profile.all().find(x => x.lesson === "G").lv.goal, 3);   // a goal is kept when the check has one
+  win.MrD.profile.record({ course: "stats", lesson: "M", day: "2026-12-14", first: "A", period: "3", items: [{ skill: "s", ok: true }] }); assert.strictEqual(win.MrD.profile.all().find(x => x.lesson === "M").lv, undefined);
 });

@@ -6,7 +6,7 @@ const A = D12.types, S = D34.types;
 
 const NEXT = (starting, building, nearly, on, beyond) => [starting, building, nearly, on, beyond];
 export default {
-  id: "stats-4-1-4-3-level", title: "Level Check: 4.1 to 4.3", perTarget: 4,
+  id: "stats-4-1-4-3-level", title: "Level Check: 4.1 to 4.3", perTarget: 4, goal: 3,
   intro: "This check shows where you are on two-way tables, association and scatterplots.",
   targets: [
     { id: "4.1-read", name: "Read a two-way table", lt: "I can find a count or a total in a two-way table.",
