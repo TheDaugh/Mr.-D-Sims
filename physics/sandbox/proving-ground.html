@@ -52,7 +52,7 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
   "use strict";
   function $(id) { return document.getElementById(id); }
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
-  var KEY = /key/.test(location.hash), RW = 320, RH = 200, MW = 40, MH = 9, WALLH = 2.4, EYE = 1.2, FOV = 0.9;
+  var KEY = /key/.test(location.hash), RW = 320, RH = 200, MW = 40, MH = 17, WALLH = 2.4, EYE = 1.2, FOV = 0.9;
   var cv = $("cv"), ctx = cv.getContext("2d"); cv.width = RW; cv.height = RH; ctx.imageSmoothingEnabled = false;
 
   /* ---------- sound ---------- */
@@ -92,25 +92,38 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
     var im = new Image(); im.onload = function () { SPRITE[k] = { img: im, ar: im.width / im.height, real: true }; }; im.src = "img/" + k + ".png";
   });
 
+  /* ---------- vehicle and rider sprites (side views, drawn in code) ---------- */
+  var VS = {};
+  function mkSpr(w, h, fn) { var c = document.createElement("canvas"); c.width = w; c.height = h; var q = c.getContext("2d"); q.lineWidth = 3; q.strokeStyle = "#111"; fn(q, w, h); return c; }
+  function wheel(q, x, y, r) { q.fillStyle = "#111"; q.beginPath(); q.arc(x, y, r, 0, 7); q.fill(); q.fillStyle = "#9aa0a6"; q.beginPath(); q.arc(x, y, r * 0.45, 0, 7); q.fill(); }
+  VS.cart = { len: 1.1, h: 1.0, img: mkSpr(160, 160, function (q, w, h) { q.strokeStyle = "#cfd4d9"; q.lineWidth = 4; q.beginPath(); q.moveTo(20, 20); q.lineTo(34, 70); q.lineTo(34, 100); q.moveTo(34, 70); q.lineTo(150, 70); q.lineTo(132, 112); q.lineTo(40, 112); q.moveTo(20, 20); q.lineTo(8, 20); for (var i = 1; i < 5; i++) { q.moveTo(34 + i * 24, 70); q.lineTo(40 + i * 21, 112); } q.moveTo(36, 90); q.lineTo(142, 90); q.stroke(); q.strokeStyle = "#111"; q.lineWidth = 3; wheel(q, 48, 138, 14); wheel(q, 124, 138, 14); }) };
+  VS.car = { len: 4.2, h: 1.5, img: mkSpr(448, 160, function (q, w, h) { q.fillStyle = "#d9480f"; q.beginPath(); q.moveTo(10, 110); q.lineTo(10, 80); q.lineTo(110, 70); q.lineTo(150, 20); q.lineTo(300, 20); q.lineTo(350, 68); q.lineTo(438, 78); q.lineTo(438, 112); q.closePath(); q.fill(); q.stroke(); q.save(); q.globalCompositeOperation = "destination-out"; q.beginPath(); q.moveTo(160, 28); q.lineTo(120, 66); q.lineTo(330, 66); q.lineTo(296, 28); q.closePath(); q.fill(); q.restore(); q.fillStyle = "rgba(150,200,230,.28)"; q.beginPath(); q.moveTo(160, 28); q.lineTo(120, 66); q.lineTo(330, 66); q.lineTo(296, 28); q.closePath(); q.fill(); q.stroke(); q.fillStyle = "#fff3bf"; q.fillRect(426, 82, 12, 12); q.fillStyle = "#e03131"; q.fillRect(10, 84, 8, 12); wheel(q, 96, 124, 28); wheel(q, 356, 124, 28); }) };
+  VS.truck = { len: 6.6, h: 3.0, img: mkSpr(440, 200, function (q, w, h) { q.fillStyle = "#adb5bd"; q.fillRect(8, 20, 270, 128); q.strokeRect(8, 20, 270, 128); q.fillStyle = "#1971c2"; q.beginPath(); q.moveTo(284, 148); q.lineTo(284, 40); q.lineTo(360, 40); q.lineTo(400, 92); q.lineTo(432, 100); q.lineTo(432, 148); q.closePath(); q.fill(); q.stroke(); q.save(); q.globalCompositeOperation = "destination-out"; q.fillRect(300, 50, 54, 40); q.restore(); q.fillStyle = "rgba(150,200,230,.28)"; q.fillRect(300, 50, 54, 40); q.strokeRect(300, 50, 54, 40); q.fillStyle = "#fff3bf"; q.fillRect(420, 108, 12, 14); wheel(q, 80, 166, 30); wheel(q, 170, 166, 30); wheel(q, 360, 166, 30); }) };
+  var RIDER = mkSpr(64, 128, function (q, w, h) { q.fillStyle = "#e8b98a"; q.beginPath(); q.arc(32, 18, 14, 0, 7); q.fill(); q.stroke(); q.fillStyle = "#2f9e44"; q.fillRect(16, 34, 32, 44); q.strokeRect(16, 34, 32, 44); q.fillStyle = "#2b3a67"; q.fillRect(18, 78, 12, 44); q.fillRect(34, 78, 12, 44); q.strokeRect(18, 78, 12, 44); q.strokeRect(34, 78, 12, 44); q.fillStyle = "#e8b98a"; q.fillRect(44, 40, 16, 8); q.strokeRect(44, 40, 16, 8); q.fillStyle = "#111"; q.fillRect(38, 14, 3, 3); });
+  var RSEAT = { cart: { dx: -0.05, z: 0.25, h: 0.95 }, car: { dx: -0.45, z: 0.35, h: 0.95 }, truck: { dx: 2.0, z: 1.15, h: 0.95 } };
+
   /* ---------- state ---------- */
   var VEH = { cart: { n: "Shopping cart", kg: 12, acc: 5, top: 8, col: "#adb5bd" }, car: { n: "Car", kg: 1260, acc: 4, top: 14, col: "#d9480f" }, truck: { n: "Truck", kg: 9000, acc: 2.5, top: 12, col: "#1971c2" } };
   var VEHK = ["cart", "car", "truck"], TIERS = ["AT REST", "SAME WAY", "HEAD ON", "MIX IT UP"];
-  var P = { x: 3, y: MH / 2, a: 0, v: 0, veh: "car", steer: 0 }, T = null, lab = null, mode = "drive", phase = "lab", prog = { tier: 0, ok: 0, round: 0, right: 0 };
+  var P = { x: 3, y: MH / 2, a: 0, v: 0, veh: "car", steer: 0 }, R = { lean: 0, lv: 0, thrown: false, x: 0, z: 0, vx: 0, vz: 0, rot: 0, rv: 0 }, SC = { x: 0, y: MH / 2 + 5, a: -Math.PI / 2, fov: 1.2 }, T = null, lab = null, mode = "drive", phase = "lab", prog = { tier: 0, ok: 0, round: 0, right: 0 };
   var hold = { f: false, b: false, g: false, k: false }, keys = {}, shake = 0, flash = 0, hitT = 0, hitInfo = null, calcT = 0, freeMsg = "", bob = 0, respawnT = 0;
   function fmt(n) { var s = Math.abs(Math.round(n * 100) / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f"); return (n < 0 ? "−" : "") + s; }
   function pick(a, i) { return a[((i % a.length) + a.length) % a.length]; }
 
-  function newTarget(key, x, plan) { var m = MEME[key]; T = { key: key, name: m.n, kg: m.kg, h: m.h, x: x, y: MH / 2, v: 0, plan: plan, go: false, stuck: false }; }
-  function resetPlayer(vk) { P = { x: 3, y: MH / 2, a: 0, v: 0, veh: vk, steer: 0 }; hold.f = hold.b = hold.g = hold.k = false; mode = "drive"; hitInfo = null; flash = 0; shake = 0; }
+  function newTarget(key, x, plan) { var m = MEME[key]; T = { key: key, name: m.n, kg: m.kg, h: m.h, x: x, y: MH / 2, z: 0, vz: 0, rot: 0, rv: 0, v: 0, plan: plan, go: false, stuck: false }; }
+  function tw() { return T.h * SPRITE[T.key].ar; }
+  function front() { return P.x + VS[P.veh].len / 2; }
+  function eyeX() { return P.x + { cart: 0.3, car: 0.2, truck: 1.5 }[P.veh]; }
+  function resetPlayer(vk) { P = { x: 3, y: MH / 2, a: 0, v: 0, veh: vk, steer: 0 }; hold.f = hold.b = hold.g = hold.k = false; mode = "drive"; hitInfo = null; flash = 0; shake = 0; R = { lean: 0, lv: 0, thrown: false, x: 0, z: 0, vx: 0, vz: 0, rot: 0, rv: 0 }; }
 
   /* ---------- rendering: first person ---------- */
   var img = ctx.createImageData(RW, RH), zbuf = new Float32Array(RW);
-  function draw3D() {
-    var d = img.data, dx = Math.cos(P.a), dy = Math.sin(P.a), px = -dy * FOV, py = dx * FOV, x, y, i;
+  function draw3D(C) {
+    var d = img.data, dx = Math.cos(C.a), dy = Math.sin(C.a), px = -dy * C.fov, py = dx * C.fov, x, y, i;
     for (y = 0; y < RH; y++) {
       var floor = y > RH / 2, dist = RH / (2 * Math.abs(y - RH / 2 + 0.01)), f = clamp(1 - dist / 24, 0.1, 1);
       for (x = 0; x < RW; x++) {
-        var cx = 2 * x / RW - 1, fx = P.x + (dx + px * cx) * dist, fy = P.y + (dy + py * cx) * dist, r, gg, b, t = (Math.floor(fx) + Math.floor(fy)) & 1;
+        var cx = 2 * x / RW - 1, fx = C.x + (dx + px * cx) * dist, fy = C.y + (dy + py * cx) * dist, r, gg, b, t = (Math.floor(fx) + Math.floor(fy)) & 1;
         if (floor) { if (Math.abs(fy - MH / 2) < 0.07) { r = 205; gg = 170; b = 40; } else if (fy < 1.15 || fy > MH - 1.15) { r = 150; gg = 30; b = 25; } else { r = t ? 72 : 58; gg = t ? 58 : 46; b = t ? 50 : 40; } }
         else { var lit = (fx / 4 - Math.floor(fx / 4)) < 0.12 && Math.abs(fy - MH / 2) < 1.6; if (lit) { r = 230; gg = 150; b = 70; } else { r = t ? 62 : 50; gg = t ? 24 : 18; b = t ? 20 : 15; } }
         i = (y * RW + x) * 4; d[i] = r * f; d[i + 1] = gg * f; d[i + 2] = b * f; d[i + 3] = 255;
@@ -118,22 +131,26 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
     }
     ctx.putImageData(img, 0, 0);
     for (x = 0; x < RW; x++) {
-      var camX = 2 * x / RW - 1, rx = dx + px * camX, ry = dy + py * camX, mx = Math.floor(P.x), my = Math.floor(P.y), ddx = Math.abs(1 / (rx || 1e-9)), ddy = Math.abs(1 / (ry || 1e-9)), stx = rx < 0 ? -1 : 1, sty = ry < 0 ? -1 : 1, sdx = (rx < 0 ? P.x - mx : mx + 1 - P.x) * ddx, sdy = (ry < 0 ? P.y - my : my + 1 - P.y) * ddy, side = 0, hit = 0, n = 0;
+      var camX = 2 * x / RW - 1, rx = dx + px * camX, ry = dy + py * camX, mx = Math.floor(C.x), my = Math.floor(C.y), ddx = Math.abs(1 / (rx || 1e-9)), ddy = Math.abs(1 / (ry || 1e-9)), stx = rx < 0 ? -1 : 1, sty = ry < 0 ? -1 : 1, sdx = (rx < 0 ? C.x - mx : mx + 1 - C.x) * ddx, sdy = (ry < 0 ? C.y - my : my + 1 - C.y) * ddy, side = 0, hit = 0, n = 0;
       while (!hit && n++ < 80) { if (sdx < sdy) { sdx += ddx; mx += stx; side = 0; } else { sdy += ddy; my += sty; side = 1; } hit = wallAt(mx, my); }
       var perp = side === 0 ? sdx - ddx : sdy - ddy; if (perp < 0.05) perp = 0.05; zbuf[x] = perp;
-      var lh = RH / perp, wx = side === 0 ? P.y + perp * ry : P.x + perp * rx; wx -= Math.floor(wx); var tx = Math.floor(wx * 64);
+      var lh = RH / perp, wx = side === 0 ? C.y + perp * ry : C.x + perp * rx; wx -= Math.floor(wx); var tx = Math.floor(wx * 64);
       ctx.drawImage(TEX[hit], tx, 0, 1, 64, x, RH / 2 - lh / 2, 1, lh);
       ctx.fillStyle = "rgba(0,0,0," + clamp((side ? 0.35 : 0.1) + perp / 26, 0, 0.92) + ")"; ctx.fillRect(x, RH / 2 - lh / 2, 1, lh);
     }
-    if (T) {
-      var sx = T.x - P.x, sy = T.y - P.y, inv = 1 / (px * dy - dx * py), tX = inv * (dy * sx - dx * sy), tY = inv * (-py * sx + px * sy);
-      if (tY > 0.2) {
-        var S = SPRITE[T.key], ppm = RH / (WALLH * tY), hp = T.h * ppm, wp = hp * S.ar, cxp = (RW / 2) * (1 + tX / tY), bot = RH / 2 + EYE * ppm, x0 = Math.floor(cxp - wp / 2), x1 = Math.floor(cxp + wp / 2), xx, sw = S.img.width;
-        for (xx = Math.max(0, x0); xx < Math.min(RW, x1); xx++) { if (tY >= zbuf[xx]) continue; var u = Math.floor((xx - x0) / wp * sw); ctx.drawImage(S.img, u, 0, 1, S.img.height, xx, bot - hp, 1, hp); }
-        ctx.fillStyle = "rgba(0,0,0," + clamp(tY / 30, 0, 0.7) + ")"; ctx.globalCompositeOperation = "source-atop"; ctx.globalCompositeOperation = "source-over";
-      }
-    }
-    dash();
+    var objs = [];
+    if (mode === "drive") objs.push({ x: T.x, y: T.y, z: T.z, h: T.h, ar: SPRITE[T.key].ar, img: SPRITE[T.key].img, rot: T.rot, pv: 0.5 });
+    else { var V = VS[P.veh], S = RSEAT[P.veh], rd = { x: R.thrown ? R.x : P.x + S.dx, y: P.y + 0.01, z: R.thrown ? R.z : S.z, h: S.h, ar: 0.5, img: RIDER, rot: R.thrown ? R.rot : R.lean, pv: 0.62 }, vo = { x: P.x, y: P.y, z: 0, h: V.h, ar: V.len / V.h, img: V.img, rot: 0, pv: 0.5 };
+      objs.push({ x: T.x, y: T.y, z: T.z, h: T.h, ar: SPRITE[T.key].ar, img: SPRITE[T.key].img, rot: T.rot, pv: 0.5 }); if (!R.thrown) objs.push(rd); objs.push(vo); if (R.thrown) objs.push(rd); }
+    var inv = 1 / (px * dy - dx * py);
+    function proj(wx, wy, wz) { var sx = wx - C.x, sy = wy - C.y, tX = inv * (dy * sx - dx * sy), tY = inv * (-py * sx + px * sy), ppm = RH / (WALLH * tY); return { x: (RW / 2) * (1 + tX / tY), y: RH / 2 + (EYE - wz) * ppm, ppm: ppm, tY: tY }; }
+    objs.forEach(function (o) {
+      var q = proj(o.x, o.y, o.z); if (q.tY < 0.2) return; var hp = o.h * q.ppm, wp = hp * o.ar, x0 = q.x - wp / 2;
+      if (o.rot) { if (q.tY >= zbuf[clamp(Math.floor(q.x), 0, RW - 1)]) return; ctx.save(); ctx.translate(q.x, q.y - hp * (1 - o.pv)); ctx.rotate(o.rot); ctx.drawImage(o.img, -wp / 2, -hp * o.pv, wp, hp); ctx.restore(); return; }
+      var sw = o.img.width, xx; for (xx = Math.max(0, Math.floor(x0)); xx < Math.min(RW, Math.floor(x0 + wp)); xx++) { if (q.tY >= zbuf[xx]) continue; ctx.drawImage(o.img, Math.floor((xx - x0) / wp * sw), 0, 1, o.img.height, xx, q.y - hp, 1, hp); }
+    });
+    if (mode === "calc" && lab) { var arr = function (o, vv, col, zt) { if (!vv) return; var q = proj(o.x, o.y, zt), L = clamp(Math.abs(vv) * 5, 8, 90) * Math.sign(vv); ctx.fillStyle = col; ctx.fillRect(Math.min(q.x, q.x + L), q.y - 2, Math.abs(L), 4); var dd = Math.sign(vv); ctx.beginPath(); ctx.moveTo(q.x + L + dd * 8, q.y); ctx.lineTo(q.x + L, q.y - 6); ctx.lineTo(q.x + L, q.y + 6); ctx.fill(); }; arr(P, lab.dv, "#74c0fc", VS[P.veh].h + 0.7); arr(T, lab.dt, "#ff8787", T.h + 0.5); ctx.fillStyle = "#cdb88a"; ctx.font = "bold 9px monospace"; ctx.fillText("RIGHT = +", RW - 70, 176); }
+    if (mode === "drive") dash();
   }
   function dash() {
     var v = VEH[P.veh], bobY = Math.sin(bob) * clamp(P.v / 10, 0, 1) * 1.5, g = ctx;
@@ -141,18 +158,6 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
     else if (P.veh === "truck") { g.fillStyle = "#0b3a66"; g.fillRect(0, 140 + bobY, RW, 60); g.fillStyle = "#1971c2"; g.fillRect(40, 138 + bobY, 240, 14); g.fillStyle = "#0b2a4a"; g.fillRect(0, 0, 14, RH); g.fillRect(RW - 14, 0, 14, RH); g.fillRect(0, 0, RW, 6); g.fillStyle = "#1a1a1a"; g.fillRect(0, 178, RW, 22); }
     else { g.strokeStyle = "#cfd4d9"; g.lineWidth = 2; g.beginPath(); g.moveTo(40, RH); g.lineTo(60, 140 + bobY); g.lineTo(260, 140 + bobY); g.lineTo(280, RH); g.stroke(); for (var k = 1; k < 8; k++) { g.beginPath(); g.moveTo(60 + k * 25, 140 + bobY); g.lineTo(46 + k * 32, RH); g.stroke(); } g.beginPath(); g.moveTo(52, 156 + bobY); g.lineTo(268, 156 + bobY); g.moveTo(46, 172 + bobY); g.lineTo(274, 172 + bobY); g.stroke(); g.fillStyle = "#1a1a1a"; g.fillRect(0, 178, RW, 22); }
     if (P.veh !== "cart") { g.save(); g.translate(RW / 2, 176); g.rotate(P.steer * 0.8); g.strokeStyle = "#222"; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 18, 0, 7); g.moveTo(-18, 0); g.lineTo(18, 0); g.moveTo(0, 0); g.lineTo(0, 18); g.stroke(); g.restore(); }
-  }
-
-  /* ---------- rendering: the 2-D calculation view ---------- */
-  function draw2D() {
-    var g = ctx, gy = 168; g.fillStyle = "#1a0605"; g.fillRect(0, 0, RW, RH); g.fillStyle = "#3a120c"; g.fillRect(0, 100, RW, 60); g.fillStyle = "#4d3b2e"; g.fillRect(0, gy, RW, 32); g.fillStyle = "#2a1e16"; g.fillRect(0, gy, RW, 3);
-    var v = VEH[P.veh], vw = P.veh === "cart" ? 34 : P.veh === "car" ? 64 : 92, vh = P.veh === "cart" ? 22 : P.veh === "car" ? 26 : 40, vx = 40;
-    g.fillStyle = v.col; g.fillRect(vx, gy - vh - 6, vw, vh); g.fillStyle = "#a5d8ff"; if (P.veh !== "cart") g.fillRect(vx + vw - 22, gy - vh - 2, 16, 10); g.fillStyle = "#111"; g.beginPath(); g.arc(vx + 10, gy - 6, 6, 0, 7); g.arc(vx + vw - 10, gy - 6, 6, 0, 7); g.fill();
-    var S = SPRITE[T.key], th = 70 * T.h / 1.8 + 22, tw = th * S.ar, tx = 220; g.drawImage(S.img, tx, gy - th, tw, th);
-    function arr(x, y, v, col) { if (!v) return; var L = clamp(Math.abs(v) * 7, 8, 90) * Math.sign(v); g.fillStyle = col; g.fillRect(Math.min(x, x + L), y - 2, Math.abs(L), 4); var d = Math.sign(v); g.beginPath(); g.moveTo(x + L + d * 8, y); g.lineTo(x + L, y - 6); g.lineTo(x + L, y + 6); g.fill(); }
-    arr(vx + vw / 2, gy - vh - 22, lab ? lab.dv : P.v, "#74c0fc"); arr(tx + tw / 2, gy - th - 14, lab ? lab.dt : T.v, "#ff8787");
-    g.fillStyle = "#cdb88a"; g.font = "bold 9px monospace"; g.fillText("RIGHT = +", RW - 70, 190);
-    if (calcT < 0.45) { g.fillStyle = "#000"; var cx, cy, p = 1 - calcT / 0.45; for (cx = 0; cx < RW; cx += 8) for (cy = 0; cy < RH; cy += 8) if (Math.random() < p) g.fillRect(cx, cy, 8, 8); }
   }
 
   /* ---------- HUD (drawn small, Doom status bar) ---------- */
@@ -165,7 +170,11 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
     var fx = 296, ang = phase === "lab" ? prog.ok > 0 : true; g.fillStyle = "#e8b98a"; g.fillRect(fx, 184, 14, 14); g.fillStyle = "#111"; g.fillRect(fx + 3, 188, 2, 2); g.fillRect(fx + 9, 188, 2, 2); g.fillRect(fx + 4, ang ? 193 : 194, 6, 1); if (ang) { g.fillRect(fx + 2, 186, 4, 1); g.fillRect(fx + 8, 186, 4, 1); }
     if (flash > 0) { g.fillStyle = "rgba(255,60,30," + clamp(flash, 0, 0.7) + ")"; g.fillRect(0, 0, RW, RH); }
   }
-  function render() { if (mode === "calc") draw2D(); else draw3D(); hud(); cv.style.transform = shake > 0.2 ? "translate(" + ((Math.random() - 0.5) * shake) + "px," + ((Math.random() - 0.5) * shake) + "px)" : ""; }
+  function render() {
+    var side = mode !== "drive"; if (side) { var mx = (P.x + T.x) / 2, span = Math.abs(T.x - P.x) + VS[P.veh].len + tw() + 3; SC.x += (mx - SC.x) * 0.1; SC.fov += (clamp(span / 10, 0.9, 2.4) - SC.fov) * 0.1; draw3D(SC); if (mode === "calc" && calcT < 0.45) { ctx.fillStyle = "#000"; var cx, cy, pr = 1 - calcT / 0.45; for (cx = 0; cx < RW; cx += 8) for (cy = 0; cy < RH; cy += 8) if (Math.random() < pr) ctx.fillRect(cx, cy, 8, 8); } }
+    else draw3D({ x: eyeX(), y: P.y, a: P.a, fov: FOV });
+    hud(); cv.style.transform = shake > 0.2 ? "translate(" + ((Math.random() - 0.5) * shake) + "px," + ((Math.random() - 0.5) * shake) + "px)" : "";
+  }
 
   /* ---------- the lab ---------- */
   function labStart() { phase = "lab"; prog = { tier: 0, ok: 0, round: 0, right: 0 }; labRound(); }
@@ -180,7 +189,7 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
     setTimeout(function () { if (lab && mode === "drive" && !lab.steps.length) c.hidden = true; }, 6000);
   }
   function labFreeze() {
-    hold.f = hold.b = hold.g = hold.k = false; var L = lab; mode = "calc"; calcT = 0; L.dv = Math.round(P.v); L.dt = L.eo ? -L.dv : Math.round(T.v); L.vm = VEH[P.veh].kg; L.tm = T.kg;
+    hold.f = hold.b = hold.g = hold.k = false; var L = lab; mode = "calc"; calcT = 0; P.y = T.y = MH / 2; P.a = 0; SC.x = (P.x + T.x) / 2; L.dv = Math.round(P.v); L.dt = L.eo ? -L.dv : Math.round(T.v); L.vm = VEH[P.veh].kg; L.tm = T.kg;
     var Tr = L.tier, vn = VEH[L.veh].n.toLowerCase(), tn = T.name, pv = L.vm * L.dv, pt = L.tm * L.dt, tot = pv + pt, st = [];
     L.pv = pv; L.pt = pt; L.tot = tot;
     if (Tr === 0) st.push({ t: "num", q: "What is the momentum of your " + vn + "?  (kg·m/s)", a: pv });
@@ -199,7 +208,7 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
     else Array.prototype.forEach.call(c.querySelectorAll(".opt"), function (b) { b.onclick = function () { answer(+b.dataset.i === s.a); }; });
   }
   function answer(ok) { lab.res.push(ok); lab.idx++; if (lab.idx < lab.steps.length) labStep(); else labHit(); }
-  function labHit() { var L = lab; $("qcard").hidden = true; mode = "hit"; hitT = 0; P.a = 0; P.y = MH / 2; T.y = MH / 2; P.v = L.dv; T.v = L.dt; T.stuck = false; hitInfo = { vf: L.tot / (L.vm + L.tm), shown: false }; }
+  function labHit() { var L = lab; $("qcard").hidden = true; mode = "hit"; hitT = 0; P.a = 0; P.y = MH / 2; T.y = MH / 2; P.v = L.dv; T.v = L.dt; T.stuck = false; hitInfo = { m1: L.vm, m2: L.tm }; }
   function labResult() {
     var L = lab, all = L.res.every(Boolean); mode = "done";
     var w = "You: " + fmt(L.vm) + " × " + fmt(L.dv) + " = <b>" + fmt(L.pv) + "</b> kg·m/s<br>" + T.name + ": " + fmt(L.tm) + " × " + fmt(L.dt) + " = <b>" + fmt(L.pt) + "</b> kg·m/s" + (L.tier >= 2 ? "<br>Total: " + fmt(L.pv) + " + (" + fmt(L.pt) + ") = <b>" + fmt(L.tot) + "</b> kg·m/s" : "");
@@ -223,16 +232,31 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
       P.x += Math.cos(P.a) * P.v * dt; P.y += Math.sin(P.a) * P.v * dt; P.y = clamp(P.y, 1.2, MH - 1.2); if (P.x > MW - 2) { P.x = MW - 2; P.v = 0; } if (P.x < 1.5) P.x = 1.5;
       if (T) {
         if (!T.go && P.v > 1) { T.go = true; T.v = T.plan; } T.x += T.v * dt; if (T.x > MW - 2) { T.x = MW - 2; T.v = 0; } if (T.x < 4) { T.x = 4; T.v = 0; }
-        var gap = T.x - P.x, lat = Math.abs(T.y - P.y), closing = P.v - T.v;
-        if (lab && !lab.steps.length && T.go && gap < 7 && gap > 1.3 && lat < 1.2 && Math.abs(P.a) < 0.5 && P.v >= 2 && closing >= 1.5) labFreeze();
-        else if (!lab && gap < 1.3 && gap > -1 && lat < 1.0) { var mv = VEH[P.veh].kg, pb = mv * P.v + T.kg * T.v; hitInfo = { vf: pb / (mv + T.kg), pb: pb }; freeMsg = "BEFORE p = " + fmt(pb); mode = "hit"; hitT = 0; T.stuck = false; }
+        var gap = (T.x - tw() / 2) - front(), lat = Math.abs(T.y - P.y), closing = P.v - T.v;
+        if (lab && !lab.steps.length && T.go && gap < 7 && gap > 0.8 && lat < 1.2 && Math.abs(P.a) < 0.5 && P.v >= 2 && closing >= 1.5) labFreeze();
+        else if (!lab && gap < 0.8 && gap > -1 && lat < 1.0) { var mv = VEH[P.veh].kg; hitInfo = { pb: mv * P.v + T.kg * T.v, m1: mv, m2: T.kg }; freeMsg = "BEFORE p = " + fmt(hitInfo.pb); P.y = T.y = MH / 2; P.a = 0; SC.x = (P.x + T.x) / 2; mode = "hit"; hitT = 0; T.stuck = false; }
         if (!lab && T.go && T.x < 3) { respawnT += dt; if (respawnT > 2) { respawnT = 0; freeNew(); } }
       }
     } else if (mode === "hit") {
-      hitT += dt;
-      if (!T.stuck) { P.x += P.v * dt; T.x += T.v * dt; if (T.x - P.x <= 1.25) { T.stuck = true; hitT = 0; P.v = T.v = hitInfo.vf; shake = 16; flash = 0.8; crashSnd(); } }
-      else { P.v *= 1 - 1.1 * dt; T.v = P.v; P.x += P.v * dt; P.x = clamp(P.x, 2, MW - 4); T.x = P.x + 1.25; if (hitT > 1.8) { if (lab) labResult(); else { freeMsg += "   AFTER p = " + fmt((VEH[P.veh].kg + T.kg) * hitInfo.vf); mode = "drive"; P.v = 0; setTimeout(function () { if (!lab) freeNew(); }, 1800); mode = "done2"; } } }
+      hitInfo.t = (hitInfo.t || 0);
+      if (!T.stuck) { hitT += dt; P.x += P.v * dt; T.x += T.v * dt; if (front() >= T.x - tw() / 2) contact(); }
+      else { dt *= 0.6; hitT += dt; stepAfter(dt); if (hitT > 2.6) { if (lab) labResult(); else { freeMsg += "   AFTER p = " + fmt(hitInfo.m1 * P.v0 + hitInfo.m2 * T.v0); mode = "done2"; setTimeout(function () { if (!lab) freeNew(); }, 1500); } } }
     }
+  }
+  var E_REST = 0.4;
+  function contact() {
+    var m1 = hitInfo.m1, m2 = hitInfo.m2, v1 = P.v, v2 = T.v, pb = m1 * v1 + m2 * v2, v1n = (pb + m2 * E_REST * (v2 - v1)) / (m1 + m2), v2n = (pb + m1 * E_REST * (v1 - v2)) / (m1 + m2), dv = v1 - v1n;
+    T.stuck = true; hitT = 0; P.v = v1n; T.v = v2n; P.v0 = v1n; T.v0 = v2n; T.vz = clamp(Math.abs(v2n - v1n) * 0.22 + 0.8, 1, 6); T.rv = (v2n >= 0 ? 1 : -1) * clamp(Math.abs(v2n) * 1.1 + 2, 2, 16);
+    if (P.veh === "cart" && dv > 4) { R.thrown = true; R.x = P.x + RSEAT.cart.dx; R.z = RSEAT.cart.z; R.vx = v1; R.vz = 2.5; R.rv = 5; } else R.lv = clamp(dv * 0.5, 0, 6);
+    shake = 16; flash = 0.8; crashSnd();
+  }
+  function stepAfter(dt) {
+    P.v *= 1 - 1.0 * dt; P.x = clamp(P.x + P.v * dt, 2, MW - 5);
+    T.x += T.v * dt; T.z += T.vz * dt; T.vz -= 9.8 * dt; T.rot += T.rv * dt;
+    if (T.z <= 0) { T.z = 0; if (Math.abs(T.vz) > 1.2) { T.vz = -T.vz * 0.4; T.v *= 0.7; T.rv *= 0.6; } else { T.vz = 0; T.v *= 1 - 2.5 * dt; T.rv *= 1 - 4 * dt; } }
+    if (T.x > MW - 2) { T.x = MW - 2; T.v = -T.v * 0.2; } if (T.x < 4) { T.x = 4; T.v = Math.abs(T.v) * 0.2; }
+    if (R.thrown) { R.x += R.vx * dt; R.z += R.vz * dt; R.vz -= 9.8 * dt; R.rot += R.rv * dt; if (R.z <= 0) { R.z = 0; if (Math.abs(R.vz) > 1.2) { R.vz = -R.vz * 0.3; R.vx *= 0.6; R.rv *= 0.5; } else { R.vz = 0; R.vx *= 1 - 3 * dt; R.rv *= 1 - 5 * dt; } } R.x = clamp(R.x, 2, MW - 2); }
+    else { R.lv += (-32 * R.lean - 5 * R.lv) * dt; R.lean = clamp(R.lean + R.lv * dt, -0.3, 1.4); }
   }
 
   /* ---------- input ---------- */
@@ -249,7 +273,7 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
   $("bSnd").onclick = function () { sound = !sound; $("bSnd").textContent = sound ? "🔊" : "🔇"; };
   $("retry").onclick = function () { if (lab) labRound(true); else freeNew(); };
   if (KEY) { var kp = $("keyPanel"), kb = document.createElement("button"); kb.className = "b"; kb.textContent = "Key"; kb.onclick = function () { kp.hidden = !kp.hidden; }; $("bar").appendChild(kb);
-    kp.innerHTML = "<b>Teacher key</b><p>First-person driving lab, Day 1 (p = m v). Four tiers: target at rest, moving the same way, head on, mix (one round is a cart against Doge, equal and opposite, total zero). Two correct rounds in a row move a student up; a miss clears the streak and repeats the tier. Right is +, left is −. The crash after the answer is a stick-together collision, shown only as the result; it is not asked about until Day 3.</p><p>Characters: put real images at <code>physics/sandbox/img/toilet.png, bob.png, doge.png, bean.png, chungus.png</code> (transparent PNGs). Without them the page draws stand-ins.</p><button class='b' id='kSkip'>Skip to free drive</button>"; setTimeout(function () { $("kSkip").onclick = function () { labFinish(); $("qcard").hidden = true; }; }, 0); }
+    kp.innerHTML = "<b>Teacher key</b><p>First-person driving lab, Day 1 (p = m v). Four tiers: target at rest, moving the same way, head on, mix (one round is a cart against Doge, equal and opposite, total zero). Two correct rounds in a row move a student up; a miss clears the streak and repeats the tier. Right is +, left is −. The crash after the answer is a bouncy collision (coefficient of restitution 0.4) shown from the side; the target flies and tumbles, belted drivers snap forward, and a cart rider is thrown off in a hard hit. It is shown only as the result and is not asked about until Day 3.</p><p>Characters: put real images at <code>physics/sandbox/img/toilet.png, bob.png, doge.png, bean.png, chungus.png</code> (transparent PNGs). Without them the page draws stand-ins.</p><button class='b' id='kSkip'>Skip to free drive</button>"; setTimeout(function () { $("kSkip").onclick = function () { labFinish(); $("qcard").hidden = true; }; }, 0); }
 
   /* ---------- loop ---------- */
   var last = performance.now();
