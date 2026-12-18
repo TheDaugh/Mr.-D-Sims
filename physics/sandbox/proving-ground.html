@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proving Ground: a momentum sandbox · Mr. D's Sims</title>
+<meta name="description" content="A physics sandbox with no missions: drive things into other things, blow them up, fling them. Turn on the momentum instruments to see what the numbers say.">
+<style>
+:root{--bg:#0f1720;--panel:#17222e;--panel2:#1d2b39;--ink:#eaf0f6;--muted:#9fb0c1;--line:#2c3e50;--accent:#4f8cff;--gold:#f2b84b;--ok:#59d596}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%}
+button,select{font:inherit;color:inherit}
+#stagewrap{position:relative;flex:1;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#bar{display:flex;gap:6px;padding:8px 10px;background:var(--panel);border-top:1px solid var(--line);flex:none;flex-wrap:wrap;justify-content:center;align-items:center}
+.grp{display:flex;gap:6px;align-items:center;padding:0 8px;border-left:1px solid var(--line)}
+.grp:first-child{border-left:0}
+.b{min-height:44px;min-width:44px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:600;white-space:nowrap}
+.b:hover{border-color:var(--accent)}
+.b[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
+select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px}
+.lbl{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.07em}
+.float{position:absolute;background:rgba(18,28,38,.92);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+#hud{left:10px;top:10px;font-variant-numeric:tabular-nums}
+#log{left:10px;bottom:10px;max-width:min(640px,70%);font-size:.88rem;font-variant-numeric:tabular-nums}
+#log div{padding:2px 0;border-bottom:1px solid var(--line)} #log div:last-child{border:0}
+#keyPanel{right:10px;top:10px;width:min(420px,60%);font-size:.88rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stagewrap">
+    <canvas id="cv"></canvas>
+    <div class="float" id="hud" hidden></div>
+    <div class="float" id="log" hidden></div>
+    <div class="float" id="keyPanel" hidden></div>
+  </div>
+  <div id="bar">
+    <div class="grp"><span class="lbl">Tool</span>
+      <button class="b" id="tGrab" aria-pressed="true" title="Drag things around (1)">✋ Grab</button>
+      <button class="b" id="tFling" aria-pressed="false" title="Drag back and let go (2)">🎯 Fling</button>
+      <button class="b" id="tBoom" aria-pressed="false" title="Click to blow something up (3)">💥 Boom</button></div>
+    <div class="grp"><span class="lbl">Spawn</span>
+      <button class="b" data-sp="car" title="Car (Q)">🚗</button><button class="b" data-sp="truck" title="Truck (W)">🚚</button><button class="b" data-sp="cart" title="Shopping cart">🛒</button>
+      <button class="b" data-sp="boulder" title="Boulder">🪨</button><button class="b" data-sp="bowl" title="Bowling ball">🎳</button><button class="b" data-sp="piano" title="Piano">🎹</button>
+      <button class="b" data-sp="fridge" title="Fridge">🧊</button><button class="b" data-sp="barrel" title="Explosive barrel">🛢️</button><button class="b" data-sp="dummy" title="Crash-test dummy (E)">🧍</button></div>
+    <div class="grp"><span class="lbl">Drive</span>
+      <button class="b" id="dBack" title="Left / A">◀</button><button class="b" id="dBrake" title="Space">■</button><button class="b" id="dFwd" title="Right / D">▶</button></div>
+    <div class="grp">
+      <button class="b" id="bPause" aria-pressed="false" title="Pause (P)">⏸ Pause</button>
+      <button class="b" id="bSlow" aria-pressed="false" title="Slow-mo (S)">🐌 Slow-mo</button>
+      <select id="selG" aria-label="Gravity"><option value="9.8">Earth</option><option value="1.62">Moon</option><option value="3.7">Mars</option><option value="24.8">Jupiter</option></select>
+      <button class="b" id="bInst" aria-pressed="false" title="Momentum instruments (I)">📊 Momentum</button>
+      <button class="b" id="bSnd" aria-pressed="true" title="Sound (M)">🔊</button>
+      <button class="b" id="bReset" title="Reset (R)">↺ Reset</button></div>
+  </div>
+</div>
+<script src="vendor/matter.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var M = Matter, E = M.Engine, B = M.Bodies, Bd = M.Body, C = M.Composite, Cn = M.Constraint, Q = M.Query, Ev = M.Events;
+  var KEY = /key/.test(location.hash), PXM = 40, W = 1600, H = 700, GY = 640;
+  function $(id) { return document.getElementById(id); }
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  var engine = E.create(), world = engine.world, things, effects, pending, logs, active, grab, fling, tool = "grab", paused = false, slow = false, inst = false, sound = true, shake = 0, blasts, nowT = 0, wasted = 0, gMS = 9.8;
+
+  /* ---------- sound ---------- */
+  var AC = null;
+  function snd(fn) { if (!sound) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); fn(AC, AC.currentTime); } catch (e) { } }
+  function noise(c, t, d, v, f) { var n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0), i; for (i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2); var s = c.createBufferSource(), g = c.createGain(), fl = c.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = f || 1500; s.buffer = b; g.gain.value = v; s.connect(fl); fl.connect(g); g.connect(c.destination); s.start(t); }
+  function thump(c, t, f, v) { var o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.25); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.35); }
+  var lastSnd = 0;
+  function crashSnd(rel) { if (nowT - lastSnd < 0.08) return; lastSnd = nowT; snd(function (c, t) { var v = clamp(rel / 25, 0.05, 0.6); noise(c, t, 0.2, v, 1200 + rel * 40); thump(c, t, 120 + rel * 4, v); }); }
+  function boomSnd() { snd(function (c, t) { noise(c, t, 0.9, 0.7, 700); thump(c, t, 90, 0.8); }); }
+  function hornSnd() { snd(function (c, t) { [349, 440].forEach(function (f) { var o = c.createOscillator(), g = c.createGain(); o.type = "square"; o.frequency.value = f; g.gain.setValueAtTime(0.08, t); g.gain.setValueAtTime(0.08, t + 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.55); }); }); }
+
+  /* ---------- things ---------- */
+  var GRP = -1;
+  function mk(name, kind, parts, col, extra) {
+    var th = { name: name, kind: kind, parts: parts, col: col, ko: 0, id: things.length + 1 };
+    parts.forEach(function (b) { b.plugin.thing = th; }); th.mass = parts.reduce(function (s, b) { return s + b.mass; }, 0); Object.assign(th, extra || {}); things.push(th); return th;
+  }
+  function pb(b, kg, col, o) { b.plugin = { col: col, wheel: o && o.wheel, dummy: o && o.dummy }; b.frictionAir = 0.0004; Bd.setMass(b, kg); return b; }
+  function wheelAt(chassis, ox, oy, r, kg, x, y) {
+    var w = pb(B.circle(x + ox, y + oy, r, { friction: 1.2, frictionStatic: 1.2, restitution: 0.1, collisionFilter: { group: GRP } }), kg, "#222", { wheel: true });
+    var c = Cn.create({ bodyA: chassis, pointA: { x: ox, y: oy }, bodyB: w, pointB: { x: 0, y: 0 }, stiffness: 1, length: 0 }); return [w, c];
+  }
+  function car(x, y) {
+    var ch = pb(Bd.create({ parts: [B.rectangle(x, y, 120, 34), B.rectangle(x - 8, y - 28, 64, 26)], collisionFilter: { group: GRP }, friction: 0.3 }), 1100, "#d9480f");
+    var w1 = wheelAt(ch, -40, 20, 16, 80, x, y), w2 = wheelAt(ch, 40, 20, 16, 80, x, y);
+    C.add(world, [ch, w1[0], w1[1], w2[0], w2[1]]); return mk("Car", "car", [ch, w1[0], w2[0]], "#d9480f", { wheels: [w1[0], w2[0]], cons: [w1[1], w2[1]] });
+  }
+  function truck(x, y) {
+    var ch = pb(Bd.create({ parts: [B.rectangle(x + 20, y, 190, 52), B.rectangle(x + 78, y - 40, 54, 40)], collisionFilter: { group: GRP }, friction: 0.3 }), 8500, "#1971c2");
+    var w1 = wheelAt(ch, -70, 30, 20, 250, x, y), w2 = wheelAt(ch, 70, 30, 20, 250, x, y);
+    C.add(world, [ch, w1[0], w1[1], w2[0], w2[1]]); return mk("Truck", "car", [ch, w1[0], w2[0]], "#1971c2", { wheels: [w1[0], w2[0]], cons: [w1[1], w2[1]] });
+  }
+  function cart(x, y) {
+    var ch = pb(Bd.create({ parts: [B.rectangle(x, y, 52, 30)], collisionFilter: { group: GRP } }), 10, "#adb5bd");
+    var w1 = wheelAt(ch, -18, 18, 7, 1, x, y), w2 = wheelAt(ch, 18, 18, 7, 1, x, y);
+    C.add(world, [ch, w1[0], w1[1], w2[0], w2[1]]); return mk("Cart", "cart", [ch, w1[0], w2[0]], "#adb5bd", { wheels: [w1[0], w2[0]], cons: [w1[1], w2[1]] });
+  }
+  function single(name, kind, body, kg, col) { pb(body, kg, col); C.add(world, body); return mk(name, kind, [body], col); }
+  function dummy(x, y) {
+    var o = { dummy: true, collisionFilter: { group: GRP - 1 - things.length }, friction: 0.6 };
+    var head = pb(B.circle(x, y - 34, 10, Object.assign({}, o)), 4, "#f2c94c", { dummy: true }), torso = pb(B.rectangle(x, y, 18, 48, Object.assign({}, o)), 35, "#f2c94c", { dummy: true });
+    var armL = pb(B.rectangle(x - 14, y - 4, 8, 34, Object.assign({}, o)), 4, "#f2c94c", { dummy: true }), armR = pb(B.rectangle(x + 14, y - 4, 8, 34, Object.assign({}, o)), 4, "#f2c94c", { dummy: true });
+    var legL = pb(B.rectangle(x - 5, y + 42, 9, 40, Object.assign({}, o)), 10, "#f2c94c", { dummy: true }), legR = pb(B.rectangle(x + 5, y + 42, 9, 40, Object.assign({}, o)), 10, "#f2c94c", { dummy: true });
+    var j = function (a, b, ax, ay, bx, by) { return Cn.create({ bodyA: a, pointA: { x: ax, y: ay }, bodyB: b, pointB: { x: bx, y: by }, stiffness: 0.8, length: 0 }); };
+    C.add(world, [head, torso, armL, armR, legL, legR, j(head, torso, 0, 10, 0, -24), j(torso, armL, -9, -18, 0, -15), j(torso, armR, 9, -18, 0, -15), j(torso, legL, -4, 24, 0, -18), j(torso, legR, 4, 24, 0, -18)]);
+    return mk("Dummy", "dummy", [head, torso, armL, armR, legL, legR], "#f2c94c");
+  }
+  var SPAWN = {
+    car: function (x, y) { return car(x, y); }, truck: function (x, y) { return truck(x, y); }, cart: function (x, y) { return cart(x, y); },
+    boulder: function (x, y) { return single("Boulder", "rock", B.polygon(x, y, 9, 34, { friction: 0.8, restitution: 0.15 }), 900, "#868e96"); },
+    bowl: function (x, y) { return single("Bowling ball", "ball", B.circle(x, y, 12, { restitution: 0.3, friction: 0.2 }), 7, "#343a40"); },
+    piano: function (x, y) { return single("Piano", "box", B.rectangle(x, y, 110, 70, { restitution: 0.05 }), 300, "#212529"); },
+    fridge: function (x, y) { return single("Fridge", "box", B.rectangle(x, y, 44, 80, { restitution: 0.05 }), 90, "#dee2e6"); },
+    barrel: function (x, y) { var t = single("Barrel", "barrel", B.rectangle(x, y, 30, 46, { restitution: 0.1 }), 40, "#e03131"); t.explosive = true; return t; },
+    dummy: function (x, y) { return dummy(x, y); }
+  };
+
+  function reset() {
+    C.clear(world, false); things = []; effects = []; pending = []; logs = []; blasts = []; active = null; grab = null; fling = null; wasted = 0; shake = 0;
+    var ground = B.rectangle(W / 2, GY + 60, W * 3, 120, { isStatic: true, friction: 1 }); ground.plugin = { col: "#2c6b4f", ground: true };
+    var wallL = B.rectangle(-30, 300, 60, 900, { isStatic: true }), wallR = B.rectangle(W + 30, 300, 60, 900, { isStatic: true }); wallL.plugin = wallR.plugin = { ground: true, hide: true };
+    C.add(world, [ground, wallL, wallR]); engine.gravity.y = gMS / 25;
+    var i, j;
+    for (i = 0; i < 5; i++) for (j = 0; j < 6 - i; j++) single("Crate", "box", B.rectangle(1260 + i * 38 - 0, GY - 20 - j * 38, 36, 36, { friction: 0.6, restitution: 0.05 }), 25, "#c08a4a");
+    var f = SPAWN.fridge(1130, GY - 44), d = SPAWN.dummy(1000, GY - 82);
+    var t = SPAWN.truck(180, GY - 60); active = t; t.parts.forEach(function (b) { Bd.setVelocity(b, { x: 11 / 1.5, y: 0 }); });
+    ground = wallL = wallR = null;
+  }
+
+  /* ---------- helpers ---------- */
+  function vmps(b) { return { x: b.velocity.x * 1.5, y: b.velocity.y * 1.5 }; }
+  function thingP(th) { var px = 0, py = 0; th.parts.forEach(function (b) { px += b.mass * b.velocity.x * 1.5; py += b.mass * b.velocity.y * 1.5; }); return { x: px, y: py }; }
+  function centre(th) { var x = 0, y = 0, m = 0; th.parts.forEach(function (b) { x += b.position.x * b.mass; y += b.position.y * b.mass; m += b.mass; }); return { x: x / m, y: y / m }; }
+  function sg(x) { var a = Math.abs(x), s = x < 0 ? "−" : "+"; return s + (a >= 1000 ? Math.round(a).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") : a >= 100 ? Math.round(a) : a.toFixed(a < 10 ? 1 : 0)); }
+  function bump(pt, n, col) { var i; for (i = 0; i < n; i++) effects.push({ x: pt.x, y: pt.y, vx: (Math.random() - 0.5) * 8, vy: -Math.random() * 6, life: 1, c: col || "#cbbf9a", s: 2 + Math.random() * 3 }); }
+  function spawn(kind) { var x = 420 + Math.random() * 520, t = SPAWN[kind](x, 150); if (kind === "car" || kind === "truck") active = t; }
+  function explode(x, y, R, power) {
+    blasts.push({ x: x, y: y, R: R, t: 0 }); shake = Math.max(shake, 14); boomSnd(); bump({ x: x, y: y }, 30, "#ffb347");
+    things.forEach(function (th) { var c = centre(th), dx = c.x - x, dy = c.y - y, d = Math.hypot(dx, dy); if (d > R) return; var k = power * (1 - d / R) / (1 + th.mass / 250), ux = dx / (d || 1), uy = dy / (d || 1) - 0.35;
+      th.parts.forEach(function (b) { Bd.setVelocity(b, { x: b.velocity.x + ux * k, y: b.velocity.y + uy * k }); }); });
+  }
+
+  /* ---------- collisions, momentum log ---------- */
+  Ev.on(engine, "collisionStart", function (e) {
+    e.pairs.forEach(function (p) {
+      var a = p.bodyA.plugin && p.bodyA.plugin.thing, b = p.bodyB.plugin && p.bodyB.plugin.thing, va = vmps(p.bodyA), vb = vmps(p.bodyB), rel = Math.hypot(va.x - vb.x, va.y - vb.y);
+      if (rel < 2.5) return; var pt = p.collision.supports[0] || p.bodyA.position; shake = Math.max(shake, Math.min(14, rel * 0.35)); crashSnd(rel); bump(pt, Math.min(14, Math.round(rel)), "#d7ccb0");
+      [a, b].forEach(function (th) { if (!th) return; if (th.kind === "dummy" && rel > 9 && th.ko <= 0) { th.ko = 2.5; wasted = 2.2; } if (th.explosive && rel > 9 && !th.dead) { th.dead = true; setTimeout(function () { var c = centre(th); things.splice(things.indexOf(th), 1); th.parts.forEach(function (x) { C.remove(world, x); }); explode(c.x, c.y, 260, 26); }, 0); } });
+      if (a && b && a !== b) { var key = a.id + "-" + b.id; if (!pending.some(function (q) { return q.key === key; }) && !(logs[0] && logs[0].key === key && nowT - logs[0].t < 1)) pending.push({ key: key, a: a, b: b, pre: thingP(a).x + thingP(b).x, due: nowT + 0.35 }); }
+    });
+  });
+  function settleLog() {
+    pending = pending.filter(function (q) { if (nowT < q.due) return true; if (things.indexOf(q.a) < 0 || things.indexOf(q.b) < 0) return false; logs.unshift({ key: q.key, t: nowT, txt: q.a.name + " and " + q.b.name + ":  before " + sg(q.pre) + "  →  after " + sg(thingP(q.a).x + thingP(q.b).x) }); if (logs.length > 4) logs.pop(); return false; });
+  }
+
+  /* ---------- drawing ---------- */
+  var cv = $("cv"), g = cv.getContext("2d"), DPR = 1, SC = 1, OX = 0, OY = 0;
+  function fit() { DPR = window.devicePixelRatio || 1; var w = cv.clientWidth, h = cv.clientHeight; cv.width = w * DPR; cv.height = h * DPR; SC = Math.min(w / W, h / H); OX = (w - W * SC) / 2; OY = (h - H * SC) / 2; }
+  window.addEventListener("resize", fit);
+  function poly(b, fill, stroke) { b.parts.slice(b.parts.length > 1 ? 1 : 0).forEach(function (p) { g.beginPath(); p.vertices.forEach(function (v, i) { if (i) g.lineTo(v.x, v.y); else g.moveTo(v.x, v.y); }); g.closePath(); g.fillStyle = fill; g.fill(); g.strokeStyle = stroke; g.lineWidth = 2; g.stroke(); }); }
+  function drawBody(b) {
+    var pl = b.plugin || {}, th = pl.thing; if (pl.hide) return; if (pl.ground) { poly(b, pl.col || "#2c6b4f", "#245944"); return; }
+    if (pl.wheel) { g.save(); g.translate(b.position.x, b.position.y); g.rotate(b.angle); g.beginPath(); g.arc(0, 0, b.circleRadius, 0, 7); g.fillStyle = "#222"; g.fill(); g.strokeStyle = "#999"; g.lineWidth = 2; g.beginPath(); g.moveTo(-b.circleRadius * 0.6, 0); g.lineTo(b.circleRadius * 0.6, 0); g.moveTo(0, -b.circleRadius * 0.6); g.lineTo(0, b.circleRadius * 0.6); g.stroke(); g.restore(); return; }
+    var col = th ? th.col : "#888"; if (b.parts.length > 1) { b.parts.slice(1).forEach(function (p, i) { g.beginPath(); p.vertices.forEach(function (v, k) { if (k) g.lineTo(v.x, v.y); else g.moveTo(v.x, v.y); }); g.closePath(); g.fillStyle = i ? "#a5d8ff" : col; g.fill(); g.strokeStyle = "rgba(0,0,0,.55)"; g.lineWidth = 2; g.stroke(); }); return; }
+    if (b.circleRadius && th && th.kind === "dummy") { g.beginPath(); g.arc(b.position.x, b.position.y, b.circleRadius, 0, 7); g.fillStyle = col; g.fill(); g.strokeStyle = "#222"; g.lineWidth = 2; g.stroke(); g.fillStyle = "#222"; g.fillRect(b.position.x - 8, b.position.y - 1, 16, 2); g.fillRect(b.position.x - 1, b.position.y - 8, 2, 16); return; }
+    if (b.circleRadius) { g.beginPath(); g.arc(b.position.x, b.position.y, b.circleRadius, 0, 7); g.fillStyle = col; g.fill(); g.strokeStyle = "rgba(0,0,0,.6)"; g.lineWidth = 2; g.stroke(); g.fillStyle = "#111"; [[-3, -4], [3, -4], [0, 2]].forEach(function (o) { g.beginPath(); g.arc(b.position.x + o[0], b.position.y + o[1], 1.8, 0, 7); g.fill(); }); return; }
+    poly(b, col, "rgba(0,0,0,.55)");
+    if (th && th.kind === "barrel") { g.fillStyle = "#fff"; g.font = "bold 16px system-ui"; g.textAlign = "center"; g.fillText("!", b.position.x, b.position.y + 6); }
+  }
+  function arrow(x, y, dx, col) { g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 5; g.lineCap = "round"; g.beginPath(); g.moveTo(x, y); g.lineTo(x + dx, y); g.stroke(); var d = dx > 0 ? 1 : -1; g.beginPath(); g.moveTo(x + dx + d * 12, y); g.lineTo(x + dx - d * 2, y - 8); g.lineTo(x + dx - d * 2, y + 8); g.fill(); }
+  function render(dt) {
+    g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = "#0b1119"; g.fillRect(0, 0, cv.clientWidth, cv.clientHeight);
+    g.setTransform(DPR * SC, 0, 0, DPR * SC, DPR * OX, DPR * OY); g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip();
+    if (shake > 0.2) g.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+    var gr = g.createLinearGradient(0, 0, 0, GY); gr.addColorStop(0, "#162a44"); gr.addColorStop(1, "#4a6f96"); g.fillStyle = gr; g.fillRect(-20, -20, W + 40, GY + 20);
+    g.fillStyle = "#223a57"; g.beginPath(); g.moveTo(0, GY); g.lineTo(0, 470); g.lineTo(220, 380); g.lineTo(520, 500); g.lineTo(860, 360); g.lineTo(1200, 480); g.lineTo(1600, 400); g.lineTo(1600, GY); g.fill();
+    g.fillStyle = "#2c6b4f"; g.fillRect(-20, GY, W + 40, H - GY + 20); g.fillStyle = "#245944"; g.fillRect(-20, GY, W + 40, 8);
+    C.allBodies(world).forEach(drawBody);
+    if (grab) { g.strokeStyle = "#ffd43b"; g.lineWidth = 2; g.beginPath(); g.moveTo(grab.cons.bodyB.position.x + grab.cons.pointB.x, grab.cons.bodyB.position.y + grab.cons.pointB.y); g.lineTo(grab.cons.pointA.x, grab.cons.pointA.y); g.stroke(); }
+    if (fling) { g.strokeStyle = "#ff922b"; g.lineWidth = 4; g.setLineDash([8, 6]); g.beginPath(); g.moveTo(fling.x0, fling.y0); g.lineTo(fling.x1, fling.y1); g.stroke(); g.setLineDash([]); var v = flingV(); g.fillStyle = "#fff"; g.font = "bold 20px system-ui"; g.textAlign = "left"; g.fillText((v.sp).toFixed(1) + " m/s" + (inst ? "   p " + sg(v.px) : ""), fling.x1 + 12, fling.y1 - 8); }
+    things.forEach(function (th) { if (th.ko > 0) { th.ko -= dt; var c = centre(th); g.fillStyle = "#ffd43b"; g.font = "22px system-ui"; g.textAlign = "center"; for (var i = 0; i < 3; i++) g.fillText("★", c.x - 36 + ((nowT * 120 + i * 40) % 80) , c.y - 70 + Math.sin(nowT * 8 + i) * 6); } });
+    effects.forEach(function (f) { f.life -= dt * 1.4; f.x += f.vx; f.y += f.vy; f.vy += 0.3; g.globalAlpha = clamp(f.life, 0, 1); g.fillStyle = f.c; g.fillRect(f.x, f.y, f.s, f.s); g.globalAlpha = 1; }); effects = effects.filter(function (f) { return f.life > 0; });
+    blasts.forEach(function (b) { b.t += dt * 2.2; var r = b.R * Math.min(1, b.t), a = clamp(1 - b.t, 0, 1); g.globalAlpha = a; g.fillStyle = "#ffb347"; g.beginPath(); g.arc(b.x, b.y, r * 0.55, 0, 7); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 6; g.beginPath(); g.arc(b.x, b.y, r, 0, 7); g.stroke(); g.globalAlpha = 1; }); blasts = blasts.filter(function (b) { return b.t < 1; });
+    if (inst) things.forEach(function (th) {
+      var c = centre(th), p = thingP(th), L = clamp(Math.sign(p.x) * (8 + 38 * Math.log10(1 + Math.abs(p.x) / 20)), -230, 230), col = p.x >= 0 ? "#74c0fc" : "#ff8787";
+      if (Math.abs(p.x) < 0.2 * th.mass) return;
+      if (Math.abs(p.x) > 0.5) arrow(c.x, c.y - 64, L, col); g.fillStyle = "#fff"; g.font = "bold 15px system-ui"; g.textAlign = "center"; g.fillText(th.name + "  p = " + sg(p.x), c.x + L / 2, c.y - 74);
+    });
+    if (wasted > 0) { wasted -= dt; g.globalAlpha = clamp(wasted, 0, 1); g.fillStyle = "rgba(0,0,0,.45)"; g.fillRect(0, 250, W, 120); g.fillStyle = "#c92a2a"; g.font = "800 84px system-ui"; g.textAlign = "center"; g.fillText("WASTED", W / 2, 336); g.globalAlpha = 1; }
+    g.restore();
+  }
+
+  /* ---------- input ---------- */
+  function pt(e) { var r = cv.getBoundingClientRect(); return { x: ((e.clientX - r.left) - OX) / SC, y: ((e.clientY - r.top) - OY) / SC }; }
+  function bodyAt(p) { var hit = Q.point(C.allBodies(world).filter(function (b) { return !b.isStatic; }), p); return hit[0] || null; }
+  function flingV() { var b = fling.body, dx = fling.x0 - fling.x1, dy = fling.y0 - fling.y1, k = 0.06, vx = dx * k, vy = dy * k, th = b.plugin.thing; return { vx: vx, vy: vy, sp: Math.hypot(vx, vy) * 1.5, px: (th ? th.mass : b.mass) * vx * 1.5 }; }
+  cv.addEventListener("pointerdown", function (e) {
+    var p = pt(e); cv.setPointerCapture(e.pointerId);
+    if (tool === "boom") { explode(p.x, p.y, 230, 20); return; }
+    var b = bodyAt(p); if (!b) return;
+    if (tool === "grab") { var cons = Cn.create({ bodyB: b, pointA: { x: p.x, y: p.y }, pointB: { x: p.x - b.position.x, y: p.y - b.position.y }, stiffness: 0.12, damping: 0.15, length: 0 }); C.add(world, cons); grab = { cons: cons }; if (b.plugin && b.plugin.thing && (b.plugin.thing.kind === "car")) active = b.plugin.thing; }
+    else fling = { body: b, x0: p.x, y0: p.y, x1: p.x, y1: p.y };
+  });
+  cv.addEventListener("pointermove", function (e) { var p = pt(e); if (grab) { grab.cons.pointA.x = p.x; grab.cons.pointA.y = p.y; } if (fling) { fling.x1 = p.x; fling.y1 = p.y; } });
+  function release() {
+    if (grab) { C.remove(world, grab.cons); grab = null; }
+    if (fling) { var v = flingV(), th = fling.body.plugin.thing, parts = th ? th.parts : [fling.body]; parts.forEach(function (b) { Bd.setVelocity(b, { x: v.vx, y: v.vy }); }); fling = null; }
+  }
+  cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", release);
+
+  var keys = {};
+  function drive(dir) {
+    if (!active || things.indexOf(active) < 0) return; active.wheels.forEach(function (w) { var top = active.name === "Truck" ? 0.5 : 0.75; Bd.setAngularVelocity(w, clamp(w.angularVelocity + dir * 0.03, -top, top)); });
+  }
+  function brake() { if (!active || things.indexOf(active) < 0) return; active.wheels.forEach(function (w) { Bd.setAngularVelocity(w, w.angularVelocity * 0.85); }); }
+  var hold = { f: false, b: false, k: false };
+  function bindHold(id, key) { var el = $(id); ["pointerdown"].forEach(function (ev) { el.addEventListener(ev, function () { hold[key] = true; }); }); ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { el.addEventListener(ev, function () { hold[key] = false; }); }); }
+  bindHold("dFwd", "f"); bindHold("dBack", "b"); bindHold("dBrake", "k");
+  document.addEventListener("keydown", function (e) {
+    var k = e.key; if (/ArrowLeft|ArrowRight|ArrowDown| /.test(k)) e.preventDefault();
+    if (k === "ArrowRight" || k === "d") hold.f = true; else if (k === "ArrowLeft" || k === "a") hold.b = true; else if (k === " " || k === "ArrowDown") hold.k = true;
+    else if (k === "p") $("bPause").click(); else if (k === "s") $("bSlow").click(); else if (k === "i") $("bInst").click(); else if (k === "m") $("bSnd").click(); else if (k === "r") reset();
+    else if (k === "1") setTool("grab"); else if (k === "2") setTool("fling"); else if (k === "3") setTool("boom"); else if (k === "q") spawn("car"); else if (k === "w") spawn("truck"); else if (k === "e") spawn("dummy"); else if (k === "h") hornSnd();
+    if (e.target && e.target.blur && e.target.tagName === "BUTTON") e.target.blur();
+  });
+  document.addEventListener("keyup", function (e) { var k = e.key; if (k === "ArrowRight" || k === "d") hold.f = false; else if (k === "ArrowLeft" || k === "a") hold.b = false; else if (k === " " || k === "ArrowDown") hold.k = false; });
+  function setTool(t) { tool = t; $("tGrab").setAttribute("aria-pressed", t === "grab"); $("tFling").setAttribute("aria-pressed", t === "fling"); $("tBoom").setAttribute("aria-pressed", t === "boom"); }
+  $("tGrab").onclick = function () { setTool("grab"); }; $("tFling").onclick = function () { setTool("fling"); }; $("tBoom").onclick = function () { setTool("boom"); };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-sp]"), function (b) { b.onclick = function () { spawn(b.dataset.sp); }; });
+  $("bPause").onclick = function () { paused = !paused; $("bPause").setAttribute("aria-pressed", paused); };
+  $("bSlow").onclick = function () { slow = !slow; $("bSlow").setAttribute("aria-pressed", slow); engine.timing.timeScale = slow ? 0.2 : 1; };
+  $("bInst").onclick = function () { inst = !inst; $("bInst").setAttribute("aria-pressed", inst); $("hud").hidden = $("log").hidden = !inst; };
+  $("bSnd").onclick = function () { sound = !sound; $("bSnd").setAttribute("aria-pressed", sound); $("bSnd").textContent = sound ? "🔊" : "🔇"; };
+  $("bReset").onclick = reset; $("selG").onchange = function () { gMS = +$("selG").value; engine.gravity.y = gMS / 25; };
+  if (KEY) { var kp = $("keyPanel"), kb = document.createElement("button"); kb.className = "b"; kb.textContent = "Key"; kb.onclick = function () { kp.hidden = !kp.hidden; }; $("bar").lastElementChild.appendChild(kb);
+    kp.innerHTML = "<b>Teacher key</b><p>There is nothing to win. Turn on 📊 Momentum to put a p = m v arrow and number on every thing (blue goes right, red goes left; the arrow length is on a log scale). The log lists the horizontal momentum of two things before and after they hit. It stays close to equal, but ground friction and other things nearby move it a little: this is what conservation of momentum (Day 5) looks like on a real pile-up.</p><p>Ideas to try: same speed, different mass (truck, car, cart into the crates). Same momentum, different thing (a bowling ball at high speed vs a fridge at walking speed, using Fling). A head-on pair (spawn two cars and drive them at each other). Moon gravity.</p><p>Keys: 1 Grab, 2 Fling, 3 Boom, Q car, W truck, E dummy, arrows drive, Space brake, H horn, P pause, S slow-mo, I momentum, R reset.</p><p>Momentum is in kg·m/s, 40 pixels = 1 m, speeds and masses are real-ish. The dummy's WASTED banner is a joke about video games.</p>"; }
+
+  /* ---------- loop ---------- */
+  var last = performance.now();
+  function loop(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!paused) { if (hold.f) drive(1); if (hold.b) drive(-1); if (hold.k) brake(); E.update(engine, 1000 / 60); nowT += dt * (slow ? 0.2 : 1); settleLog(); }
+    things = things.filter(function (th) { return !th.dead; }); shake *= 0.9;
+    render(dt);
+    if (inst) {
+      var tot = 0; things.forEach(function (th) { tot += thingP(th).x; }); $("hud").innerHTML = "<b>All things together, horizontal:</b> p = " + sg(tot) + " kg·m/s";
+      $("log").innerHTML = logs.length ? logs.map(function (l) { return "<div>" + l.txt + "</div>"; }).join("") : "<div style='color:var(--muted)'>Hit something. The before and after momentum of the two things shows here.</div>";
+    }
+    requestAnimationFrame(loop);
+  }
+  fit(); reset(); requestAnimationFrame(loop);
+  window.__sim = { things: function () { return things; }, spawn: spawn, reset: reset, step: function (n) { for (var i = 0; i < n; i++) { E.update(engine, 1000 / 60); nowT += 1 / 60; settleLog(); } }, p: function (th) { return thingP(th); }, logs: function () { return logs; }, inst: function (on) { if (inst !== on) $("bInst").click(); }, explode: explode, active: function () { return active; }, hold: hold };
+})();
+</script>
+</body>
+</html>
