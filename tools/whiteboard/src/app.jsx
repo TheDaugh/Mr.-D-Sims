@@ -23,6 +23,8 @@ import * as lessonInclines from './lessons/physics-inclines.js';
 import * as lessonPhysPractice3 from './lessons/physics-practice-3.js';
 import * as lessonPhysPractice6 from './lessons/physics-practice-6.js';
 import * as lessonMomentum from './lessons/physics-momentum.js';
+import * as lessonMomentum3 from './lessons/physics-momentum3.js';
+import * as lessonMomentum5 from './lessons/physics-momentum5.js';
 import * as lessonSystems from './lessons/physics-systems.js';
 import * as lessonSprings from './lessons/physics-springs.js';
 
@@ -37,7 +39,7 @@ var BOARD = BOARDS[window.MRD_BOARD] || BOARDS.chem;
 var buildLibrary = BOARD.lib.buildLibrary, SHELVES = BOARD.lib.SHELVES;
 /* A lesson board is a board with a whole lesson pre-drawn in frames (stats.html#lesson=3.4). It saves under its own key, so the
    plain board and each lesson board never overwrite one another. */
-var LESSONS = { stats: { '3.4': lesson34, '3.5': lesson35, '3.6': lesson36 }, chem: { zeff: lessonZeff, trends: lessonTrends, bonding: lessonBonding, practice3: lessonPractice3, ionic: lessonIonic, formulas: lessonFormulas, practice6: lessonPractice6, covalent: lessonCovalent, naming: lessonNaming, practice9: lessonPractice9 }, physics: { friction: lessonFriction, inclines: lessonInclines, practice3: lessonPhysPractice3, systems: lessonSystems, springs: lessonSprings, practice6: lessonPhysPractice6, momentum: lessonMomentum } };
+var LESSONS = { stats: { '3.4': lesson34, '3.5': lesson35, '3.6': lesson36 }, chem: { zeff: lessonZeff, trends: lessonTrends, bonding: lessonBonding, practice3: lessonPractice3, ionic: lessonIonic, formulas: lessonFormulas, practice6: lessonPractice6, covalent: lessonCovalent, naming: lessonNaming, practice9: lessonPractice9 }, physics: { friction: lessonFriction, inclines: lessonInclines, practice3: lessonPhysPractice3, systems: lessonSystems, springs: lessonSprings, practice6: lessonPhysPractice6, momentum: lessonMomentum, momentum3: lessonMomentum3, momentum5: lessonMomentum5 } };
 /* A lesson may export SIM = { <frame>: { controls, buttons, step } }: a panel of controls under the board that moves the
    elements whose ids start with sim- (the springs lesson has two). step(values, state, dt, event) returns { patch, busy }. */
 var LESSON_ID = (location.hash.match(/^#lesson=([\w.]+)/) || [])[1];

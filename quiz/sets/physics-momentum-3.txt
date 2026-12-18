@@ -1,0 +1,62 @@
+Title: Physics: conservation of momentum (Unit 5, Day 3)
+Time: 25
+
+Two objects collide and nothing outside pushes on them. What is true of their total momentum?
+- It is bigger after
+- It is smaller after
+* It is the same before and after
+- It is zero
+
+Cart A has p = +8.0 kg·m/s and cart B has p = −3.0 kg·m/s. What is the total momentum?
+- +11 kg·m/s
+* +5.0 kg·m/s
+- −5.0 kg·m/s
+- −11 kg·m/s
+
+Two carts stick together. The mass of the stuck carts is
+- the bigger mass
+- the difference of the masses
+* the sum of the masses
+- the average of the masses
+
+A 2.0 kg cart moves right at 3.0 m/s and sticks to a 2.0 kg cart at rest. How fast do they move after?
+- 6.0 m/s
+- 3.0 m/s
+* 1.5 m/s
+- 0 m/s
+
+A 1.0 kg cart moves right at 6.0 m/s and sticks to a 1.0 kg cart at rest. Right is +. What is v after?
+- +6.0 m/s
+* +3.0 m/s
+- −3.0 m/s
+- +12 m/s
+
+The total momentum before a collision is −4.0 kg·m/s. The carts stick. After the hit they move
+- right
+* left
+- they stop
+- you cannot tell
+
+Two carts have equal and opposite momenta and then stick together. They
+- move right
+- move left
+* stop
+- speed up
+
+Cart B pushes on cart A with 30 N during a hit. How hard does A push on B?
+- 15 N
+* 30 N
+- 60 N
+- 0 N
+
+During a hit cart A loses 6.0 kg·m/s of momentum. Cart B
+- loses 6.0 kg·m/s
+* gains 6.0 kg·m/s
+- gains 12 kg·m/s
+- does not change
+
+A cart that was moving right bounces back after a hit. Right is +. Its velocity after is
+- positive
+- zero
+* negative
+- the same as before
