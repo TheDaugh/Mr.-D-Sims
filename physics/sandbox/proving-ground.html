@@ -72,24 +72,10 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
 
   /* ---------- characters: real images if present in img/, else drawn stand-ins ---------- */
   var MEME = {
-    toilet: { n: "Skibidi Toilet", kg: 45, h: 1.1 }, tpose: { n: "T-Pose Guy", kg: 60, h: 1.7 }, doge: { n: "Doge", kg: 12, h: 0.7 }, bean: { n: "Sus Bean", kg: 80, h: 1.5 }, chungus: { n: "Big Chungus", kg: 180, h: 1.8 }, chad: { n: "Gigachad", kg: 110, h: 1.9 }, ian: { n: "Mr. D", kg: 75, h: 1.8 }
+    toilet: { n: "Skibidi Toilet", kg: 45, h: 1.04 }, tpose: { n: "T-Pose Guy", kg: 60, h: 1.63 }, bean: { n: "Sus Bean", kg: 80, h: 1.5 }, chad: { n: "Gigachad", kg: 110, h: 1.87 }, megamind: { n: "Megamind", kg: 70, h: 2.4 }, mrd: { n: "Mr. D", kg: 75, h: 1.98 }, doge: { n: "Doge", kg: 12, h: 0.82 }, chungus: { n: "Big Chungus", kg: 180, h: 2.23 }
   };
-  var MEMEKEYS = ["toilet", "tpose", "doge", "bean", "chungus", "chad", "ian"], sg = null;
-  function el(x, y, rx, ry, f) { sg.beginPath(); sg.ellipse(x, y, rx, ry, 0, 0, 7); sg.fillStyle = f; sg.fill(); sg.stroke(); }
-  function rc(x, y, w, h, f) { sg.fillStyle = f; sg.fillRect(x, y, w, h); sg.strokeRect(x, y, w, h); }
-  function pg(pts, f) { sg.beginPath(); pts.forEach(function (p, i) { if (i) sg.lineTo(p[0], p[1]); else sg.moveTo(p[0], p[1]); }); sg.closePath(); sg.fillStyle = f; sg.fill(); sg.stroke(); }
-  function eyes(x, y, d, r) { el(x - d, y, r, r, "#fff"); el(x + d, y, r, r, "#fff"); el(x - d, y, r * 0.4, r * 0.4, "#111"); el(x + d, y, r * 0.4, r * 0.4, "#111"); }
-  var SPR = {
-    toilet: function (w, h) { rc(-w / 2, -h * 0.1, w * 0.4, h * 0.5, "#f1f3f5"); el(0, h * 0.22, w * 0.5, h * 0.24, "#f8f9fa"); rc(-w * 0.2, h * 0.38, w * 0.4, h * 0.12, "#dee2e6"); el(0, -h * 0.18, w * 0.33, w * 0.33, "#e8b98a"); eyes(0, -h * 0.22, w * 0.13, w * 0.09); sg.fillStyle = "#6b1a1a"; sg.fillRect(-w * 0.12, -h * 0.1, w * 0.24, h * 0.06); },
-    tpose: function (w, h) { rc(-w * 1.15, -h * 0.25, w * 2.3, 6, "#f2d33b"); rc(-w / 2, -h * 0.5, w, h * 0.62, "#f2d33b"); rc(-w / 2, h * 0.12, w, h * 0.16, "#8a5a2b"); rc(-w * 0.12, h * 0.28, w * 0.1, h * 0.22, "#f2d33b"); rc(w * 0.04, h * 0.28, w * 0.1, h * 0.22, "#f2d33b"); eyes(0, -h * 0.25, w * 0.2, w * 0.15); sg.fillStyle = "#fff"; sg.fillRect(-w * 0.1, -h * 0.05, w * 0.08, h * 0.1); sg.fillRect(w * 0.02, -h * 0.05, w * 0.08, h * 0.1); },
-    doge: function (w, h) { pg([[-w * 0.45, -h * 0.2], [-w * 0.38, -h * 0.62], [-w * 0.1, -h * 0.4]], "#d9942f"); pg([[w * 0.45, -h * 0.2], [w * 0.38, -h * 0.62], [w * 0.1, -h * 0.4]], "#d9942f"); el(0, 0, w * 0.5, h * 0.46, "#e8b05a"); el(0, h * 0.14, w * 0.3, h * 0.22, "#fbeccb"); el(0, h * 0.05, w * 0.07, h * 0.05, "#222"); eyes(0, -h * 0.12, w * 0.2, w * 0.07); },
-    bean: function (w, h) { rc(w * 0.38, -h * 0.1, w * 0.18, h * 0.4, "#a61e1e"); sg.fillStyle = "#e03131"; sg.beginPath(); sg.moveTo(-w / 2, h / 2); sg.lineTo(-w / 2, -h * 0.2); sg.quadraticCurveTo(-w / 2, -h / 2, 0, -h / 2); sg.quadraticCurveTo(w / 2, -h / 2, w / 2, -h * 0.2); sg.lineTo(w / 2, h / 2); sg.closePath(); sg.fill(); sg.stroke(); rc(-w * 0.45, -h * 0.35, w * 0.7, h * 0.22, "#9be3f2"); rc(-w / 2, h * 0.36, w * 0.4, h * 0.14, "#e03131"); rc(w * 0.1, h * 0.36, w * 0.4, h * 0.14, "#e03131"); },
-    chad: function (w, h) { rc(-w * 0.5, -h * 0.3, w, h * 0.5, "#c9a27c"); rc(-w * 0.2, h * 0.2, w * 0.16, h * 0.3, "#2b3a67"); rc(w * 0.04, h * 0.2, w * 0.16, h * 0.3, "#2b3a67"); rc(-w * 0.75, -h * 0.3, w * 0.25, h * 0.14, "#c9a27c"); rc(w * 0.5, -h * 0.3, w * 0.25, h * 0.14, "#c9a27c"); el(0, -h * 0.42, w * 0.3, h * 0.14, "#d9b48c"); sg.fillStyle = "#111"; sg.fillRect(-w * 0.2, -h * 0.46, w * 0.4, 4); },
-    ian: function (w, h) { rc(-w * 0.4, -h * 0.3, w * 0.8, h * 0.5, "#4263eb"); rc(-w * 0.2, h * 0.2, w * 0.16, h * 0.3, "#343a40"); rc(w * 0.04, h * 0.2, w * 0.16, h * 0.3, "#343a40"); el(0, -h * 0.42, w * 0.26, h * 0.13, "#e8b98a"); eyes(0, -h * 0.44, w * 0.1, w * 0.05); },
-    chungus: function (w, h) { el(-w * 0.2, -h * 0.5, w * 0.1, h * 0.28, "#9aa0a6"); el(w * 0.2, -h * 0.5, w * 0.1, h * 0.28, "#9aa0a6"); el(0, h * 0.1, w * 0.5, h * 0.4, "#adb5bd"); el(0, h * 0.2, w * 0.3, h * 0.26, "#e9ecef"); el(0, -h * 0.2, w * 0.3, h * 0.24, "#adb5bd"); eyes(0, -h * 0.22, w * 0.11, w * 0.07); el(0, -h * 0.1, w * 0.05, w * 0.03, "#222"); }
-  };
-  var SPRITE = {};
-  function fromImage(k, im) {
+  var MEMEKEYS = ["toilet", "tpose", "bean", "chad", "megamind", "mrd", "doge", "chungus"], SPRITE = {};
+  function fromImage(k, im, side) {
     var W = im.naturalWidth, H = im.naturalHeight, c = document.createElement("canvas"), q = c.getContext("2d"), out = { img: im, ar: W / H, real: true };
     c.width = W; c.height = H; q.drawImage(im, 0, 0);
     try {
@@ -106,12 +92,14 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
       for (y = 0; y < H; y++) for (x = 0; x < W; x++) if (a[(y * W + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       if (x1 > x0 && y1 > y0) { var t = document.createElement("canvas"); t.width = x1 - x0 + 1; t.height = y1 - y0 + 1; t.getContext("2d").drawImage(c, x0, y0, t.width, t.height, 0, 0, t.width, t.height); out = { img: t, ar: t.width / t.height, real: true }; }
     } catch (e) { /* file:// taints the canvas; use the picture as it is */ }
-    SPRITE[k] = out;
+    if (side) SPRITE[k].side = out; else { var sd = SPRITE[k].side; SPRITE[k] = out; if (sd) SPRITE[k].side = sd; }
   }
   MEMEKEYS.forEach(function (k) {
-    var c = document.createElement("canvas"); c.width = c.height = 128; sg = c.getContext("2d"); sg.translate(64, 64); sg.lineWidth = 3; sg.strokeStyle = "#1a1a1a"; SPR[k](56, 100); SPRITE[k] = { img: c, ar: 1, real: false };
-    var exts = ["png", "jpg", "jpeg", "webp"], n = 0;
-    (function tryNext() { if (n >= exts.length) return; var im = new Image(); im.onload = function () { fromImage(k, im); }; im.onerror = tryNext; im.src = "img/" + k + "." + exts[n++]; })();
+    var c = document.createElement("canvas"); c.width = 64; c.height = 128; var q = c.getContext("2d"); q.fillStyle = "#777"; q.fillRect(8, 8, 48, 120); q.fillStyle = "#ddd"; q.fillRect(16, 20, 8, 8); q.fillRect(40, 20, 8, 8); SPRITE[k] = { img: c, ar: 0.5, real: false };
+    [["", false], ["_side", true]].forEach(function (v) {
+      var exts = ["png", "jpg", "jpeg", "webp"], n = 0;
+      (function tryNext() { if (n >= exts.length) return; var im = new Image(); im.onload = function () { fromImage(k, im, v[1]); }; im.onerror = tryNext; im.src = "img/" + k + v[0] + "." + exts[n++]; })();
+    });
   });
 
   /* ---------- vehicle and rider sprites (side views, drawn in code) ---------- */
@@ -133,7 +121,8 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
   function pick(a, i) { return a[((i % a.length) + a.length) % a.length]; }
 
   function newTarget(key, x, plan) { var m = MEME[key]; T = { key: key, name: m.n, kg: m.kg, h: m.h, x: x, y: MH / 2, z: 0, vz: 0, rot: 0, rv: 0, v: 0, plan: plan, go: false, stuck: false }; }
-  function tw() { return T.h * SPRITE[T.key].ar; }
+  function sideOf() { var S = SPRITE[T.key]; return S.side || S; }
+  function tw() { return T.h * sideOf().ar; }
   function front() { return P.x + VS[P.veh].len / 2; }
   function eyeX() { return P.x + { cart: 0.3, car: 0.2, truck: 1.5 }[P.veh]; }
   function resetPlayer(vk) { P = { x: 3, y: MH / 2, a: 0, v: 0, veh: vk, steer: 0 }; hold.f = hold.b = hold.g = hold.k = false; mode = "drive"; hitInfo = null; flash = 0; shake = 0; R = { lean: 0, lv: 0, thrown: false, x: 0, z: 0, vx: 0, vz: 0, rot: 0, rv: 0 }; }
@@ -163,7 +152,7 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
     var objs = [];
     if (mode === "drive") objs.push({ x: T.x, y: T.y, z: T.z, h: T.h, ar: SPRITE[T.key].ar, img: SPRITE[T.key].img, rot: T.rot, pv: 0.5 });
     else { var V = VS[P.veh], S = RSEAT[P.veh], rd = { x: R.thrown ? R.x : P.x + S.dx, y: P.y + 0.01, z: R.thrown ? R.z : S.z, h: S.h, ar: 0.5, img: RIDER, rot: R.thrown ? R.rot : R.lean, pv: 0.62 }, vo = { x: P.x, y: P.y, z: 0, h: V.h, ar: V.len / V.h, img: V.img, rot: 0, pv: 0.5 };
-      objs.push({ x: T.x, y: T.y, z: T.z, h: T.h, ar: SPRITE[T.key].ar, img: SPRITE[T.key].img, rot: T.rot, pv: 0.5 }); if (!R.thrown) objs.push(rd); objs.push(vo); if (R.thrown) objs.push(rd); }
+      objs.push({ x: T.x, y: T.y, z: T.z, h: T.h, ar: sideOf().ar, img: sideOf().img, rot: T.rot, pv: 0.5 }); if (!R.thrown) objs.push(rd); objs.push(vo); if (R.thrown) objs.push(rd); }
     var inv = 1 / (px * dy - dx * py);
     function proj(wx, wy, wz) { var sx = wx - C.x, sy = wy - C.y, tX = inv * (dy * sx - dx * sy), tY = inv * (-py * sx + px * sy), ppm = RH / (WALLH * tY); return { x: (RW / 2) * (1 + tX / tY), y: RH / 2 + (EYE - wz) * ppm, ppm: ppm, tY: tY }; }
     objs.forEach(function (o) {
@@ -241,7 +230,7 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
     $("qnext").onclick = function () { if (prog.ok >= 2) { prog.ok = 0; prog.tier++; } prog.round++; if (prog.tier >= 4) labFinish(); else labRound(); };
   }
   function labFinish() { lab = null; phase = "free"; $("qcard").hidden = false; $("qcard").innerHTML = "<h3>LAB COMPLETE</h3><div class='scene'>Free drive is open. Pick a vehicle with 1 / 2 / 3, hit what you like, and watch the momentum number on the bar.</div><button class='b go' id='qok'>GO ▶</button>"; $("qok").onclick = function () { $("qcard").hidden = true; }; freeNew(); }
-  function freeNew() { var k = pick(MEMEKEYS, Math.floor(Math.random() * 5)); resetPlayer(P.veh); newTarget(k, 20 + Math.random() * 10, pick([0, 0, 2, -3, -5, 3], Math.floor(Math.random() * 6))); freeMsg = ""; }
+  function freeNew() { var k = pick(MEMEKEYS, Math.floor(Math.random() * 8)); resetPlayer(P.veh); newTarget(k, 20 + Math.random() * 10, pick([0, 0, 2, -3, -5, 3], Math.floor(Math.random() * 6))); freeMsg = ""; }
 
   /* ---------- update ---------- */
   function update(dt) {
@@ -295,13 +284,13 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
   $("bSnd").onclick = function () { sound = !sound; $("bSnd").textContent = sound ? "🔊" : "🔇"; };
   $("retry").onclick = function () { if (lab) labRound(true); else freeNew(); };
   if (KEY) { var kp = $("keyPanel"), kb = document.createElement("button"); kb.className = "b"; kb.textContent = "Key"; kb.onclick = function () { kp.hidden = !kp.hidden; }; $("bar").appendChild(kb);
-    kp.innerHTML = "<b>Teacher key</b><p>First-person driving lab, Day 1 (p = m v). Four tiers: target at rest, moving the same way, head on, mix (one round is a cart against Doge, equal and opposite, total zero). Two correct rounds in a row move a student up; a miss clears the streak and repeats the tier. Right is +, left is −. The crash after the answer is a bouncy collision (coefficient of restitution 0.4) shown from the side; the target flies and tumbles, belted drivers snap forward, and a cart rider is thrown off in a hard hit. It is shown only as the result and is not asked about until Day 3.</p><p>Characters: put character pictures in <code>physics/sandbox/img/</code> named toilet, tpose, doge, bean, chungus, chad, ian (.png, .jpg or .webp; a plain solid background is keyed out automatically). Without them the page draws stand-ins.</p><button class='b' id='kSkip'>Skip to free drive</button>"; setTimeout(function () { $("kSkip").onclick = function () { labFinish(); $("qcard").hidden = true; }; }, 0); }
+    kp.innerHTML = "<b>Teacher key</b><p>First-person driving lab, Day 1 (p = m v). Four tiers: target at rest, moving the same way, head on, mix (one round is a cart against Doge, equal and opposite, total zero). Two correct rounds in a row move a student up; a miss clears the streak and repeats the tier. Right is +, left is −. The crash after the answer is a bouncy collision (coefficient of restitution 0.4) shown from the side; the target flies and tumbles, belted drivers snap forward, and a cart rider is thrown off in a hard hit. It is shown only as the result and is not asked about until Day 3.</p><p>Characters: put character pictures in <code>physics/sandbox/img/</code> named toilet, tpose, bean, chad, megamind, mrd, doge, chungus (front view) and the same with _side (side view, character facing left); .png, .jpg or .webp, a plain solid background is keyed out automatically. Without them the page draws stand-ins.</p><button class='b' id='kSkip'>Skip to free drive</button>"; setTimeout(function () { $("kSkip").onclick = function () { labFinish(); $("qcard").hidden = true; }; }, 0); }
 
   /* ---------- loop ---------- */
   var last = performance.now();
   function loop(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); render(); requestAnimationFrame(loop); }
   labStart(); requestAnimationFrame(loop);
-  window.__sim = { lab: function () { return lab; }, mode: function () { return mode; }, phase: function () { return phase; }, prog: function () { return prog; }, P: function () { return P; }, T: function () { return T; }, labStart: labStart, sprites: function () { return SPRITE; } };
+  window.__sim = { lab: function () { return lab; }, mode: function () { return mode; }, phase: function () { return phase; }, prog: function () { return prog; }, P: function () { return P; }, T: function () { return T; }, labStart: labStart, labRound: labRound, setProg: function (o) { prog = o; }, sprites: function () { return SPRITE; } };
 })();
 </script>
 </body>
