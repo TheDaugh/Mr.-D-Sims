@@ -34,17 +34,17 @@ const signList=(on=[],pre=[])=>SIGNS.map(s=>P([{box:s,on:on.includes(s)||pre.inc
 const sameNew=(isNew)=>P([{box:'same',on:!isNew},{box:'new',on:isNew}],{size:18,after:20});
 
 const hdr=new Table({width:{size:W,type:WidthType.DXA},columnWidths:[CUE,NOTE-2700,2700],rows:[
- new TableRow({children:[cell([P([{bold:'Cornell Notes'}]),P(['Chemistry'],{size:20})],CUE,{shade:"D9D9D9"}),cell([P([{bold:'Topic: '},'Physical and Chemical Change']),P([{bold:'Unit 5: '},'Chemical Reactions'],{size:20})],NOTE-2700),cell([P([{bold:'Name:'}]),P([{bold:'Date:'}])],2700)]}),
- new TableRow({children:[cell([P([{bold:'Essential question:'},' How can I tell if something new was made?'],{size:26})],W,{span:3})]}),
- new TableRow({children:[cell([P([{bold:'Learning targets'}],{size:20}),P(KEY?[{key:'1. Name the five signs of a chemical change.   2. Use a particle picture to tell same particles from new ones.   3. Decide if a change is physical or chemical.'}]:['1.'],{after:60}),...(KEY?[]:[P(['2.'],{after:60}),P(['3.'],{after:60})])],W,{span:3,shade:"FFF2CC"})]})]});
+ new TableRow({children:[cell([P([{bold:'Cornell Notes'}]),P(['Chemistry'],{size:20})],CUE,{shade:"D9D9D9"}),cell([P([{bold:'Topic: '},'From Change to Equations (review)']),P([{bold:'Unit 5: '},'Chemical Reactions'],{size:20})],NOTE-2700),cell([P([{bold:'Name:'}]),P([{bold:'Date:'}])],2700)]}),
+ new TableRow({children:[cell([P([{bold:'Essential question:'},' How does an equation show what happens to the atoms?'],{size:26})],W,{span:3})]}),
+ new TableRow({children:[cell([P([{bold:'Learning targets'}],{size:20}),P(KEY?[{key:'1. Spot the signs of a chemical change.   2. Count the atoms in a particle picture, before and after.   3. Read an equation: reactants, products, coefficients, subscripts, states.'}]:['1.'],{after:60}),...(KEY?[]:[P(['2.'],{after:60}),P(['3.'],{after:60})])],W,{span:3,shade:"FFF2CC"})]})]});
 const warm=full([P([{bold:'WARM-UP'}],{after:60}),
- P(['1.  Ice turns into liquid water. What is this phase change called?'],{after:30}),...ans('Melting (solid to liquid).',2),
- P(['2.  In a gas, are the particles close together or far apart?'],{after:30}),...ans('Far apart.',2),
+ P(['1.  Name two signs of a chemical change.'],{after:30}),...ans('Any two: gas, color change, solid forms, temperature change, light.',2),
+ P(['2.  Ice melts. Physical or chemical? How do you know?'],{after:30}),...ans('Physical: it is still water, no new substance.',2),
  P(['3.  How many atoms are in one H₂O molecule? Which ones?'],{after:30}),...ans('3 atoms: 2 H and 1 O.',2)]);
 const start=row([P([{bold:'START'}],{size:20,after:40}),cueQ('Think, Pair, Share')],[
- P(['You tear one sheet of paper into tiny pieces. You burn a second sheet until only ash and smoke are left.']),
- P([{bold:'Which one is still paper?     the torn sheet   /   the burned sheet   /   both   /   neither'}],{before:40,after:60}),
- P([{bold:'Think: '},'Why do you think so?'],{after:40}),...ans('The torn sheet. The pieces are smaller, but they are still paper. The burned sheet became ash, smoke and gases.',2),
+ P(['A big log burns in a campfire all night. In the morning only a small pile of ash is left.']),
+ P([{bold:'Where did most of the log go?    it was destroyed   /   it became gases in the air   /   it turned into heat'}],{before:40,after:60}),
+ P([{bold:'Think: '},'Why do you think so?'],{after:40}),...ans('It became gases (carbon dioxide and water vapor) that went into the air. The atoms were not destroyed.',2),
  P([{bold:'Pair: '},'What did your partner predict, and why?'],{after:40}),...gap(1),
  P([{bold:'Share: '},'What did the class decide?'],{after:40}),...gap(1)]);
 const method=full([P([{bold:'THE METHOD'}],{after:60}),img('method',7.1,2.35,AlignmentType.CENTER)]);
@@ -52,7 +52,7 @@ const method=full([P([{bold:'THE METHOD'}],{after:60}),img('method',7.1,2.35,Ali
 const p1=row([...cueHead('PART 1: LOOK',1),cueQ('What can I see when something new forms?'),
  term('Chemical change','new substances form. The atoms join up in a new way.'),
  term('Physical change','same substance. Only its size, shape or phase changes.'),
- term('Sign','something you can see or feel that tells you a new substance may have formed.'),
+ term('Sign','a clue that a new substance formed. A clue, not proof: boiling water bubbles but is still water.'),
  ...chk('Which one is NOT a sign of a chemical change?',['A. A gas forms','B. The shape changes','C. Light is given off'],'B')],[
  P(['Five signs. Label each picture.'],{after:30}),img(KEY?'signs_key':'signs',4.7,1.25),
  P(['Tick every sign you see.'],{before:40,after:30}),
@@ -64,43 +64,49 @@ const p2=row([...cueHead('PART 2: ZOOM IN',2),cueQ('Same particles, or new ones?
  term('Atom','one ball in the picture. Each element has its own color.'),
  term('Molecule','atoms stuck together, like H₂O.'),
  term('Particle diagram','a picture of the atoms and molecules before and after.'),
+ term('Count','in a chemical change the atoms rearrange. None are made or lost.'),
  ...chk('In a physical change, the molecules…',['A. break apart into atoms','B. stay the same, they just move'],'B'),
  ...chk('Count the atoms in the We do picture. Were any lost?',['A. yes   B. no'],'B: 2 Cu and 4 Cl before and after.')],[
  P(['Red = oxygen (O), white = hydrogen (H), brown = copper (Cu), green = chlorine (Cl).'],{after:40}),
  trio3([['I do','Ice melts.',[img('p2_ido',1.75,1.7),sameNew(false)]],
   ['We do','Copper(II) chloride breaks into copper and chlorine. Circle one new particle.',[img(KEY?'p2_wedo_key':'p2_wedo',1.75,1.7),sameNew(true)]],
   ['You do','Water boils. Draw the after box with the same number of molecules.',[img(KEY?'p2_you_key':'p2_you',1.75,1.7),sameNew(false)]]])]);
-// PART 3: DECIDE
-const tw=[2000,1800,1500,2560],th=(t,i)=>new TableCell({width:{size:tw[i],type:WidthType.DXA},borders,shading:{type:ShadingType.CLEAR,fill:"F2F2F2",color:"auto"},children:[P([{bold:t}],{size:19,after:0})]});
+// PART 3: WRITE
+const tw=[2700,1550,1550,2160],th=(t,i)=>new TableCell({width:{size:tw[i],type:WidthType.DXA},borders,shading:{type:ShadingType.CLEAR,fill:"F2F2F2",color:"auto"},children:[P([{bold:t}],{size:19,after:0})]});
 const tc=(t,i,k)=>new TableCell({width:{size:tw[i],type:WidthType.DXA},borders,margins:{top:40,bottom:40,left:80,right:80},children:[P(i===0?[t]:[{key:k}],{size:19,after:0})]});
-const decide=[['I do: Water boils','gas (bubbles)','no','physical'],['We do: Sugar dissolves in tea','none, it seems to vanish','no','physical'],['You do: Toast burns black','color','yes','chemical'],['You do: An egg cooks','color (clear to white)','yes','chemical'],['You do: A light bulb glows','light','no','physical']];
-const dtab=new Table({width:{size:tw.reduce((a,b)=>a+b),type:WidthType.DXA},columnWidths:tw,rows:[new TableRow({children:['Change','Sign I see','New substance?','Physical or chemical'].map(th)}),...decide.map(r=>new TableRow({height:{value:420,rule:'atLeast'},children:r.map((t,i)=>tc(t,i,t))}))]});
-const p3=row([...cueHead('PART 3: DECIDE',3),cueQ('Is a sign enough?'),
- term('Clue, not proof','a sign tells you to look closer. Boiling water bubbles, but it is still water.'),
- term('Reversible','easy to undo. Physical changes usually are; chemical changes usually are not.'),
- ...chk('Bubbles form in a pot of water on the stove. Is that proof of a chemical change? No, because…',[],'No: boiling makes bubbles of steam, and steam is still water.')],[
- P(['Ask the DECIDE question every time: was a ',{bold:'new substance'},' made?'],{after:40}),dtab,
+const eqs=[['I do:  CuCl₂(s) → Cu(s) + Cl₂(g)','CuCl₂','Cu, Cl₂','Cu 1 | 1,  Cl 2 | 2'],['We do:  2H₂O₂(aq) → 2H₂O(l) + O₂(g)','H₂O₂','H₂O, O₂','H 4 | 4,  O 4 | 4'],['You do:  CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(l)','CH₄, O₂','CO₂, H₂O','C 1|1, H 4|4, O 4|4'],['You do:  2Na(s) + Cl₂(g) → 2NaCl(s)','Na, Cl₂','NaCl','Na 2 | 2,  Cl 2 | 2']];
+const dtab=new Table({width:{size:tw.reduce((a,b)=>a+b),type:WidthType.DXA},columnWidths:tw,rows:[new TableRow({children:['Equation','Reactant(s)','Product(s)','Atoms: left | right'].map(th)}),...eqs.map(r=>new TableRow({height:{value:440,rule:'atLeast'},children:r.map((t,i)=>tc(t,i,t))}))]});
+const p3=row([...cueHead('PART 3: WRITE',3),cueQ('How do I read an equation?'),
+ term('Reactants','what you start with, on the left.'),
+ term('Products','the new substances, on the right.'),
+ term('Coefficient','the big number in front: how many molecules.'),
+ term('Subscript','the small number: how many atoms in one molecule.'),
+ term('State','(s) solid, (l) liquid, (g) gas, (aq) dissolved in water.'),
+ ...chk('In 3H₂O, how many molecules? How many H atoms in all?',[],'3 molecules; 3 × 2 = 6 H atoms.'),
+ ...chk('Which side are the products on?',['A. left   B. right'],'B')],[
+ P(['Label the equation.'],{after:30}),img(KEY?'eqlabel_key':'eqlabel',4.7,1.55),
+ P(['The I do is the copper chloride picture from Part 2, written as an equation. Count each element on both sides.'],{before:40,after:40}),dtab,
  new Paragraph({children:[],spacing:{after:60}}),
  new Table({width:{size:NOTE-240,type:WidthType.DXA},columnWidths:[NOTE-240],rows:[new TableRow({cantSplit:true,children:[new TableCell({width:{size:NOTE-240,type:WidthType.DXA},borders,margins:{top:60,bottom:60,left:100,right:100},children:[
   P([{bold:'Assess your prediction'}],{after:40}),
-  P(['My prediction was   ☐ right   ☐ wrong.   The torn pieces are still ',{b:'paper',w:8},', so tearing is a ',{b:'physical',w:9},' change.'],{after:40}),
-  P(['Burning made new substances like ',{b:'ash and smoke',w:12},', so burning is a ',{b:'chemical',w:9},' change.'],{after:20})]})]})]})]);
-const app=row([P([{bold:'APPLICATION'}],{size:20,after:40}),cueQ('Where do I see changes at home?')],[
- P(['Toast in a toaster.   Butter melting in a pan.   A cake baking.   Bleach spots on a shirt.   Ice in a drink.   A rusty bike chain.']),
- P([{bold:'Choose: '},'Pick one or come up with your own.'],{after:40}),
- P(['My change: ',{b:'a cake baking',w:20},'     Sign I see: ',{b:'gas (it rises), color',w:18}],{after:40}),
- P(['New substance?   ',{box:'yes',on:true},{box:'no'},'     So it is a   ',{box:'physical'},{box:'chemical',on:true},' change.'],{after:20})]);
+  P(['My prediction was   ☐ right   ☐ wrong.   The log’s atoms became ',{b:'gases like CO₂ and H₂O',w:16},' in the air.'],{after:40}),
+  P(['In an equation, those gases are the ',{b:'products',w:9},'. The atoms on the left ',{b:'equal',w:7},' the atoms on the right.'],{after:20})]})]})]})]);
+const app=row([P([{bold:'APPLICATION'}],{size:20,after:40}),cueQ('Where do gases I can’t see go?')],[
+ P(['A candle burning.   A car engine.   A gas stove.   Your own breathing.   A campfire.']),
+ P(['Each one turns a fuel and oxygen into carbon dioxide and water vapor, which float away.'],{after:40}),
+ P([{bold:'Choose: '},'Pick one and write it as a word equation.'],{after:40}),
+ P([{b:'candle wax',w:14},' + oxygen  →  ',{b:'carbon dioxide',w:14},' + ',{b:'water',w:12}],{after:20})]);
 const ex3=new Table({width:{size:W-240,type:WidthType.DXA},columnWidths:[2400,2400,2400,3360],rows:[new TableRow({cantSplit:true,children:[
  new TableCell({width:{size:2400,type:WidthType.DXA},borders:nob,children:[img('exit_pic',1.6,1.55)]}),
- ...[['1 LOOK','Sign: gas (it fizzes).'],['2 ZOOM IN','New particles: H₂O and O₂ were not there before.'],['3 DECIDE','New substance, so chemical.']].map(([t,k],i)=>new TableCell({width:{size:i===2?3360:2400,type:WidthType.DXA},borders,margins:{top:50,bottom:50,left:100,right:100},children:[P([{bold:t}],{after:20}),...(KEY?[P([{key:k}],{size:18})]:gap(3))]}))]})]});
+ ...[['1 LOOK','Sign: gas (it fizzes).'],['2 ZOOM IN','H: 4 before, 4 after. O: 4 before, 4 after. Nothing lost.'],['3 WRITE','Reactant: H₂O₂. Products: H₂O and O₂. The 2 in 2H₂O means two molecules.']].map(([t,k],i)=>new TableCell({width:{size:i===2?3360:2400,type:WidthType.DXA},borders,margins:{top:50,bottom:50,left:100,right:100},children:[P([{bold:t}],{after:20}),...(KEY?[P([{key:k}],{size:18})]:gap(3))]}))]})]});
 const exit=full([P([{bold:'EXIT CHECK'}],{after:60}),
- P(['1.  Name the five signs.   ',{key:'Gas, color change, solid forms, temperature change, light.'}],{after:KEY?60:240}),
- P(['2.  Hydrogen peroxide on a cut fizzes. The picture shows its particles before and after. Fill in each step.'],{after:50}),ex3,
- P([{bold:'Summary. '},'How can I tell if something new was made? Answer in two or three sentences. Use the words “sign” and “new substance.”'],{before:100,after:30}),
- ...ans('Look for a sign: gas, color change, a solid, a temperature change or light. A sign is only a clue, so ask if a new substance formed. If it did, the change is chemical; if the particles are the same, it is physical.',3)]);
+ P(['1.  In 4CO₂, what does the 4 mean? What does the 2 mean?   ',{key:'4 molecules; 2 oxygen atoms in each molecule.'}],{after:KEY?60:240}),
+ P(['2.  Hydrogen peroxide on a cut fizzes:  2H₂O₂(aq) → 2H₂O(l) + O₂(g).  The picture shows the particles. Fill in each step.'],{after:50}),ex3,
+ P([{bold:'Summary. '},'How does an equation show what happens to the atoms? Answer in two or three sentences. Use the words “reactants” and “products.”'],{before:100,after:30}),
+ ...ans('The reactants on the left are what we start with; the products on the right are the new substances. The atoms rearrange, so each element has the same count on both sides.',3)]);
 const rows=[warm,start,method,p1,p2,p3,app,exit];
 if(process.env.TWO_EXITS&&!KEY)rows.push(full([P(['✂ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  second copy  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -'],{size:14,after:0})]),exit);
 const body=new Table({width:{size:W,type:WidthType.DXA},columnWidths:[CUE,NOTE],rows});
 const doc=new Document({styles:{default:{document:{run:{font:F,size:22}}}},sections:[{properties:{page:{size:{width:12240,height:15840},margin:{top:720,bottom:720,left:720,right:720}}},
  children:[...(KEY?[P([{bold:'KEY'}],{size:24})]:[]),hdr,new Paragraph({children:[],spacing:{after:80}}),body]}]});
-Packer.toBuffer(doc).then(b=>fs.writeFileSync(path.join(OUT,KEY?'day-01-change-notes-key.docx':'day-01-change-notes.docx'),b));
+Packer.toBuffer(doc).then(b=>fs.writeFileSync(path.join(OUT,KEY?'day-01-equations-notes-key.docx':'day-01-equations-notes.docx'),b));

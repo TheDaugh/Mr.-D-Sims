@@ -47,7 +47,7 @@ def frame(c, x, y, w, h, lab):
 # ---------- method organizer ----------
 def method():
     c = C(7.4, 2.45)
-    names = [("1", "LOOK", "spot a sign"), ("2", "ZOOM IN", "draw it"), ("3", "DECIDE", "name it")]
+    names = [("1", "LOOK", "spot a sign"), ("2", "ZOOM IN", "draw it"), ("3", "WRITE", "write it")]
     for i, (n, nm, vb) in enumerate(names):
         x0 = .1 + i * 2.5
         c.box(x0, .1, 2.3, 2.25, fc="#fffdf5", ec=INK, lw=1.6)
@@ -69,13 +69,12 @@ def method():
     c.ar((x + 1.0, 1.22), (x + 1.3, 1.22), INK, 1.4, 9)
     c.t(x + .55, .62, "before", 9.5, GRAY, ha='center'); c.t(x + 1.75, .62, "after", 9.5, GRAY, ha='center')
     c.t(x + 1.15, .38, "same particles,", 11, INK, ha='center'); c.t(x + 1.15, .2, "or new ones?", 11, INK, ha='center')
-    # 3 decide
+    # 3 write
     x = 5.1
-    c.t(x + 1.15, 1.6, "new substance?", 13, INK, ha='center')
-    c.ar((x + .9, 1.42), (x + .55, 1.05), INK, 1.3, 9); c.ar((x + 1.4, 1.42), (x + 1.75, 1.05), INK, 1.3, 9)
-    c.t(x + .5, 1.3, "yes", 11, NOTE, ha='center'); c.t(x + 1.85, 1.3, "no", 11, NOTE, ha='center')
-    c.t(x + .45, .88, "chemical", 13, KEYC, ha='center'); c.t(x + 1.85, .88, "physical", 13, "#1971c2", ha='center')
-    c.t(x + 1.15, .38, "a sign is a clue,", 11, INK, ha='center'); c.t(x + 1.15, .2, "not proof", 11, INK, ha='center')
+    c.t(x + 1.15, 1.45, "2H\u2082O\u2082 \u2192 2H\u2082O + O\u2082", 14, INK, ha='center')
+    c.a.plot([x + .2, x + .85], [1.25, 1.25], color="#1971c2", lw=1.4); c.a.plot([x + 1.15, x + 2.15], [1.25, 1.25], color=KEYC, lw=1.4)
+    c.t(x + .52, 1.05, "reactant", 10.5, "#1971c2", ha='center'); c.t(x + 1.65, 1.05, "products", 10.5, KEYC, ha='center')
+    c.t(x + 1.15, .38, "start  \u2192  make", 11, INK, ha='center'); c.t(x + 1.15, .2, "count every atom", 11, INK, ha='center')
     for i in range(2): c.ar((2.4 + i * 2.5, 1.2), (2.6 + i * 2.5, 1.2), INK, 2, 12)
     c.save("method")
 
@@ -139,7 +138,25 @@ def cucl2(c, x, y):
 def cucl2_after(c, x, y):
     atom(c, x - .2, y + .3, "Cu", .8); atom(c, x + .2, y - .05, "Cu", .8); diatomic(c, x - .1, y - .3, "Cl", 20, .8); diatomic(c, x + .15, y + .32, "Cl", -30, .8)
 
+# ---------- part 3: parts of an equation, labels blank on the student sheet ----------
+def eqlabel(key):
+    c = C(4.7, 1.55)
+    parts = [(.35, "2", "coefficient"), (.62, "H\u2082", "subscript"), (.95, "(g)", "state"), (1.75, "+  O\u2082(g)", None), (2.7, "\u2192", "arrow: makes"), (3.55, "2H\u2082O(l)", None)]
+    c.t(.3, .95, "2H\u2082(g)  +  O\u2082(g)   \u2192   2H\u2082O(l)", 22, INK)
+    c.a.plot([.3, 2.35], [.68, .68], color="#1971c2", lw=1.4); c.a.plot([3.1, 4.4], [.68, .68], color=KEYC, lw=1.4)
+    labs = [(1.3, .45, "reactants", "#1971c2"), (3.75, .45, "products", KEYC)]
+    for x, y, t, col in labs:
+        if key: c.t(x, y - .12, t, 12, KEYC, ha='center')
+        else: c.blank(x - .45, y - .12, .9, .26)
+    tops = [(.35, .4, "coefficient"), (.6, 1.15, "subscript"), (1.98, 1.95, "state"), (2.45, 2.75, "arrow")]
+    for tx, lx, t in tops:
+        c.ar((lx, 1.3), (tx, 1.15), NOTE, 1.2, 7)
+        if key: c.t(lx, 1.42, t, 11, KEYC, ha='center')
+        else: c.blank(lx - .33, 1.42, .66, .24)
+    c.save("eqlabel" + ("_key" if key else ""))
+
 def figs():
+    eqlabel(False); eqlabel(True)
     method(); [chip(n) for n in (1, 2, 3)]; signs(False); signs(True)
     pair("p2_ido", ice, liquid, "ice", "water")
     pair("p2_wedo", lambda c, x, y: cucl2(c, x, y), cucl2_after)
