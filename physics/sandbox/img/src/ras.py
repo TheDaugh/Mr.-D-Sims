@@ -4,12 +4,13 @@ def load(f):
     b=open(f,'rb').read(); n=struct.unpack('<I',b[80:84])[0]
     a=np.frombuffer(b[84:84+50*n],dtype=np.dtype([('n','<f4',3),('v','<f4',(3,3)),('a','<u2')]))
     return a['v'].astype(np.float64)
-def render(tris,view,colorfn,H=640,ss=3,pad=0.05):
+def render(tris,view,colorfn,H=640,ss=3,pad=0.05,bounds=None,ret=False):
     zmin,zmax=tris[...,2].min(),tris[...,2].max()
     th=np.radians({'front':0,'side':90}.get(view,view)); fwd=np.array([-np.sin(th),np.cos(th),0.]); right=np.array([np.cos(th),np.sin(th),0.])
     up=np.array([0,0,1.])
     sx=tris@right; sy=tris@up; dp=tris@fwd
     xmin,xmax=sx.min()-pad,sx.max()+pad; ymin,ymax=zmin,zmax
+    if bounds: xmin,xmax,ymin,ymax=bounds
     scale=H*ss/(ymax-ymin+pad)
     W=int((xmax-xmin)*scale)+2; Hh=int((ymax-ymin+pad)*scale)+2
     img=np.zeros((Hh,W,4),np.float64); zb=np.full((Hh,W),1e9)
@@ -41,4 +42,11 @@ def render(tris,view,colorfn,H=640,ss=3,pad=0.05):
         sub[ok]=dd[ok]
         tgt=img[y0:y1+1,x0:x1+1]; tgt[ok,:3]=rgb; tgt[ok,3]=255
     im=Image.fromarray(img.astype(np.uint8),'RGBA').resize((W//ss,Hh//ss),Image.LANCZOS)
+    if ret: return im,dict(xmin=xmin,ymax=ymax,ppm=scale/ss,pad=pad)
     return im
+
+def proj_bounds(tris,view,pad=0.05):
+    th=np.radians({'front':0,'side':90}.get(view,view)); right=np.array([np.cos(th),np.sin(th),0.])
+    sx=tris@right; return sx.min()-pad,sx.max()+pad,tris[...,2].min(),tris[...,2].max()
+def rightvec(view):
+    th=np.radians(view); return np.array([np.cos(th),np.sin(th),0.]),np.array([-np.sin(th),np.cos(th),0.])

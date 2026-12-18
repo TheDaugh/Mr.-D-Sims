@@ -27,6 +27,12 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
 #qcard .go{margin-top:8px;background:#b3261e;border-color:#ff6b4a;color:#fff;font-size:1.05rem}
 #qcard .ok{color:#59d596} #qcard .no{color:#ff8787} #qcard .work{color:#cdb88a;font-size:.95rem;margin-top:6px}
 #keyPanel{position:absolute;right:10px;bottom:10px;width:min(420px,60%);background:rgba(30,8,6,.95);border:3px solid #8a3a22;padding:8px 12px;font-size:.85rem;z-index:6}
+#qcard .ans{color:#ffd43b;font-size:.9rem;border:1px dashed #ffd43b;padding:2px 6px;margin:4px 0}
+#keyPanel .krow{margin:6px 0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+#keyPanel .kb{min-height:32px;padding:2px 8px;font-size:.75rem}
+#keyPanel select{font:inherit;background:#000;color:#ffd43b;border:2px solid #8a3a22;padding:2px}
+#keyPanel{max-height:70%;overflow:auto}
+#keyPanel details{margin-top:6px;color:#cdb88a}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -70,37 +76,106 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
   ];
   function wallAt(x, y) { if (x < 0 || y < 0 || x >= MW || y >= MH) return 2; if (x === 0 || x === MW - 1) return 2; if (y === 0 || y === MH - 1) return 1; return 0; }
 
-  /* ---------- characters: real images if present in img/, else drawn stand-ins ---------- */
+  /* ---------- characters: separate parts (head, torso, arms, legs) from img/parts/ ---------- */
   var MEME = {
     toilet: { n: "Skibidi Toilet", kg: 45, h: 1.04 }, tpose: { n: "T-Pose Guy", kg: 60, h: 1.63 }, bean: { n: "Sus Bean", kg: 80, h: 1.5 }, chad: { n: "Gigachad", kg: 110, h: 1.87 }, megamind: { n: "Megamind", kg: 70, h: 2.4 }, mrd: { n: "Mr. D", kg: 75, h: 1.98 }, doge: { n: "Doge", kg: 12, h: 0.82 }, chungus: { n: "Big Chungus", kg: 180, h: 2.23 }
   };
-  var MEMEKEYS = ["toilet", "tpose", "bean", "chad", "megamind", "mrd", "doge", "chungus"], SPRITE = {};
-  function fromImage(k, im, side) {
-    var W = im.naturalWidth, H = im.naturalHeight, c = document.createElement("canvas"), q = c.getContext("2d"), out = { img: im, ar: W / H, real: true };
-    c.width = W; c.height = H; q.drawImage(im, 0, 0);
-    try {
-      var id = q.getImageData(0, 0, W, H), a = id.data, i, n = W * H, cn = [0, W - 1, (H - 1) * W, n - 1];
-      if (cn.every(function (p) { return a[p * 4 + 3] > 250; })) {   /* no transparency: key out the background colour from the edges */
-        var kr = a[0], kg = a[1], kb = a[2], seen = new Uint8Array(n), st = new Int32Array(n), sp = 0, x, y;
-        function near(p) { var dr = a[p * 4] - kr, dg = a[p * 4 + 1] - kg, db = a[p * 4 + 2] - kb; return dr * dr + dg * dg + db * db < 4900; }
-        function push(p) { if (!seen[p] && near(p)) { seen[p] = 1; st[sp++] = p; } }
-        for (x = 0; x < W; x++) { push(x); push((H - 1) * W + x); } for (y = 0; y < H; y++) { push(y * W); push(y * W + W - 1); }
-        while (sp) { var p = st[--sp]; a[p * 4 + 3] = 0; x = p % W; if (x > 0) push(p - 1); if (x < W - 1) push(p + 1); if (p >= W) push(p - W); if (p < n - W) push(p + W); }
-        q.putImageData(id, 0, 0);
-      }
-      var x0 = W, y0 = H, x1 = 0, y1 = 0; id = q.getImageData(0, 0, W, H); a = id.data;
-      for (y = 0; y < H; y++) for (x = 0; x < W; x++) if (a[(y * W + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-      if (x1 > x0 && y1 > y0) { var t = document.createElement("canvas"); t.width = x1 - x0 + 1; t.height = y1 - y0 + 1; t.getContext("2d").drawImage(c, x0, y0, t.width, t.height, 0, 0, t.width, t.height); out = { img: t, ar: t.width / t.height, real: true }; }
-    } catch (e) { /* file:// taints the canvas; use the picture as it is */ }
-    if (side) SPRITE[k].side = out; else { var sd = SPRITE[k].side; SPRITE[k] = out; if (sd) SPRITE[k].side = sd; }
-  }
-  MEMEKEYS.forEach(function (k) {
-    var c = document.createElement("canvas"); c.width = 64; c.height = 128; var q = c.getContext("2d"); q.fillStyle = "#777"; q.fillRect(8, 8, 48, 120); q.fillStyle = "#ddd"; q.fillRect(16, 20, 8, 8); q.fillRect(40, 20, 8, 8); SPRITE[k] = { img: c, ar: 0.5, real: false };
-    [["", false], ["_side", true]].forEach(function (v) {
-      var exts = ["png", "jpg", "jpeg", "webp"], n = 0;
-      (function tryNext() { if (n >= exts.length) return; var im = new Image(); im.onload = function () { fromImage(k, im, v[1]); }; im.onerror = tryNext; im.src = "img/" + k + v[0] + "." + exts[n++]; })();
+  var MEMEKEYS = ["toilet", "tpose", "bean", "chad", "megamind", "mrd", "doge", "chungus"];
+  var PARTS = null, PIMG = {}, DT = 1 / 240, G = 9.8, FH = { cart: 1.0, car: 0.85, truck: 2.4 };
+  function fall(k) { var h = MEME[k].h, pt = { n: "body", img: null, w: 40, h: h * 100, a: [20, 0], b: [20, h * 100] }; return { h: h, skel: [{ n: "body", parent: null, t: 0, m: 1, lim: null, a_f: [0, h], b_f: [0, 0], a_q: [0, h], b_q: [0, 0] }], views: { f: { ppm: 100, parts: [pt] }, q: { ppm: 100, parts: [pt] } } }; }
+  fetch("img/parts/parts.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+    Object.keys(j).forEach(function (k) { ["f", "q"].forEach(function (v) { j[k].views[v].parts.forEach(function (p) { var im = new Image(); im.src = "img/parts/" + p.img; PIMG[p.img] = im; }); }); });
+    PARTS = j; if (T && T.rg && T.rg.kin && T.rg.fallback) setRag(T.rg.view);
+  }).catch(function () { /* file:// or missing: grey stand-ins */ });
+
+  /* ---------- floppy people: every part is a segment (two particles) joined to its parent; Verlet + distance constraints ---------- */
+  function mkRag(key, x0, kg, view) {
+    var M = (PARTS && PARTS[key]) || fall(key), V = M.views[view], rg = { key: key, M: M, V: V, view: view, pts: [], sticks: [], joints: [], lims: [], x0: x0, kin: true, fallback: !(PARTS && PARTS[key]), hw: 0.2, draw: [] }, tot = 0, byName = {};
+    M.skel.forEach(function (s) { tot += s.m; });
+    M.skel.forEach(function (s, i) {
+      byName[s.n] = i; var a = s["a_" + view], b = s["b_" + view], m = Math.max(0.3, kg * s.m / tot / 2), qx = view === "q" ? 1 : 0, f = view === "f";
+      rg.pts.push({ x: x0 + a[0] * qx, z: a[1], px: x0 + a[0] * qx, pz: a[1], im: 1 / m, lat: f ? a[0] : 0 });
+      rg.pts.push({ x: x0 + b[0] * qx, z: b[1], px: x0 + b[0] * qx, pz: b[1], im: 1 / m, lat: f ? b[0] : 0 });
     });
-  });
+    M.skel.forEach(function (s, i) {
+      var A = rg.pts[2 * i], B = rg.pts[2 * i + 1], L = Math.hypot(B.x - A.x, B.z - A.z);
+      if (L < 0.08) { L = 0.08; B.z = A.z - 0.08; B.pz = B.z; }   /* shortcut: front-view T-pose arms point sideways, so in the x-z plane they hang short */
+      rg.sticks.push([2 * i, 2 * i + 1, L]);
+      if (s.parent !== null) {
+        var pi = byName[s.parent], PA = rg.pts[2 * pi], PB = rg.pts[2 * pi + 1], ex = PB.x - PA.x, ez = PB.z - PA.z, l = Math.hypot(ex, ez) || 1;
+        ex /= l; ez /= l; var tx = PA.x + s.t * (PB.x - PA.x), tz = PA.z + s.t * (PB.z - PA.z);
+        rg.joints.push([2 * i, 2 * pi, 2 * pi + 1, s.t, (A.x - tx) * -ez + (A.z - tz) * ex]);   /* sideways offset kept in the parent's frame */
+      }
+      if (s.lim) { var tn = s.lim[0].split("."), ti = 2 * byName[tn[0]] + (tn[1] === "B" ? 1 : 0), d = Math.hypot(B.x - rg.pts[ti].x, B.z - rg.pts[ti].z); rg.lims.push([2 * i + 1, ti, d * s.lim[1], d * s.lim[2]]); }
+    });
+    rg.draw = V.parts.map(function (p) { return { p: p, i: byName[p.n] }; });
+    var bp = M.views.f.parts.filter(function (p) { return p.n === "torso" || p.n === "body"; })[0]; rg.hw = Math.max(0.15, bp ? bp.w / M.views.f.ppm * 0.5 : 0.2);
+    return rg;
+  }
+  function rgCx(rg) { var s = 0; rg.pts.forEach(function (p) { s += p.x; }); return s / rg.pts.length; }
+  function rgStep(rg) {
+    var ps = rg.pts, it, fx = P.x + VS[P.veh].len / 2, fh = FH[P.veh], vv = P.v * DT, m1 = VEH[P.veh].kg;
+    ps.forEach(function (p) { var vx = (p.x - p.px) * 0.9993, vz = (p.z - p.pz) * 0.9993; p.px = p.x; p.pz = p.z; p.x += vx; p.z += vz - G * DT * DT; });
+    for (it = 0; it < 6; it++) {
+      rg.sticks.forEach(function (s) { var a = ps[s[0]], b = ps[s[1]], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1e-6, c = (d - s[2]) / d / (a.im + b.im); a.x += dx * c * a.im; a.z += dz * c * a.im; b.x -= dx * c * b.im; b.z -= dz * c * b.im; });
+      rg.joints.forEach(function (j) {
+        var C = ps[j[0]], PA = ps[j[1]], PB = ps[j[2]], t = j[3], ex = PB.x - PA.x, ez = PB.z - PA.z, l = Math.hypot(ex, ez) || 1, tx = PA.x + t * ex + j[4] * (-ez / l), tz = PA.z + t * ez + j[4] * (ex / l), dx = tx - C.x, dz = tz - C.z, wp = (1 - t) * (1 - t) * PA.im + t * t * PB.im, tt = C.im + wp;
+        C.x += dx * C.im / tt; C.z += dz * C.im / tt; PA.x -= dx * (1 - t) * PA.im / tt; PA.z -= dz * (1 - t) * PA.im / tt; PB.x -= dx * t * PB.im / tt; PB.z -= dz * t * PB.im / tt;
+      });
+      rg.lims.forEach(function (q) { var a = ps[q[0]], b = ps[q[1]], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1e-6, tg = clamp(d, q[2], q[3]); if (tg === d) return; var c = (d - tg) / d / (a.im + b.im); a.x += dx * c * a.im; a.z += dz * c * a.im; b.x -= dx * c * b.im; b.z -= dz * c * b.im; });
+      ps.forEach(function (p) { if (p.z < 0) p.z = 0; });
+    }
+    ps.forEach(function (p) {
+      if (p.z <= 0.001) { var vz = p.z - p.pz; if (vz < 0) p.pz = p.z + vz * 0.2; p.px = p.x - (p.x - p.px) * 0.7; }
+      if (p.z < fh && p.x < fx && p.x > fx - 1.3) { var vx = p.x - p.px, nv = Math.max(vx, vv); P.v -= (nv - vx) / DT / p.im / m1; p.x = fx; p.px = fx - nv; }
+      if (p.x < 2) { p.x = 2; p.px = 2; } if (p.x > MW - 2) { p.x = MW - 2; p.px = p.x; }
+    });
+  }
+  function setRag(view) { T.rg = mkRag(T.key, T.x, T.kg, view); T.hw = T.rg.hw; }
+  function drawRag(rg, sh, proj) {
+    var ps = rg.pts, ppmM = rg.V.ppm, cx = rgCx(rg) + sh, sq = proj(cx, T.y, 0);
+    if (sq.tY > 0.2) { ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(sq.x, sq.y, rg.hw * 1.6 * sq.ppm, 0.12 * sq.ppm, 0, 0, 7); ctx.fill(); }
+    rg.draw.forEach(function (d) {
+      var pt = d.p, A = ps[2 * d.i], B = ps[2 * d.i + 1], qa = proj(A.x + sh, T.y + A.lat, A.z), qb = proj(B.x + sh, T.y + B.lat, B.z);
+      if (qa.tY < 0.2 || qb.tY < 0.2 || qa.tY >= zbuf[clamp(Math.floor(qa.x), 0, RW - 1)]) return;
+      var ex = qb.x - qa.x, ey = qb.y - qa.y, sl = Math.hypot(ex, ey), rx = pt.b[0] - pt.a[0], ry = pt.b[1] - pt.a[1], rl = Math.hypot(rx, ry) || 1, k = qa.ppm / ppmM, f = 1, th = 0, fr = Math.atan2(ry, rx);
+      if (sl > 0.3) { th = Math.atan2(ey, ex) - fr; f = clamp(sl / (rl * k), 0.15, 1.5); }
+      ctx.save(); ctx.translate(qa.x, qa.y); ctx.rotate(th); ctx.scale(k, k); ctx.rotate(fr); ctx.scale(f, 1); ctx.rotate(-fr);
+      var im = pt.img && PIMG[pt.img];
+      if (im && im.complete && im.naturalWidth) ctx.drawImage(im, -pt.a[0], -pt.a[1], pt.w, pt.h); else { ctx.fillStyle = "#999"; ctx.fillRect(-pt.a[0], -pt.a[1], pt.w, pt.h); }
+      ctx.restore();
+    });
+  }
+
+  /* ---------- the rider: a small ragdoll (head, neck, hip, hand, foot) strapped to the seat ---------- */
+  function mkRider() {
+    var S = RSEAT[P.veh], r = { free: false, pts: [], sticks: [] }, o = [[0.05, 0.9], [0.05, 0.75], [0, 0.45], [0.3, 0.5], [0.12, 0]];
+    o.forEach(function (q, i) { var x = P.x + S.dx + q[0], z = S.z + q[1]; r.pts.push({ x: x, z: z, px: x, pz: z, ox: S.dx + q[0], oz: z, pin: i === 2 || i === 4 || (P.veh === "cart" && i === 3), im: 0.1 }); });
+    [[0, 1], [1, 2], [2, 4], [1, 3]].forEach(function (s) { var a = r.pts[s[0]], b = r.pts[s[1]]; r.sticks.push([s[0], s[1], Math.hypot(a.x - b.x, a.z - b.z)]); });
+    return r;
+  }
+  function riderStep() {
+    var r = R, ps = r.pts, it, hip = ps[2]; if (!hip) return;
+    function w(p) { return p.pin && !r.free ? 0 : p.im; }
+    ps.forEach(function (p, i) {
+      var vx = (p.x - p.px) * 0.998, vz = (p.z - p.pz) * 0.998; p.px = p.x; p.pz = p.z;
+      if (p.pin && !r.free) { p.x = P.x + p.ox; p.z = p.oz; return; }
+      p.x += vx; p.z += vz - G * DT * DT;
+      if (!r.free && i < 2) { p.x += (hip.x + 0.05 - p.x) * 150 * DT * DT; p.z += (hip.z + (i ? 0.3 : 0.45) - p.z) * 150 * DT * DT; }
+    });
+    for (it = 0; it < 5; it++) {
+      r.sticks.forEach(function (s) { var a = ps[s[0]], b = ps[s[1]], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1e-6, ww = w(a) + w(b); if (!ww) return; var c = (d - s[2]) / d / ww; a.x += dx * c * w(a); a.z += dz * c * w(a); b.x -= dx * c * w(b); b.z -= dz * c * w(b); });
+      ps.forEach(function (p) { if (p.z < 0) p.z = 0; });
+    }
+    ps.forEach(function (p) { if (p.z <= 0.001 && r.free) { p.px = p.x - (p.x - p.px) * 0.7; } if (r.free) { p.x = clamp(p.x, 2, MW - 2); } });
+  }
+  function drawRider(proj) {
+    var ps = R.pts; if (!ps.length) return; var q = ps.map(function (p) { return proj(p.x, P.y + 0.01, p.z); }), g = ctx, pp = q[0].ppm;
+    if (q[0].tY < 0.2) return;
+    function ln(i, j, col, wd) { g.strokeStyle = col; g.lineWidth = Math.max(1, wd * pp); g.lineCap = "round"; g.beginPath(); g.moveTo(q[i].x, q[i].y); g.lineTo(q[j].x, q[j].y); g.stroke(); }
+    ln(2, 4, "#2b3a67", 0.17); ln(1, 2, "#2f9e44", 0.27); ln(1, 3, "#e8b98a", 0.1);
+    g.fillStyle = "#e8b98a"; g.beginPath(); g.arc(q[0].x, q[0].y, 0.105 * pp, 0, 7); g.fill(); g.fillStyle = "#111"; g.fillRect(q[0].x + 0.04 * pp, q[0].y - 0.03 * pp, Math.max(1, 0.03 * pp), Math.max(1, 0.03 * pp));
+  }
 
   /* ---------- vehicle and rider sprites (side views, drawn in code) ---------- */
   var VS = {};
@@ -109,27 +184,24 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
   VS.cart = { len: 1.1, h: 1.0, img: mkSpr(160, 160, function (q, w, h) { q.strokeStyle = "#cfd4d9"; q.lineWidth = 4; q.beginPath(); q.moveTo(20, 20); q.lineTo(34, 70); q.lineTo(34, 100); q.moveTo(34, 70); q.lineTo(150, 70); q.lineTo(132, 112); q.lineTo(40, 112); q.moveTo(20, 20); q.lineTo(8, 20); for (var i = 1; i < 5; i++) { q.moveTo(34 + i * 24, 70); q.lineTo(40 + i * 21, 112); } q.moveTo(36, 90); q.lineTo(142, 90); q.stroke(); q.strokeStyle = "#111"; q.lineWidth = 3; wheel(q, 48, 138, 14); wheel(q, 124, 138, 14); }) };
   VS.car = { len: 4.2, h: 1.5, img: mkSpr(448, 160, function (q, w, h) { q.fillStyle = "#d9480f"; q.beginPath(); q.moveTo(10, 110); q.lineTo(10, 80); q.lineTo(110, 70); q.lineTo(150, 20); q.lineTo(300, 20); q.lineTo(350, 68); q.lineTo(438, 78); q.lineTo(438, 112); q.closePath(); q.fill(); q.stroke(); q.save(); q.globalCompositeOperation = "destination-out"; q.beginPath(); q.moveTo(160, 28); q.lineTo(120, 66); q.lineTo(330, 66); q.lineTo(296, 28); q.closePath(); q.fill(); q.restore(); q.fillStyle = "rgba(150,200,230,.28)"; q.beginPath(); q.moveTo(160, 28); q.lineTo(120, 66); q.lineTo(330, 66); q.lineTo(296, 28); q.closePath(); q.fill(); q.stroke(); q.fillStyle = "#fff3bf"; q.fillRect(426, 82, 12, 12); q.fillStyle = "#e03131"; q.fillRect(10, 84, 8, 12); wheel(q, 96, 124, 28); wheel(q, 356, 124, 28); }) };
   VS.truck = { len: 6.6, h: 3.0, img: mkSpr(440, 200, function (q, w, h) { q.fillStyle = "#adb5bd"; q.fillRect(8, 20, 270, 128); q.strokeRect(8, 20, 270, 128); q.fillStyle = "#1971c2"; q.beginPath(); q.moveTo(284, 148); q.lineTo(284, 40); q.lineTo(360, 40); q.lineTo(400, 92); q.lineTo(432, 100); q.lineTo(432, 148); q.closePath(); q.fill(); q.stroke(); q.save(); q.globalCompositeOperation = "destination-out"; q.fillRect(300, 50, 54, 40); q.restore(); q.fillStyle = "rgba(150,200,230,.28)"; q.fillRect(300, 50, 54, 40); q.strokeRect(300, 50, 54, 40); q.fillStyle = "#fff3bf"; q.fillRect(420, 108, 12, 14); wheel(q, 80, 166, 30); wheel(q, 170, 166, 30); wheel(q, 360, 166, 30); }) };
-  var RIDER = mkSpr(64, 128, function (q, w, h) { q.fillStyle = "#e8b98a"; q.beginPath(); q.arc(32, 18, 14, 0, 7); q.fill(); q.stroke(); q.fillStyle = "#2f9e44"; q.fillRect(16, 34, 32, 44); q.strokeRect(16, 34, 32, 44); q.fillStyle = "#2b3a67"; q.fillRect(18, 78, 12, 44); q.fillRect(34, 78, 12, 44); q.strokeRect(18, 78, 12, 44); q.strokeRect(34, 78, 12, 44); q.fillStyle = "#e8b98a"; q.fillRect(44, 40, 16, 8); q.strokeRect(44, 40, 16, 8); q.fillStyle = "#111"; q.fillRect(38, 14, 3, 3); });
   var RSEAT = { cart: { dx: -0.05, z: 0.25, h: 0.95 }, car: { dx: -0.45, z: 0.35, h: 0.95 }, truck: { dx: 2.0, z: 1.15, h: 0.95 } };
 
   /* ---------- state ---------- */
   var VEH = { cart: { n: "Shopping cart", kg: 12, acc: 5, top: 8, col: "#adb5bd" }, car: { n: "Car", kg: 1260, acc: 4, top: 14, col: "#d9480f" }, truck: { n: "Truck", kg: 9000, acc: 2.5, top: 12, col: "#1971c2" } };
   var VEHK = ["cart", "car", "truck"], TIERS = ["AT REST", "SAME WAY", "HEAD ON", "MIX IT UP"];
-  var P = { x: 3, y: MH / 2, a: 0, v: 0, veh: "car", steer: 0 }, R = { lean: 0, lv: 0, thrown: false, x: 0, z: 0, vx: 0, vz: 0, rot: 0, rv: 0 }, SC = { x: 0, y: MH / 2 + 5, a: -Math.PI / 2, fov: 1.2 }, T = null, lab = null, mode = "drive", phase = "lab", prog = { tier: 0, ok: 0, round: 0, right: 0 };
-  var hold = { f: false, b: false, g: false, k: false }, keys = {}, shake = 0, flash = 0, hitT = 0, hitInfo = null, calcT = 0, freeMsg = "", bob = 0, respawnT = 0;
+  var P = { x: 3, y: MH / 2, a: 0, v: 0, veh: "car", steer: 0 }, R = { free: false, pts: [], sticks: [] }, SC = { x: 0, y: MH / 2 + 5, a: -Math.PI / 2, fov: 1.2 }, T = null, lab = null, mode = "drive", phase = "lab", prog = { tier: 0, ok: 0, round: 0, right: 0 };
+  var hold = { f: false, b: false, g: false, k: false }, keys = {}, shake = 0, flash = 0, hitT = 0, hitInfo = null, calcT = 0, freeMsg = "", bob = 0, respawnT = 0, camSide = false, acc = 0, showAns = false, KO = { veh: "", meme: "" };
   function fmt(n) { var s = Math.abs(Math.round(n * 100) / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f"); return (n < 0 ? "−" : "") + s; }
   function pick(a, i) { return a[((i % a.length) + a.length) % a.length]; }
 
-  function newTarget(key, x, plan) { var m = MEME[key]; T = { key: key, name: m.n, kg: m.kg, h: m.h, x: x, y: MH / 2, z: 0, vz: 0, rot: 0, rv: 0, v: 0, plan: plan, go: false, stuck: false }; }
-  function sideOf() { var S = SPRITE[T.key]; return S.side || S; }
-  function tw() { return T.h * sideOf().ar; }
+  function newTarget(key, x, plan) { var m = MEME[key]; T = { key: key, name: m.n, kg: m.kg, h: m.h, x: x, y: MH / 2, v: 0, plan: plan, go: false, stuck: false }; setRag("f"); }
   function front() { return P.x + VS[P.veh].len / 2; }
   function eyeX() { return P.x + { cart: 0.3, car: 0.2, truck: 1.5 }[P.veh]; }
-  function resetPlayer(vk) { P = { x: 3, y: MH / 2, a: 0, v: 0, veh: vk, steer: 0 }; hold.f = hold.b = hold.g = hold.k = false; mode = "drive"; hitInfo = null; flash = 0; shake = 0; R = { lean: 0, lv: 0, thrown: false, x: 0, z: 0, vx: 0, vz: 0, rot: 0, rv: 0 }; }
+  function resetPlayer(vk) { P = { x: 3, y: MH / 2, a: 0, v: 0, veh: vk, steer: 0 }; hold.f = hold.b = hold.g = hold.k = false; mode = "drive"; camSide = false; acc = 0; hitInfo = null; flash = 0; shake = 0; R = { free: false, pts: [], sticks: [] }; }
 
   /* ---------- rendering: first person ---------- */
   var img = ctx.createImageData(RW, RH), zbuf = new Float32Array(RW);
-  function draw3D(C) {
+  function draw3D(C, isSide) {
     var d = img.data, dx = Math.cos(C.a), dy = Math.sin(C.a), px = -dy * C.fov, py = dx * C.fov, x, y, i;
     for (y = 0; y < RH; y++) {
       var floor = y > RH / 2, dist = RH / (2 * Math.abs(y - RH / 2 + 0.01)), f = clamp(1 - dist / 24, 0.1, 1);
@@ -149,19 +221,16 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
       ctx.drawImage(TEX[hit], tx, 0, 1, 64, x, RH / 2 - lh / 2, 1, lh);
       ctx.fillStyle = "rgba(0,0,0," + clamp((side ? 0.35 : 0.1) + perp / 26, 0, 0.92) + ")"; ctx.fillRect(x, RH / 2 - lh / 2, 1, lh);
     }
-    var objs = [];
-    if (mode === "drive") objs.push({ x: T.x, y: T.y, z: T.z, h: T.h, ar: SPRITE[T.key].ar, img: SPRITE[T.key].img, rot: T.rot, pv: 0.5 });
-    else { var V = VS[P.veh], S = RSEAT[P.veh], rd = { x: R.thrown ? R.x : P.x + S.dx, y: P.y + 0.01, z: R.thrown ? R.z : S.z, h: S.h, ar: 0.5, img: RIDER, rot: R.thrown ? R.rot : R.lean, pv: 0.62 }, vo = { x: P.x, y: P.y, z: 0, h: V.h, ar: V.len / V.h, img: V.img, rot: 0, pv: 0.5 };
-      objs.push({ x: T.x, y: T.y, z: T.z, h: T.h, ar: sideOf().ar, img: sideOf().img, rot: T.rot, pv: 0.5 }); if (!R.thrown) objs.push(rd); objs.push(vo); if (R.thrown) objs.push(rd); }
     var inv = 1 / (px * dy - dx * py);
     function proj(wx, wy, wz) { var sx = wx - C.x, sy = wy - C.y, tX = inv * (dy * sx - dx * sy), tY = inv * (-py * sx + px * sy), ppm = RH / (WALLH * tY); return { x: (RW / 2) * (1 + tX / tY), y: RH / 2 + (EYE - wz) * ppm, ppm: ppm, tY: tY }; }
-    objs.forEach(function (o) {
+    function drawObj(o) {
       var q = proj(o.x, o.y, o.z); if (q.tY < 0.2) return; var hp = o.h * q.ppm, wp = hp * o.ar, x0 = q.x - wp / 2;
-      if (o.rot) { if (q.tY >= zbuf[clamp(Math.floor(q.x), 0, RW - 1)]) return; ctx.save(); ctx.translate(q.x, q.y - hp * (1 - o.pv)); ctx.rotate(o.rot); ctx.drawImage(o.img, -wp / 2, -hp * o.pv, wp, hp); ctx.restore(); return; }
       var sw = o.img.width, xx; for (xx = Math.max(0, Math.floor(x0)); xx < Math.min(RW, Math.floor(x0 + wp)); xx++) { if (q.tY >= zbuf[xx]) continue; ctx.drawImage(o.img, Math.floor((xx - x0) / wp * sw), 0, 1, o.img.height, xx, q.y - hp, 1, hp); }
-    });
+    }
+    if (T) drawRag(T.rg, T.rg.kin ? T.x - T.rg.x0 : 0, proj);
+    if (isSide) { var V = VS[P.veh]; if (!R.free) drawRider(proj); drawObj({ x: P.x, y: P.y, z: 0, h: V.h, ar: V.len / V.h, img: V.img }); if (R.free) drawRider(proj); }
     if (mode === "calc" && lab) { var arr = function (o, vv, col, zt) { if (!vv) return; var q = proj(o.x, o.y, zt), L = clamp(Math.abs(vv) * 5, 8, 90) * Math.sign(vv); ctx.fillStyle = col; ctx.fillRect(Math.min(q.x, q.x + L), q.y - 2, Math.abs(L), 4); var dd = Math.sign(vv); ctx.beginPath(); ctx.moveTo(q.x + L + dd * 8, q.y); ctx.lineTo(q.x + L, q.y - 6); ctx.lineTo(q.x + L, q.y + 6); ctx.fill(); }; arr(P, lab.dv, "#74c0fc", VS[P.veh].h + 0.7); arr(T, lab.dt, "#ff8787", T.h + 0.5); ctx.fillStyle = "#cdb88a"; ctx.font = "bold 9px monospace"; ctx.fillText("RIGHT = +", RW - 70, 176); }
-    if (mode === "drive") dash();
+    if (!isSide) dash();
   }
   function dash() {
     var v = VEH[P.veh], bobY = Math.sin(bob) * clamp(P.v / 10, 0, 1) * 1.5, g = ctx;
@@ -181,18 +250,24 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
     var fx = 296, ang = phase === "lab" ? prog.ok > 0 : true; g.fillStyle = "#e8b98a"; g.fillRect(fx, 184, 14, 14); g.fillStyle = "#111"; g.fillRect(fx + 3, 188, 2, 2); g.fillRect(fx + 9, 188, 2, 2); g.fillRect(fx + 4, ang ? 193 : 194, 6, 1); if (ang) { g.fillRect(fx + 2, 186, 4, 1); g.fillRect(fx + 8, 186, 4, 1); }
     if (flash > 0) { g.fillStyle = "rgba(255,60,30," + clamp(flash, 0, 0.7) + ")"; g.fillRect(0, 0, RW, RH); }
   }
+  function frameSC(snap) {
+    var rx = T.rg && !T.rg.kin ? rgCx(T.rg) : T.x, hl = VS[P.veh].len / 2, lo = Math.min(P.x - hl, rx - T.hw), hi = Math.max(P.x + hl, rx + T.hw), span = clamp(hi - lo + 4, 9, 32), cx = (lo + hi) / 2, d = clamp(span * 0.27, 2.2, 8.2), k = snap ? 1 : 0.2;
+    SC.x += (cx - SC.x) * k; SC.y += (MH / 2 + d - SC.y) * k; SC.fov += (span / (2 * d) - SC.fov) * k;
+  }
   function render() {
-    var side = mode !== "drive"; if (side) { var mx = (P.x + T.x) / 2, span = Math.abs(T.x - P.x) + VS[P.veh].len + tw() + 3; SC.x += (mx - SC.x) * 0.1; SC.fov += (clamp(span / 10, 0.9, 2.4) - SC.fov) * 0.1; draw3D(SC); if (mode === "calc" && calcT < 0.45) { ctx.fillStyle = "#000"; var cx, cy, pr = 1 - calcT / 0.45; for (cx = 0; cx < RW; cx += 8) for (cy = 0; cy < RH; cy += 8) if (Math.random() < pr) ctx.fillRect(cx, cy, 8, 8); } }
-    else draw3D({ x: eyeX(), y: P.y, a: P.a, fov: FOV });
+    var side = mode === "calc" || ((mode === "hit" || mode === "done") && camSide);
+    if (side) { frameSC(false); draw3D(SC, true); if (mode === "calc" && calcT < 0.45) { ctx.fillStyle = "#000"; var cx, cy, pr = 1 - calcT / 0.45; for (cx = 0; cx < RW; cx += 8) for (cy = 0; cy < RH; cy += 8) if (Math.random() < pr) ctx.fillRect(cx, cy, 8, 8); } }
+    else draw3D({ x: eyeX(), y: P.y, a: P.a, fov: FOV }, false);
     hud(); cv.style.transform = shake > 0.2 ? "translate(" + ((Math.random() - 0.5) * shake) + "px," + ((Math.random() - 0.5) * shake) + "px)" : "";
   }
 
   /* ---------- the lab ---------- */
   function labStart() { phase = "lab"; prog = { tier: 0, ok: 0, round: 0, right: 0 }; labRound(); }
-  function labRound(again) {
+  function labRound(again) { phase = "lab";
     var Tr = prog.tier, vk = pick(VEHK, prog.round + (Tr > 1 ? 1 : 0)), mk = pick(MEMEKEYS, prog.round * 2 + Tr), eo = false, vt;
     if (Tr === 3 && prog.ok === 1) { vk = "cart"; mk = "doge"; eo = true; }
     if (again && lab) { vk = lab.veh; mk = lab.meme; eo = lab.eo; vt = lab.vtPlan; }
+    if (KO.veh) { vk = KO.veh; eo = false; } if (KO.meme) { mk = KO.meme; eo = false; }
     if (vt === undefined) vt = Tr === 0 ? 0 : Tr === 1 ? pick([2, 3, 2, 3], prog.round) : Tr === 2 ? -pick([2, 3, 4, 5], prog.round) : eo ? -4 : pick([-4, 0, 3, -2, -5], prog.round);
     lab = { tier: Tr, veh: vk, meme: mk, eo: eo, vtPlan: vt, steps: [], idx: 0, res: [], done: false };
     resetPlayer(vk); newTarget(mk, vt === 0 ? 26 : vt > 0 ? 20 : 32, vt);
@@ -200,7 +275,7 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
     setTimeout(function () { if (lab && mode === "drive" && !lab.steps.length) c.hidden = true; }, 6000);
   }
   function labFreeze() {
-    hold.f = hold.b = hold.g = hold.k = false; var L = lab; mode = "calc"; calcT = 0; P.y = T.y = MH / 2; P.a = 0; SC.x = (P.x + T.x) / 2; L.dv = Math.round(P.v); L.dt = L.eo ? -L.dv : Math.round(T.v); L.vm = VEH[P.veh].kg; L.tm = T.kg;
+    hold.f = hold.b = hold.g = hold.k = false; var L = lab; mode = "calc"; calcT = 0; P.y = T.y = MH / 2; P.a = 0; setRag("q"); R = mkRider(); frameSC(true); L.dv = Math.round(P.v); L.dt = L.eo ? -L.dv : Math.round(T.v); L.vm = VEH[P.veh].kg; L.tm = T.kg;
     var Tr = L.tier, vn = VEH[L.veh].n.toLowerCase(), tn = T.name, pv = L.vm * L.dv, pt = L.tm * L.dt, tot = pv + pt, st = [];
     L.pv = pv; L.pt = pt; L.tot = tot;
     if (Tr === 0) st.push({ t: "num", q: "What is the momentum of your " + vn + "?  (kg·m/s)", a: pv });
@@ -211,7 +286,7 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
   }
   function sceneLine() { var L = lab; return "<div class='scene'>YOU: <b>" + VEH[L.veh].n + "</b>, <b>" + fmt(L.vm) + " kg</b>, <b>" + fmt(L.dv) + " m/s</b> →<br>TARGET: <b>" + T.name + "</b>, <b>" + fmt(L.tm) + " kg</b>, <b>" + (L.dt === 0 ? "0 m/s (standing still)" : fmt(L.dt) + " m/s " + (L.dt > 0 ? "→" : "←")) + "</b></div>"; }
   function labStep() {
-    var s = lab.steps[lab.idx], c = $("qcard"), h = "<h3>ROUND " + (prog.round + 1) + " · " + TIERS[lab.tier] + " · QUESTION " + (lab.idx + 1) + "/" + lab.steps.length + "</h3>" + sceneLine() + "<div class='q'>" + s.q + "</div>";
+    var s = lab.steps[lab.idx], c = $("qcard"), h = "<h3>ROUND " + (prog.round + 1) + " · " + TIERS[lab.tier] + " · QUESTION " + (lab.idx + 1) + "/" + lab.steps.length + "</h3>" + sceneLine() + "<div class='q'>" + s.q + "</div>" + (showAns ? "<div class='ans'>KEY: " + (s.t === "num" ? fmt(s.a) : s.o[s.a]) + "</div>" : "");
     if (s.t === "num") h += "<input id='qin' inputmode='decimal' autocomplete='off' aria-label='answer'> <button class='b go' id='qgo'>FIRE ▶</button>";
     else h += s.o.map(function (o, i) { return "<button class='b opt' data-i='" + i + "'>" + o + "</button>"; }).join("");
     c.innerHTML = h; c.hidden = false;
@@ -219,7 +294,8 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
     else Array.prototype.forEach.call(c.querySelectorAll(".opt"), function (b) { b.onclick = function () { answer(+b.dataset.i === s.a); }; });
   }
   function answer(ok) { lab.res.push(ok); lab.idx++; if (lab.idx < lab.steps.length) labStep(); else labHit(); }
-  function labHit() { var L = lab; $("qcard").hidden = true; mode = "hit"; hitT = 0; P.a = 0; P.y = MH / 2; T.y = MH / 2; P.v = L.dv; T.v = L.dt; T.stuck = false; hitInfo = { m1: L.vm, m2: L.tm }; }
+  function labHit() { var L = lab; $("qcard").hidden = true; mode = "hit"; hitT = 0; acc = 0; P.a = 0; P.y = MH / 2; T.y = MH / 2; P.v = L.dv; T.v = L.dt; T.stuck = false; hitInfo = { m1: L.vm, m2: L.tm }; camSide = !L.res.every(Boolean); setRag(camSide ? "q" : "f"); R.pts.forEach(function (p) { p.px = p.x - P.v * DT; }); }
+  function startHit() { mode = "hit"; hitT = 0; acc = 0; T.stuck = false; R = mkRider(); setRag("f"); R.pts.forEach(function (p) { p.px = p.x - P.v * DT; }); }
   function labResult() {
     var L = lab, all = L.res.every(Boolean); mode = "done";
     var w = "You: " + fmt(L.vm) + " × " + fmt(L.dv) + " = <b>" + fmt(L.pv) + "</b> kg·m/s<br>" + T.name + ": " + fmt(L.tm) + " × " + fmt(L.dt) + " = <b>" + fmt(L.pt) + "</b> kg·m/s" + (L.tier >= 2 ? "<br>Total: " + fmt(L.pv) + " + (" + fmt(L.pt) + ") = <b>" + fmt(L.tot) + "</b> kg·m/s" : "");
@@ -232,6 +308,7 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
   function labFinish() { lab = null; phase = "free"; $("qcard").hidden = false; $("qcard").innerHTML = "<h3>LAB COMPLETE</h3><div class='scene'>Free drive is open. Pick a vehicle with 1 / 2 / 3, hit what you like, and watch the momentum number on the bar.</div><button class='b go' id='qok'>GO ▶</button>"; $("qok").onclick = function () { $("qcard").hidden = true; }; freeNew(); }
   function freeNew() { var k = pick(MEMEKEYS, Math.floor(Math.random() * 8)); resetPlayer(P.veh); newTarget(k, 20 + Math.random() * 10, pick([0, 0, 2, -3, -5, 3], Math.floor(Math.random() * 6))); freeMsg = ""; }
 
+
   /* ---------- update ---------- */
   function update(dt) {
     bob += dt * (4 + Math.abs(P.v)); flash = Math.max(0, flash - dt * 1.6); shake *= 0.9;
@@ -243,31 +320,34 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
       P.x += Math.cos(P.a) * P.v * dt; P.y += Math.sin(P.a) * P.v * dt; P.y = clamp(P.y, 1.2, MH - 1.2); if (P.x > MW - 2) { P.x = MW - 2; P.v = 0; } if (P.x < 1.5) P.x = 1.5;
       if (T) {
         if (!T.go && P.v > 1) { T.go = true; T.v = T.plan; } T.x += T.v * dt; if (T.x > MW - 2) { T.x = MW - 2; T.v = 0; } if (T.x < 4) { T.x = 4; T.v = 0; }
-        var gap = (T.x - tw() / 2) - front(), lat = Math.abs(T.y - P.y), closing = P.v - T.v;
-        if (lab && !lab.steps.length && T.go && gap < 7 && gap > 0.8 && lat < 1.2 && Math.abs(P.a) < 0.5 && P.v >= 2 && closing >= 1.5) labFreeze();
-        else if (!lab && gap < 0.8 && gap > -1 && lat < 1.0) { var mv = VEH[P.veh].kg; hitInfo = { pb: mv * P.v + T.kg * T.v, m1: mv, m2: T.kg }; freeMsg = "BEFORE p = " + fmt(hitInfo.pb); P.y = T.y = MH / 2; P.a = 0; SC.x = (P.x + T.x) / 2; mode = "hit"; hitT = 0; T.stuck = false; }
+        var gap = (T.x - T.hw) - front(), lat = Math.abs(T.y - P.y), closing = P.v - T.v;
+        if (lab && !lab.steps.length && T.go && gap < 3.2 && gap > 0.6 && lat < 1.2 && Math.abs(P.a) < 0.5 && P.v >= 2 && closing >= 1.5) labFreeze();
+        else if (!lab && gap < 0.8 && gap > -1 && lat < 1.0) { var mv = VEH[P.veh].kg; hitInfo = { pb: mv * P.v + T.kg * T.v, m1: mv, m2: T.kg }; freeMsg = "BEFORE p = " + fmt(hitInfo.pb); P.y = T.y = MH / 2; P.a = 0; startHit(); }
         if (!lab && T.go && T.x < 3) { respawnT += dt; if (respawnT > 2) { respawnT = 0; freeNew(); } }
       }
     } else if (mode === "hit") {
-      hitInfo.t = (hitInfo.t || 0);
-      if (!T.stuck) { hitT += dt; P.x += P.v * dt; T.x += T.v * dt; if (front() >= T.x - tw() / 2) contact(); }
-      else { dt *= 0.6; hitT += dt; stepAfter(dt); if (hitT > 2.6) { if (lab) labResult(); else { freeMsg += "   AFTER p = " + fmt(hitInfo.m1 * P.v0 + hitInfo.m2 * T.v0); mode = "done2"; setTimeout(function () { if (!lab) freeNew(); }, 1500); } } }
+      if (T.stuck) dt *= 0.5; hitT += dt; acc += dt; while (acc >= DT) { acc -= DT; hitStep(); }
+      if (T.stuck && hitT > 2.8) { if (lab) labResult(); else { freeMsg += "   AFTER p = " + fmt(hitInfo.m1 * P.v0 + hitInfo.m2 * T.v0); mode = "done2"; setTimeout(function () { if (!lab) freeNew(); }, 1500); } }
     }
   }
   var E_REST = 0.4;
+  function hitStep() {
+    P.x += P.v * DT;
+    if (!T.stuck) { T.x += T.v * DT; if (front() >= T.x - T.hw) contact(); }
+    else { P.v *= 1 - DT; P.x = clamp(P.x, 2, MW - 5); rgStep(T.rg); }
+    riderStep();
+  }
   function contact() {
     var m1 = hitInfo.m1, m2 = hitInfo.m2, v1 = P.v, v2 = T.v, pb = m1 * v1 + m2 * v2, v1n = (pb + m2 * E_REST * (v2 - v1)) / (m1 + m2), v2n = (pb + m1 * E_REST * (v1 - v2)) / (m1 + m2), dv = v1 - v1n;
-    T.stuck = true; hitT = 0; P.v = v1n; T.v = v2n; P.v0 = v1n; T.v0 = v2n; T.vz = clamp(Math.abs(v2n - v1n) * 0.22 + 0.8, 1, 6); T.rv = (v2n >= 0 ? 1 : -1) * clamp(Math.abs(v2n) * 1.1 + 2, 2, 16);
-    if (P.veh === "cart" && dv > 4) { R.thrown = true; R.x = P.x + RSEAT.cart.dx; R.z = RSEAT.cart.z; R.vx = v1; R.vz = 2.5; R.rv = 5; } else R.lv = clamp(dv * 0.5, 0, 6);
+    var rg = T.rg, sh = T.x - rg.x0, fh = FH[P.veh], hitV = v2n + 0.5 * (v2n - v2), kick = clamp(Math.abs(v2n - v1n) * 0.2 + 0.5, 0.6, 4), sp = 0, tot = 0, corr;
+    rg.pts.forEach(function (p) { p.x += sh; p.px = p.x; p.pz = p.z; });
+    rg.kin = false; T.stuck = true; hitT = 0; P.v = v1n; T.v = v2n; P.v0 = v1n; T.v0 = v2n;
+    /* the bumper only hits what it reaches; the rest keeps its old speed, then the whole body is shifted so its total momentum is exactly m2 v2' */
+    rg.pts.forEach(function (p) { var hit = p.z < fh; p.vx = hit ? hitV : v2; p.vz = hit ? kick : 0; sp += p.vx / p.im; tot += 1 / p.im; });
+    corr = (m2 * v2n - sp) / tot;
+    rg.pts.forEach(function (p) { p.px = p.x - (p.vx + corr) * DT; p.pz = p.z - p.vz * DT; });
+    if (P.veh === "cart" && dv > 4) { R.free = true; R.pts.forEach(function (p) { p.px = p.x - v1 * DT; p.pz = p.z - 2.5 * DT; }); }
     shake = 16; flash = 0.8; crashSnd();
-  }
-  function stepAfter(dt) {
-    P.v *= 1 - 1.0 * dt; P.x = clamp(P.x + P.v * dt, 2, MW - 5);
-    T.x += T.v * dt; T.z += T.vz * dt; T.vz -= 9.8 * dt; T.rot += T.rv * dt;
-    if (T.z <= 0) { T.z = 0; if (Math.abs(T.vz) > 1.2) { T.vz = -T.vz * 0.4; T.v *= 0.7; T.rv *= 0.6; } else { T.vz = 0; T.v *= 1 - 2.5 * dt; T.rv *= 1 - 4 * dt; } }
-    if (T.x > MW - 2) { T.x = MW - 2; T.v = -T.v * 0.2; } if (T.x < 4) { T.x = 4; T.v = Math.abs(T.v) * 0.2; }
-    if (R.thrown) { R.x += R.vx * dt; R.z += R.vz * dt; R.vz -= 9.8 * dt; R.rot += R.rv * dt; if (R.z <= 0) { R.z = 0; if (Math.abs(R.vz) > 1.2) { R.vz = -R.vz * 0.3; R.vx *= 0.6; R.rv *= 0.5; } else { R.vz = 0; R.vx *= 1 - 3 * dt; R.rv *= 1 - 5 * dt; } } R.x = clamp(R.x, 2, MW - 2); }
-    else { R.lv += (-32 * R.lean - 5 * R.lv) * dt; R.lean = clamp(R.lean + R.lv * dt, -0.3, 1.4); }
   }
 
   /* ---------- input ---------- */
@@ -283,14 +363,29 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
   bindHold("dFwd", "f"); bindHold("dBack", "b"); bindHold("dGas", "g"); bindHold("dBrake", "k");
   $("bSnd").onclick = function () { sound = !sound; $("bSnd").textContent = sound ? "🔊" : "🔇"; };
   $("retry").onclick = function () { if (lab) labRound(true); else freeNew(); };
-  if (KEY) { var kp = $("keyPanel"), kb = document.createElement("button"); kb.className = "b"; kb.textContent = "Key"; kb.onclick = function () { kp.hidden = !kp.hidden; }; $("bar").appendChild(kb);
-    kp.innerHTML = "<b>Teacher key</b><p>First-person driving lab, Day 1 (p = m v). Four tiers: target at rest, moving the same way, head on, mix (one round is a cart against Doge, equal and opposite, total zero). Two correct rounds in a row move a student up; a miss clears the streak and repeats the tier. Right is +, left is −. The crash after the answer is a bouncy collision (coefficient of restitution 0.4) shown from the side; the target flies and tumbles, belted drivers snap forward, and a cart rider is thrown off in a hard hit. It is shown only as the result and is not asked about until Day 3.</p><p>Characters: put character pictures in <code>physics/sandbox/img/</code> named toilet, tpose, bean, chad, megamind, mrd, doge, chungus (front view) and the same with _side (side view, character facing left); .png, .jpg or .webp, a plain solid background is keyed out automatically. Without them the page draws stand-ins.</p><button class='b' id='kSkip'>Skip to free drive</button>"; setTimeout(function () { $("kSkip").onclick = function () { labFinish(); $("qcard").hidden = true; }; }, 0); }
+  if (KEY) {
+    var kp = $("keyPanel"), kb = document.createElement("button"); kb.className = "b"; kb.textContent = "Key"; kb.onclick = function () { kp.hidden = !kp.hidden; }; $("bar").appendChild(kb);
+    var vopt = "<option value=''>auto</option>" + VEHK.map(function (k) { return "<option value='" + k + "'>" + VEH[k].n + "</option>"; }).join(""), mopt = "<option value=''>auto</option>" + MEMEKEYS.map(function (k) { return "<option value='" + k + "'>" + MEME[k].n + " (" + MEME[k].kg + " kg)</option>"; }).join("");
+    kp.innerHTML = "<b>Teacher key</b> <span class='lbl'>(only you see this)</span>"
+      + "<div class='krow'>Jump to tier: " + TIERS.map(function (t, i) { return "<button class='b kb' data-t='" + i + "'>" + (i + 1) + " " + t.toLowerCase() + "</button>"; }).join("") + "</div>"
+      + "<div class='krow'>Vehicle <select id='kVeh'>" + vopt + "</select> Target <select id='kMeme'>" + mopt + "</select></div>"
+      + "<div class='krow'><label><input type='checkbox' id='kAns'> Show the answer on every question card</label></div>"
+      + "<div class='krow'><button class='b kb' id='kNew'>New round, same tier</button><button class='b kb' id='kNext'>Skip round (counts as passed)</button><button class='b kb' id='kFree'>Free drive</button><button class='b kb' id='kRestart'>Restart lab</button></div>"
+      + "<details><summary>How it works</summary><p>Four tiers: target at rest, moving the same way, head on, mix (one round is a cart against Doge, equal and opposite, total zero). Two correct rounds in a row move a student up; a miss clears the streak and repeats the tier. Right is +, left is −. Time stops about 3 m before the hit and the camera pulls to the side. A right answer cuts back to the driver's view for the crash; a wrong answer replays it from the side with the worked solution. The crash is a bouncy collision (e = 0.4); the target is a ragdoll made of separate parts, and its total momentum after the hit is exactly what the equation gives. Collisions are shown only as the result and are not asked about until Day 3.</p><p>Characters: part pictures and <code>parts.json</code> are in <code>physics/sandbox/img/parts/</code>; <code>img/src/</code> rebuilds them from the STL files.</p></details>";
+    kp.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-t]"); if (b) { prog = { tier: +b.dataset.t, ok: 0, round: 0, right: 0 }; labRound(); } });
+    $("kVeh").onchange = function () { KO.veh = this.value; this.blur(); if (lab) labRound(true); }; $("kMeme").onchange = function () { KO.meme = this.value; this.blur(); if (lab) labRound(true); };
+    $("kAns").onchange = function () { showAns = this.checked; this.blur(); if (lab && mode === "calc" && lab.steps.length) labStep(); };
+    $("kNew").onclick = function () { if (lab) labRound(true); else freeNew(); };
+    $("kNext").onclick = function () { prog.ok++; if (prog.ok >= 2) { prog.ok = 0; prog.tier++; } prog.round++; if (prog.tier >= 4) labFinish(); else labRound(); };
+    $("kFree").onclick = function () { labFinish(); $("qcard").hidden = true; };
+    $("kRestart").onclick = function () { labStart(); };
+  }
 
   /* ---------- loop ---------- */
   var last = performance.now();
   function loop(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); render(); requestAnimationFrame(loop); }
   labStart(); requestAnimationFrame(loop);
-  window.__sim = { lab: function () { return lab; }, mode: function () { return mode; }, phase: function () { return phase; }, prog: function () { return prog; }, P: function () { return P; }, T: function () { return T; }, labStart: labStart, labRound: labRound, setProg: function (o) { prog = o; }, sprites: function () { return SPRITE; } };
+  window.__sim = { lab: function () { return lab; }, mode: function () { return mode; }, phase: function () { return phase; }, prog: function () { return prog; }, P: function () { return P; }, T: function () { return T; }, R: function () { return R; }, labStart: labStart, labRound: labRound, setProg: function (o) { prog = o; }, rg: function () { return T && T.rg; }, cam: function () { return camSide; } };
 })();
 </script>
 </body>
