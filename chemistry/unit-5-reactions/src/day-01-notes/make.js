@@ -20,7 +20,7 @@ const img=(f,wIn,hIn,al=AlignmentType.LEFT)=>new Paragraph({alignment:al,spacing
 const cell=(ch,w,o={})=>new TableCell({children:ch,width:{size:w,type:WidthType.DXA},borders:o.nob?nob:borders,columnSpan:o.span,margins:{top:80,bottom:80,left:120,right:120},shading:o.shade?{type:ShadingType.CLEAR,fill:o.shade,color:"auto"}:undefined});
 const row=(cue,notes)=>new TableRow({cantSplit:true,children:[cell(cue,CUE),cell(notes,NOTE)]});
 const full=(ch)=>new TableRow({cantSplit:true,children:[cell(ch,W,{span:2})]});
-const cueHead=(t,chip)=>[P([{bold:t}],{size:20,after:30}),...(chip?[img('chip'+chip,1.4,0.33)]:[])];
+const cueHead=(t,chip)=>[P([{bold:t}],{size:20,after:30}),...(chip?[img('chip'+chip,1.4,0.41)]:[])];
 const cueQ=(t)=>P([{bold:t}],{after:100});
 const term=(t,d)=>P([{bold:t+' – '},{i:d}],{size:19,after:70});
 let QN=0;const chk=(q,opts,a)=>{QN++;return [new Paragraph({border:{top:{style:BorderStyle.SINGLE,size:4,color:"999999",space:4}},spacing:{before:100,after:30},children:runs([{bold:QN+'. '},q],19)}),...(opts||[]).map(o=>P([o],{size:19,after:10})),...(KEY?[P([{key:a}],{size:18,after:40})]:gap(1))];};
@@ -33,8 +33,9 @@ const SIGNS=['gas','color','solid','temperature','light'];
 const signList=(on=[],pre=[])=>SIGNS.map(s=>P([{box:s,on:on.includes(s)||pre.includes(s)}].map(b=>pre.includes(s)&&!KEY?{box:s}:b),{size:19,after:10})).map((p,i)=>pre.includes(SIGNS[i])&&!KEY?P(['☒ '+SIGNS[i]],{size:19,after:10}):p);
 const sameNew=(isNew)=>P([{box:'same',on:!isNew},{box:'new',on:isNew}],{size:18,after:20});
 
+const TEALB={style:BorderStyle.SINGLE,size:12,color:"0B7285"};
 const hdr=new Table({width:{size:W,type:WidthType.DXA},columnWidths:[CUE,NOTE-2700,2700],rows:[
- new TableRow({children:[cell([P([{bold:'Cornell Notes'}]),P(['Chemistry'],{size:20})],CUE,{shade:"D9D9D9"}),cell([P([{bold:'Topic: '},'From Change to Equations (review)']),P([{bold:'Unit 5: '},'Chemical Reactions'],{size:20})],NOTE-2700),cell([P([{bold:'Name:'}]),P([{bold:'Date:'}])],2700)]}),
+ new TableRow({children:[cell([P([{bold:'Cornell Notes'}]),new Paragraph({children:[new TextRun({text:'⚗ CHEMISTRY',font:F,size:20,bold:true,color:"0B7285"})]})],CUE,{shade:"E6FCF5"}),cell([P([{bold:'Topic: '},'From Change to Equations (review)']),P([{bold:'Unit 5: '},'Chemical Reactions'],{size:20})],NOTE-2700),cell([P([{bold:'Name:'}]),P([{bold:'Date:'}])],2700)]}),
  new TableRow({children:[cell([P([{bold:'Essential question:'},' How does an equation show what happens to the atoms?'],{size:26})],W,{span:3})]}),
  new TableRow({children:[cell([P([{bold:'Learning targets'}],{size:20}),P(KEY?[{key:'1. Spot the signs of a chemical change.   2. Count the atoms in a particle picture, before and after.   3. Read an equation: reactants, products, coefficients, subscripts, states.'}]:['1.'],{after:60}),...(KEY?[]:[P(['2.'],{after:60}),P(['3.'],{after:60})])],W,{span:3,shade:"FFF2CC"})]})]});
 const warm=full([P([{bold:'WARM-UP'}],{after:60}),
@@ -84,7 +85,7 @@ const p3=row([...cueHead('PART 3: WRITE',3),cueQ('How do I read an equation?'),
  term('State','(s) solid, (l) liquid, (g) gas, (aq) dissolved in water.'),
  ...chk('In 3H₂O, how many molecules? How many H atoms in all?',[],'3 molecules; 3 × 2 = 6 H atoms.'),
  ...chk('Which side are the products on?',['A. left   B. right'],'B')],[
- P(['Label the equation.'],{after:30}),img(KEY?'eqlabel_key':'eqlabel',4.7,1.55),
+ P(['Label the equation. Use the words in the left column as your word bank.'],{after:30}),img(KEY?'eqlabel_key':'eqlabel',4.7,1.55),
  P(['The I do is the copper chloride picture from Part 2, written as an equation. Count each element on both sides.'],{before:40,after:40}),dtab,
  new Paragraph({children:[],spacing:{after:60}}),
  new Table({width:{size:NOTE-240,type:WidthType.DXA},columnWidths:[NOTE-240],rows:[new TableRow({cantSplit:true,children:[new TableCell({width:{size:NOTE-240,type:WidthType.DXA},borders,margins:{top:60,bottom:60,left:100,right:100},children:[
@@ -104,7 +105,7 @@ const exit=full([P([{bold:'EXIT CHECK'}],{after:60}),
  P(['2.  Hydrogen peroxide on a cut fizzes:  2H₂O₂(aq) → 2H₂O(l) + O₂(g).  The picture shows the particles. Fill in each step.'],{after:50}),ex3,
  P([{bold:'Summary. '},'How does an equation show what happens to the atoms? Answer in two or three sentences. Use the words “reactants” and “products.”'],{before:100,after:30}),
  ...ans('The reactants on the left are what we start with; the products on the right are the new substances. The atoms rearrange, so each element has the same count on both sides.',3)]);
-const rows=[warm,start,method,p1,p2,p3,app,exit];
+const rows=[start,method,p1,p2,p3,app,exit];  // no warm-up: the review game opens every class
 if(process.env.TWO_EXITS&&!KEY)rows.push(full([P(['✂ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -  second copy  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -'],{size:14,after:0})]),exit);
 const body=new Table({width:{size:W,type:WidthType.DXA},columnWidths:[CUE,NOTE],rows});
 const doc=new Document({styles:{default:{document:{run:{font:F,size:22}}}},sections:[{properties:{page:{size:{width:12240,height:15840},margin:{top:720,bottom:720,left:720,right:720}}},

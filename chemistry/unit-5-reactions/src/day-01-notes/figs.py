@@ -2,12 +2,12 @@
 import os, math, matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager as fm
-from matplotlib.patches import Rectangle, FancyArrowPatch, Ellipse, Circle
+from matplotlib.patches import Rectangle, FancyArrowPatch, Ellipse, Circle, FancyBboxPatch, Polygon
 FONT = os.environ.get('PH_FONT', '/tmp/claude-0/u5/PatrickHand-Regular.ttf')
 OUT = os.environ.get('FIG_OUT', '/tmp/claude-0/u5/fig/')
 fm.fontManager.addfont(FONT)
 plt.rcParams['font.family'] = ['Patrick Hand', 'DejaVu Sans']
-INK = "#1b2a6b"; NOTE = "#d9480f"; GRAY = "#777777"; KEYC = "#c00000"
+INK = "#1b2a6b"; NOTE = "#d9480f"; TEAL = "#0b7285"; TINT = "#e6fcf5"; GRAY = "#777777"; KEYC = "#c00000"
 # one color per element, all day
 EL = {"O": ("#e03131", .17), "H": ("#ffffff", .10), "Cu": ("#b5651d", .16), "Cl": ("#2b8a3e", .16)}
 
@@ -44,46 +44,52 @@ def peroxide(c, x, y, k=1.0):  # H-O-O-H
 def frame(c, x, y, w, h, lab):
     c.box(x, y, w, h, fc="#fffdf5", ec=INK, lw=1.2); c.t(x + w / 2, y + h + .12, lab, 11, GRAY, ha='center')
 
-# ---------- method organizer ----------
+# ---------- method organizer: chemistry look (teal, rounded panels, flask badges) ----------
+def flask(c, x, y, n, on=True):
+    col = TEAL if on else "white"; ec = TEAL if on else GRAY
+    c.a.add_patch(Polygon([(x - .07, y + .2), (x + .07, y + .2), (x + .07, y + .07), (x + .2, y - .16), (x - .2, y - .16), (x - .07, y + .07)], closed=True, fc=col, ec=ec, lw=1.3, joinstyle='round'))
+    c.t(x, y - .04, str(n), 12, "white" if on else GRAY, ha='center')
+
 def method():
     c = C(7.4, 2.45)
-    names = [("1", "LOOK", "spot a sign"), ("2", "ZOOM IN", "draw it"), ("3", "WRITE", "write it")]
-    for i, (n, nm, vb) in enumerate(names):
+    names = [("LOOK", "Find a sign of change"), ("ZOOM IN", "Picture the particles"), ("WRITE", "Write the equation")]
+    for i, (nm, vb) in enumerate(names):
         x0 = .1 + i * 2.5
-        c.box(x0, .1, 2.3, 2.25, fc="#fffdf5", ec=INK, lw=1.6)
-        c.a.add_patch(Circle((x0 + .28, 2.05), .2, fc=NOTE, ec='none')); c.t(x0 + .28, 2.05, n, 15, 'white', ha='center')
-        c.t(x0 + .6, 2.05, nm, 17, INK, weight='bold'); c.t(x0 + 2.2, 2.05, vb, 10.5, NOTE, ha='right')
-    # 1 look: a beaker with bubbles and a thermometer
+        c.a.add_patch(FancyBboxPatch((x0, .1), 2.3, 2.25, boxstyle="round,pad=0,rounding_size=.18", fc=TINT, ec=TEAL, lw=1.6))
+        flask(c, x0 + .3, 2.08, i + 1)
+        c.t(x0 + .58, 2.12, nm, 17, TEAL, weight='bold'); c.t(x0 + .58, 1.86, vb, 9.5, INK)
+    # 1 look: the five signs as small icons in a row, each named
     x = .1
-    c.a.plot([x + .55, x + .6, x + 1.3, x + 1.35], [1.65, .75, .75, 1.65], color=INK, lw=1.4)
-    c.box(x + .6, .76, .7, .5, fc="#e7f5ff", ec='none')
-    for bx, by in [(.8, 1.0), (.95, 1.15), (1.1, .95), (.9, 1.35), (1.05, 1.5)]: c.circ(x + bx, by, .09, .09, "#1971c2", 1)
-    c.box(x + 1.6, .8, .1, .85, fc="white", ec=INK, lw=1); c.a.add_patch(Circle((x + 1.65, .78), .09, fc=NOTE, ec=INK, lw=1)); c.box(x + 1.62, .8, .06, .45, fc=NOTE, ec='none')
-    c.ar((x + 1.85, 1.0), (x + 1.85, 1.45), NOTE, 1.4, 8)
-    c.t(x + 1.15, .38, "gas, color, solid,", 11, INK, ha='center'); c.t(x + 1.15, .2, "hot or cold, light", 11, INK, ha='center')
-    # 2 zoom in: before -> after particle boxes
+    for k, (lab, dx) in enumerate([("gas forms", .35), ("color changes", 1.15), ("a solid forms", 1.95)]):
+        pass
+    c.a.plot([x + .25, x + .28, x + .72, x + .75], [1.55, .95, .95, 1.55], color=INK, lw=1.2); c.box(x + .28, .96, .44, .35, fc="#d0ebff", ec='none')
+    for bx, by in [(.4, 1.1), (.52, 1.22), (.6, 1.05), (.48, 1.4)]: c.circ(x + bx, by, .07, .07, "#1971c2", 1)
+    c.box(x + .95, .98, .1, .55, fc="white", ec=INK, lw=.9); c.a.add_patch(Circle((x + 1.0, .96), .07, fc=NOTE, ec=INK, lw=.9)); c.box(x + .97, .98, .06, .28, fc=NOTE, ec='none')
+    for a in range(0, 360, 45):
+        r = math.radians(a); c.a.plot([x + 1.65 + .07 * math.cos(r), x + 1.65 + .2 * math.cos(r)], [1.25 + .07 * math.sin(r), 1.25 + .2 * math.sin(r)], color="#f59f00", lw=1.2)
+    c.t(x + 1.15, .62, "gas forms \u00b7 color changes", 10.5, INK, ha='center')
+    c.t(x + 1.15, .42, "a solid forms \u00b7 hot or cold", 10.5, INK, ha='center'); c.t(x + 1.15, .22, "light is given off", 10.5, INK, ha='center')
+    # 2 zoom in
     x = 2.6
-    c.box(x + .15, .75, .8, .95, fc="none", ec=GRAY, lw=1, ls=(0, (3, 2))); c.box(x + 1.35, .75, .8, .95, fc="none", ec=GRAY, lw=1, ls=(0, (3, 2)))
-    peroxide(c, x + .55, 1.4, .7); peroxide(c, x + .55, 1.0, .7)
-    water(c, x + 1.55, 1.42, 0, .7); water(c, x + 1.55, 1.0, 0, .7); diatomic(c, x + 1.92, 1.2, "O", 90, .7)
-    c.ar((x + 1.0, 1.22), (x + 1.3, 1.22), INK, 1.4, 9)
-    c.t(x + .55, .62, "before", 9.5, GRAY, ha='center'); c.t(x + 1.75, .62, "after", 9.5, GRAY, ha='center')
-    c.t(x + 1.15, .38, "same particles,", 11, INK, ha='center'); c.t(x + 1.15, .2, "or new ones?", 11, INK, ha='center')
+    c.box(x + .15, .85, .8, .85, fc="white", ec=GRAY, lw=1, ls=(0, (3, 2))); c.box(x + 1.35, .85, .8, .85, fc="white", ec=GRAY, lw=1, ls=(0, (3, 2)))
+    peroxide(c, x + .55, 1.45, .7); peroxide(c, x + .55, 1.08, .7)
+    water(c, x + 1.55, 1.48, 0, .7); water(c, x + 1.55, 1.08, 0, .7); diatomic(c, x + 1.92, 1.27, "O", 90, .7)
+    c.ar((x + 1.0, 1.27), (x + 1.3, 1.27), INK, 1.4, 9)
+    c.t(x + 1.15, .55, "Same molecules, moved: physical.", 10, INK, ha='center')
+    c.t(x + 1.15, .35, "New molecules: chemical.", 10, INK, ha='center'); c.t(x + 1.15, .17, "Count: no atom is lost.", 10, NOTE, ha='center')
     # 3 write
     x = 5.1
     c.t(x + 1.15, 1.45, "2H\u2082O\u2082 \u2192 2H\u2082O + O\u2082", 14, INK, ha='center')
     c.a.plot([x + .2, x + .85], [1.25, 1.25], color="#1971c2", lw=1.4); c.a.plot([x + 1.15, x + 2.15], [1.25, 1.25], color=KEYC, lw=1.4)
-    c.t(x + .52, 1.05, "reactant", 10.5, "#1971c2", ha='center'); c.t(x + 1.65, 1.05, "products", 10.5, KEYC, ha='center')
-    c.t(x + 1.15, .38, "start  \u2192  make", 11, INK, ha='center'); c.t(x + 1.15, .2, "count every atom", 11, INK, ha='center')
-    for i in range(2): c.ar((2.4 + i * 2.5, 1.2), (2.6 + i * 2.5, 1.2), INK, 2, 12)
+    c.t(x + .52, 1.07, "reactant", 10.5, "#1971c2", ha='center'); c.t(x + 1.65, 1.07, "products", 10.5, KEYC, ha='center')
+    c.t(x + 1.15, .55, "Left: what you start with.", 10, INK, ha='center')
+    c.t(x + 1.15, .35, "Right: what forms.", 10, INK, ha='center'); c.t(x + 1.15, .17, "Same atoms on both sides.", 10, NOTE, ha='center')
+    for i in range(2): c.ar((2.4 + i * 2.5, 1.2), (2.6 + i * 2.5, 1.2), TEAL, 2, 12)
     c.save("method")
 
 def chip(n):
-    c = C(1.55, .36)
-    for i in range(3):
-        on = (i + 1 == n)
-        c.a.add_patch(Circle((.2 + i * .5, .18), .15, fc=NOTE if on else "white", ec=NOTE if on else GRAY, lw=1.4))
-        c.t(.2 + i * .5, .18, str(i + 1), 11, "white" if on else GRAY, ha='center')
+    c = C(1.55, .45)
+    for i in range(3): flask(c, .25 + i * .5, .22, i + 1, i + 1 == n)
     c.save("chip%d" % n)
 
 # ---------- part 1: the five signs, one icon each ----------
@@ -148,9 +154,13 @@ def eqlabel(key):
     for x, y, t, col in labs:
         if key: c.t(x, y - .12, t, 12, KEYC, ha='center')
         else: c.blank(x - .45, y - .12, .9, .26)
-    tops = [(.35, .4, "coefficient"), (.6, 1.15, "subscript"), (1.98, 1.95, "state"), (2.45, 2.75, "arrow")]
-    for tx, lx, t in tops:
-        c.ar((lx, 1.3), (tx, 1.15), NOTE, 1.2, 7)
+    r = c.f.canvas.get_renderer()
+    def xend(sub):  # x (inches) of the right edge of the leading substring
+        t = c.a.text(.3, .95, sub, fontsize=22); w = t.get_window_extent(r).width / c.f.dpi; t.remove(); return .3 + w
+    tops = [(xend("2") - .08, .95, .4, "coefficient"), (xend("2H\u2082") - .05, .82, 1.15, "subscript"),
+            (xend("2H\u2082(g)  +  O\u2082(g)") - .12, 1.12, 1.95, "state"), (xend("2H\u2082(g)  +  O\u2082(g)   \u2192") - .02, 1.08, 2.75, "arrow")]
+    for tx, ty, lx, t in tops:
+        c.ar((lx, 1.3), (tx, ty + (.12 if t == "coefficient" else 0)), NOTE, 1.2, 7)
         if key: c.t(lx, 1.42, t, 11, KEYC, ha='center')
         else: c.blank(lx - .33, 1.42, .66, .24)
     c.save("eqlabel" + ("_key" if key else ""))
