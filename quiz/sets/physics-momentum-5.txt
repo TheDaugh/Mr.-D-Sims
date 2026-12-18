@@ -1,0 +1,62 @@
+Title: Physics: recoil and explosions (Unit 5, Day 5)
+Time: 25
+
+Two objects at rest push against each other. The total momentum after the push is
+- positive
+- negative
+* zero
+- the momentum of the heavier one
+
+Object A has p = +120 kg·m/s after pushing against each other from rest. Object B has p =
+- +120 kg·m/s
+* −120 kg·m/s
+- zero
+- +60 kg·m/s
+
+Two skaters at rest push against each other. One is light and one is heavy. Which moves faster?
+* the light one
+- the heavy one
+- they move at the same speed
+- it depends on who pushed
+
+A 50 kg skater moves left at 4.0 m/s after pushing off a 100 kg skater, both starting at rest. Right is +. The 100 kg skater moves
+- 8.0 m/s right
+* 2.0 m/s right
+- 2.0 m/s left
+- 4.0 m/s right
+
+A gun fires a bullet forward. The gun
+- stays still
+- moves forward
+* moves backward
+- moves up
+
+A cannon fires a ball. The ball has p = +300 kg·m/s. The cannon has p =
+- +300 kg·m/s
+- zero
+* −300 kg·m/s
+- −150 kg·m/s
+
+A 4.0 kg rifle fires a 0.020 kg bullet at 500 m/s. The rifle's recoil speed is
+- 500 m/s
+- 10 m/s
+* 2.5 m/s
+- 0.040 m/s
+
+You push off a partner and the partner has twice your mass. Compared with your speed, the partner's speed is
+- double
+* half
+- the same
+- four times
+
+You push on a wall and it pushes back on you with
+- less force
+* the same force
+- more force
+- no force
+
+An "immovable" object is best described as one with
+- no momentum
+- a force that cannot change
+* a very large mass, so it moves only a tiny bit
+- a very large speed

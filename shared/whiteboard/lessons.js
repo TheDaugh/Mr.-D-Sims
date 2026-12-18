@@ -249,5 +249,33 @@ window.MRD_BOARD_LESSONS = [
    "5 What changes p",
    "6 Exit check"
   ]
+ },
+ {
+  "board": "physics",
+  "id": "momentum3",
+  "title": "Physics Unit 5 · Day 3 · Conservation of Momentum",
+  "frames": [
+   "0 Question",
+   "1 Draw",
+   "2 Add",
+   "3 Solve",
+   "4 Elastic",
+   "5 Why it works",
+   "6 Exit check"
+  ]
+ },
+ {
+  "board": "physics",
+  "id": "momentum5",
+  "title": "Physics Unit 5 · Day 5 · Recoil and Explosions",
+  "frames": [
+   "0 Question",
+   "1 Draw",
+   "2 Set up",
+   "3 Solve",
+   "4 Recoil",
+   "5 Unstoppable vs immovable",
+   "6 Exit check"
+  ]
  }
 ];
