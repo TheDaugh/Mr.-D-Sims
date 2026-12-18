@@ -1,0 +1,152 @@
+# Unit 5 Day 1 figures (handwritten look, same style as the physics exemplar). Run: python3 figs.py
+import os, math, matplotlib; matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib import font_manager as fm
+from matplotlib.patches import Rectangle, FancyArrowPatch, Ellipse, Circle
+FONT = os.environ.get('PH_FONT', '/tmp/claude-0/u5/PatrickHand-Regular.ttf')
+OUT = os.environ.get('FIG_OUT', '/tmp/claude-0/u5/fig/')
+fm.fontManager.addfont(FONT)
+plt.rcParams['font.family'] = ['Patrick Hand', 'DejaVu Sans']
+INK = "#1b2a6b"; NOTE = "#d9480f"; GRAY = "#777777"; KEYC = "#c00000"
+# one color per element, all day
+EL = {"O": ("#e03131", .17), "H": ("#ffffff", .10), "Cu": ("#b5651d", .16), "Cl": ("#2b8a3e", .16)}
+
+class C:
+    def __init__(s, w, h):
+        s.w, s.h = w, h
+        s.f = plt.figure(figsize=(w, h), dpi=200)
+        s.a = s.f.add_axes([0, 0, 1, 1]); s.a.set_xlim(0, w); s.a.set_ylim(0, h); s.a.axis('off')
+    def t(s, x, y, txt, size=14, c=INK, ha='left', va='center', **k): s.a.text(x, y, txt, fontsize=size, color=c, ha=ha, va=va, **k)
+    def ar(s, p0, p1, c=NOTE, lw=1.6, ms=11): s.a.add_patch(FancyArrowPatch(p0, p1, arrowstyle="-|>", mutation_scale=ms, color=c, lw=lw, shrinkA=0, shrinkB=0))
+    def box(s, x, y, w, h, fc="none", ec=INK, lw=1.3, ls='-'): s.a.add_patch(Rectangle((x, y), w, h, fc=fc, ec=ec, lw=lw, ls=ls))
+    def blank(s, x, y, w=0.7, h=0.3): s.box(x, y - h / 2, w, h, ec=GRAY, lw=1, ls=(0, (3, 2)))
+    def circ(s, x, y, w, h, c=NOTE, lw=1.5): s.a.add_patch(Ellipse((x, y), w, h, fc='none', ec=c, lw=lw))
+    def save(s, name): s.f.savefig(OUT + name + ".png"); plt.close(s.f)
+
+def atom(c, x, y, el, k=1.0):
+    col, r = EL[el]; r *= k
+    c.a.add_patch(Circle((x, y), r, fc=col, ec="#333333", lw=.9, zorder=3))
+    if el != "H": c.t(x, y, el, 7.5 * k, "white" if el != "H" else INK, ha='center', zorder=4)
+
+def water(c, x, y, ang=0, k=1.0):
+    for d in (-52, 52):
+        a = math.radians(ang + 90 + d); atom(c, x + .17 * k * math.cos(a), y + .17 * k * math.sin(a), "H", k)
+    atom(c, x, y, "O", k)
+
+def diatomic(c, x, y, el, ang=0, k=1.0):
+    r = EL[el][1] * k * .85; a = math.radians(ang)
+    atom(c, x - r * math.cos(a), y - r * math.sin(a), el, k); atom(c, x + r * math.cos(a), y + r * math.sin(a), el, k)
+
+def peroxide(c, x, y, k=1.0):  # H-O-O-H
+    atom(c, x - .3 * k, y + .13 * k, "H", k); atom(c, x + .3 * k, y - .13 * k, "H", k)
+    atom(c, x - .13 * k, y, "O", k); atom(c, x + .13 * k, y, "O", k)
+
+def frame(c, x, y, w, h, lab):
+    c.box(x, y, w, h, fc="#fffdf5", ec=INK, lw=1.2); c.t(x + w / 2, y + h + .12, lab, 11, GRAY, ha='center')
+
+# ---------- method organizer ----------
+def method():
+    c = C(7.4, 2.45)
+    names = [("1", "LOOK", "spot a sign"), ("2", "ZOOM IN", "draw it"), ("3", "DECIDE", "name it")]
+    for i, (n, nm, vb) in enumerate(names):
+        x0 = .1 + i * 2.5
+        c.box(x0, .1, 2.3, 2.25, fc="#fffdf5", ec=INK, lw=1.6)
+        c.a.add_patch(Circle((x0 + .28, 2.05), .2, fc=NOTE, ec='none')); c.t(x0 + .28, 2.05, n, 15, 'white', ha='center')
+        c.t(x0 + .6, 2.05, nm, 17, INK, weight='bold'); c.t(x0 + 2.2, 2.05, vb, 10.5, NOTE, ha='right')
+    # 1 look: a beaker with bubbles and a thermometer
+    x = .1
+    c.a.plot([x + .55, x + .6, x + 1.3, x + 1.35], [1.65, .75, .75, 1.65], color=INK, lw=1.4)
+    c.box(x + .6, .76, .7, .5, fc="#e7f5ff", ec='none')
+    for bx, by in [(.8, 1.0), (.95, 1.15), (1.1, .95), (.9, 1.35), (1.05, 1.5)]: c.circ(x + bx, by, .09, .09, "#1971c2", 1)
+    c.box(x + 1.6, .8, .1, .85, fc="white", ec=INK, lw=1); c.a.add_patch(Circle((x + 1.65, .78), .09, fc=NOTE, ec=INK, lw=1)); c.box(x + 1.62, .8, .06, .45, fc=NOTE, ec='none')
+    c.ar((x + 1.85, 1.0), (x + 1.85, 1.45), NOTE, 1.4, 8)
+    c.t(x + 1.15, .38, "gas, color, solid,", 11, INK, ha='center'); c.t(x + 1.15, .2, "hot or cold, light", 11, INK, ha='center')
+    # 2 zoom in: before -> after particle boxes
+    x = 2.6
+    c.box(x + .15, .75, .8, .95, fc="none", ec=GRAY, lw=1, ls=(0, (3, 2))); c.box(x + 1.35, .75, .8, .95, fc="none", ec=GRAY, lw=1, ls=(0, (3, 2)))
+    peroxide(c, x + .55, 1.4, .7); peroxide(c, x + .55, 1.0, .7)
+    water(c, x + 1.55, 1.42, 0, .7); water(c, x + 1.55, 1.0, 0, .7); diatomic(c, x + 1.92, 1.2, "O", 90, .7)
+    c.ar((x + 1.0, 1.22), (x + 1.3, 1.22), INK, 1.4, 9)
+    c.t(x + .55, .62, "before", 9.5, GRAY, ha='center'); c.t(x + 1.75, .62, "after", 9.5, GRAY, ha='center')
+    c.t(x + 1.15, .38, "same particles,", 11, INK, ha='center'); c.t(x + 1.15, .2, "or new ones?", 11, INK, ha='center')
+    # 3 decide
+    x = 5.1
+    c.t(x + 1.15, 1.6, "new substance?", 13, INK, ha='center')
+    c.ar((x + .9, 1.42), (x + .55, 1.05), INK, 1.3, 9); c.ar((x + 1.4, 1.42), (x + 1.75, 1.05), INK, 1.3, 9)
+    c.t(x + .5, 1.3, "yes", 11, NOTE, ha='center'); c.t(x + 1.85, 1.3, "no", 11, NOTE, ha='center')
+    c.t(x + .45, .88, "chemical", 13, KEYC, ha='center'); c.t(x + 1.85, .88, "physical", 13, "#1971c2", ha='center')
+    c.t(x + 1.15, .38, "a sign is a clue,", 11, INK, ha='center'); c.t(x + 1.15, .2, "not proof", 11, INK, ha='center')
+    for i in range(2): c.ar((2.4 + i * 2.5, 1.2), (2.6 + i * 2.5, 1.2), INK, 2, 12)
+    c.save("method")
+
+def chip(n):
+    c = C(1.55, .36)
+    for i in range(3):
+        on = (i + 1 == n)
+        c.a.add_patch(Circle((.2 + i * .5, .18), .15, fc=NOTE if on else "white", ec=NOTE if on else GRAY, lw=1.4))
+        c.t(.2 + i * .5, .18, str(i + 1), 11, "white" if on else GRAY, ha='center')
+    c.save("chip%d" % n)
+
+# ---------- part 1: the five signs, one icon each ----------
+def signs(key):
+    c = C(4.7, 1.25); lab = ["gas", "color change", "solid forms", "temperature change", "light"]
+    for i in range(5):
+        x = .1 + i * .93; c.box(x, .42, .8, .78, fc="#fffdf5", ec=INK, lw=1.1); cx = x + .4
+        if i == 0:
+            for bx, by in [(-.15, .62), (0, .8), (.15, .65), (-.05, 1.0), (.12, 1.05)]: c.circ(cx + bx, by, .1, .1, "#1971c2", 1.1)
+        if i == 1:
+            c.box(cx - .32, .6, .25, .4, fc="#d0ebff", ec=INK, lw=.8); c.ar((cx - .05, .8), (cx + .05, .8), INK, 1.1, 7); c.box(cx + .07, .6, .25, .4, fc="#d9480f", ec=INK, lw=.8)
+        if i == 2:
+            c.a.plot([cx - .2, cx - .2, cx + .2, cx + .2], [1.12, .5, .5, 1.12], color=INK, lw=1.1); c.box(cx - .2, .5, .4, .5, fc="#e7f5ff", ec='none')
+            for sx in (-.12, -.04, .04, .12): c.a.add_patch(Circle((cx + sx, .56), .04, fc="#f8f9fa", ec=GRAY, lw=.7))
+            for sx in (-.08, 0, .08): c.a.add_patch(Circle((cx + sx, .63), .04, fc="#f8f9fa", ec=GRAY, lw=.7))
+        if i == 3:
+            c.box(cx - .05, .6, .1, .5, fc="white", ec=INK, lw=.9); c.a.add_patch(Circle((cx, .58), .08, fc=NOTE, ec=INK, lw=.9)); c.box(cx - .03, .6, .06, .3, fc=NOTE, ec='none')
+            c.ar((cx + .2, .7), (cx + .2, 1.05), NOTE, 1.2, 7); c.ar((cx - .2, 1.05), (cx - .2, .7), "#1971c2", 1.2, 7)
+        if i == 4:
+            for a in range(0, 360, 45):
+                r = math.radians(a); c.a.plot([cx + .1 * math.cos(r), cx + .28 * math.cos(r)], [.8 + .1 * math.sin(r), .8 + .28 * math.sin(r)], color="#f59f00", lw=1.4)
+            c.a.add_patch(Circle((cx, .8), .08, fc="#ffd43b", ec="#f59f00", lw=1))
+        if key: c.t(cx, .2, lab[i], 9.5 if i != 3 else 8.5, KEYC, ha='center')
+        else: c.blank(x + .02, .2, .76, .26)
+    c.save("signs" + ("_key" if key else ""))
+
+# ---------- part 2: before / after particle boxes (1.75 in wide) ----------
+PW, PH = 1.75, 1.7
+def pair(name, before, after, cap_b="before", cap_a="after", note=None, after_blank=False):
+    c = C(PW, PH); bw = .75
+    frame(c, .05, .45, bw, 1.0, cap_b); frame(c, .95, .45, bw, 1.0, cap_a)
+    before(c, .05 + bw / 2, .95)
+    if not after_blank: after(c, .95 + bw / 2, .95)
+    c.ar((.81, .95), (.94, .95), INK, 1.2, 7)
+    if note: c.t(PW / 2, .2, note, 10, KEYC, ha='center')
+    c.save(name)
+
+def ice(c, x, y):
+    for i in range(2):
+        for j in range(2): water(c, x - .17 + i * .34, y - .17 + j * .34, 0, .62)
+def liquid(c, x, y):
+    for (dx, dy, a) in [(-.16, .25, 20), (.18, .12, -30), (-.12, -.12, 70), (.17, -.3, 10)]: water(c, x + dx, y + dy, a, .62)
+def steam(c, x, y):
+    for (dx, dy, a) in [(-.22, .36, 30), (.22, .2, -50), (-.18, -.12, 80), (.2, -.36, 0)]: water(c, x + dx, y + dy, a, .62)
+def perox(c, x, y):
+    for dy in (.22, -.22): peroxide(c, x, y + dy, .62)
+def perox_after(c, x, y):
+    water(c, x - .16, y + .28, 0, .62); water(c, x + .16, y + .02, 20, .62); diatomic(c, x - .08, y - .3, "O", 30, .62)
+def cucl2(c, x, y):
+    for dy in (.25, -.25):
+        atom(c, x, y + dy, "Cu", .8); atom(c, x - .25, y + dy, "Cl", .8); atom(c, x + .25, y + dy, "Cl", .8)
+def cucl2_after(c, x, y):
+    atom(c, x - .2, y + .3, "Cu", .8); atom(c, x + .2, y - .05, "Cu", .8); diatomic(c, x - .1, y - .3, "Cl", 20, .8); diatomic(c, x + .15, y + .32, "Cl", -30, .8)
+
+def figs():
+    method(); [chip(n) for n in (1, 2, 3)]; signs(False); signs(True)
+    pair("p2_ido", ice, liquid, "ice", "water")
+    pair("p2_wedo", lambda c, x, y: cucl2(c, x, y), cucl2_after)
+    pair("p2_wedo_key", lambda c, x, y: cucl2(c, x, y), cucl2_after, note="new particles: chemical")
+    pair("p2_you", liquid, steam, "water", "steam", after_blank=True)
+    pair("p2_you_key", liquid, steam, "water", "steam", note="same H2O, spread out: physical")
+    pair("exit_pic", perox, perox_after)
+
+if __name__ == "__main__":
+    figs()
