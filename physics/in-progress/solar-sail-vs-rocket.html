@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solar Sail vs Rocket</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0b1020;color:#e8ecf5;margin:0;padding:16px;max-width:900px;margin:auto}
+h1{font-size:1.4rem}h2{font-size:1.1rem;color:#7fd1ff}
+.card{background:#151c34;border-radius:10px;padding:14px;margin:12px 0}
+button{background:#2a3a73;color:#fff;border:0;border-radius:8px;padding:8px 14px;margin:4px;cursor:pointer;font-size:1rem}
+button.on{background:#2e8b57}button.bad{background:#a33}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+label{display:block;font-size:.9rem;margin-top:8px}input[type=range]{width:100%}
+canvas{width:100%;background:#050813;border-radius:8px}
+.hide{display:none}.sail{color:#ffd166}.rock{color:#ff6b6b}
+</style></head><body>
+<h1>Solar sail or rocket? Which gets there faster?</h1>
+
+<div class="card" id="s1"><h2>Step 1: The phenomenon</h2>
+<p>Two identical 1,000 kg probes leave Earth orbit for deep space. One carries a tank of fuel and a rocket engine. The other carries a huge mirror and has no fuel. Space has no air and no friction.</p>
+<p><b>Predict:</b> after 10 years, which probe is moving faster?</p>
+<button onclick="pred('rocket',this)">Rocket</button><button onclick="pred('sail',this)">Sail</button><button onclick="pred('same',this)">About the same</button>
+</div>
+
+<div class="card hide" id="s2"><h2>Step 2: Break it into concepts</h2>
+<p>Click each idea you think matters for this race. Then check.</p>
+<div id="concepts"></div><button onclick="checkC()">Check</button><p id="cmsg"></p></div>
+
+<div class="card hide" id="s3"><h2>Step 3: Investigate</h2>
+<div class="grid">
+<div><b class="rock">Rocket</b>
+<label>Thrust: <span id="oT"></span> N<input id="T" type="range" min="50" max="2000" value="500"></label>
+<label>Exhaust speed: <span id="oV"></span> m/s<input id="V" type="range" min="1000" max="10000" step="100" value="3000"></label>
+<label>Fuel: <span id="oF"></span> kg<input id="F" type="range" min="50" max="3000" step="50" value="500"></label></div>
+<div><b class="sail">Sail</b>
+<label>Sail area: <span id="oA"></span> m²<input id="A" type="range" min="100" max="20000" step="100" value="1000"></label>
+<label>Distance from Sun: <span id="oD"></span> AU<input id="D" type="range" min="0.3" max="3" step="0.1" value="1"></label>
+<label>Both probes' dry mass: <span id="oM"></span> kg<input id="M" type="range" min="200" max="3000" step="100" value="1000"></label></div>
+</div>
+<canvas id="cv" width="860" height="320"></canvas>
+<p id="num"></p>
+<p id="verdict"></p>
+<p><small>Simplified: sail force 2IA/c (perfect mirror, facing the Sun) with the Sun's light weakening as 1/r², held at the chosen distance. Rocket uses v = v<sub>e</sub> ln(m₀/m). Sail mass is the same dry mass.</small></p>
+</div>
+<div class="card hide" id="s4"><h2>Step 4: Try to break the claim</h2>
+<ul><li>Make the rocket win at 10 years. What did you have to change, and is it realistic?</li>
+<li>Move the sail to 3 AU. What happens to the force, and why (light spreads out)?</li>
+<li>After the rocket runs out of fuel, why does it still move at constant speed?</li></ul></div>
+
+<script>
+const c=299792458,I0=1361;
+const $=id=>document.getElementById(id);
+let myPred=null;
+function pred(p,b){myPred=p;document.querySelectorAll('#s1 button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('s2').classList.remove('hide')}
+const C=[['Force on each probe',1],['Mass of the probe',1],['Fuel running out',1],['Pressure from sunlight',1],['Friction with the air',0],['Color of the probe',0],['No friction in space, so velocity just builds up',1]];
+const sel=new Set();
+C.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x[0];b.onclick=()=>{sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle('on')};$('concepts').appendChild(b)});
+function checkC(){let ok=true;C.forEach((x,i)=>{if(!!x[1]!==sel.has(i))ok=false});
+$('cmsg').textContent=ok?'Good. Force and mass set the acceleration, the rocket loses fuel, and the sail gets a tiny steady push. Now investigate.':'Not quite. Think about what changes the acceleration, and what is missing in space.';
+if(ok){$('s3').classList.remove('hide');$('s4').classList.remove('hide');draw()}}
+const ids=['T','V','F','A','D','M'];ids.forEach(i=>$(i).oninput=draw);
+function vals(){const g=i=>+$(i).value;return{T:g('T'),V:g('V'),F:g('F'),A:g('A'),D:g('D'),M:g('M')}}
+function model(p){const m0=p.M+p.F,md=p.T/p.V,tb=p.F/md,Fs=2*I0*p.A/c/(p.D*p.D),as=Fs/p.M;
+ const vr=t=>t<tb?p.V*Math.log(m0/(m0-md*t)):p.V*Math.log(m0/p.M);
+ const vs=t=>as*t;return{vr,vs,tb,as,Fs,m0}}
+function draw(){const p=vals();for(const k in p)$('o'+k).textContent=p[k];
+ const m=model(p),yr=3.156e7,Tmax=10*yr;const cv=$('cv'),g=cv.getContext('2d');g.clearRect(0,0,860,320);
+ const vmax=Math.max(m.vr(Tmax),m.vs(Tmax),1)*1.1,X=t=>50+t/Tmax*790,Y=v=>290-v/vmax*270;
+ g.strokeStyle='#445';g.fillStyle='#99a';g.font='12px sans-serif';
+ for(let y=0;y<=10;y+=2){const x=X(y*yr);g.beginPath();g.moveTo(x,20);g.lineTo(x,290);g.stroke();g.fillText(y+' yr',x-10,305)}
+ g.fillText(Math.round(vmax)+' m/s',2,24);g.fillText('0',30,290);
+ [['#ff6b6b',m.vr],['#ffd166',m.vs]].forEach(([col,f])=>{g.strokeStyle=col;g.lineWidth=3;g.beginPath();
+  for(let i=0;i<=400;i++){const t=Tmax*(i/400)**3;const x=X(t),y=Y(f(t));i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()});
+ const f=t=>t/3600;
+ const vr10=m.vr(Tmax),vs10=m.vs(Tmax);
+ $('num').innerHTML=`<span class="rock">Rocket</span> burns out after ${f(m.tb)<48?f(m.tb).toFixed(1)+' hours':(m.tb/86400).toFixed(1)+' days'}, then coasts at ${Math.round(m.vr(Tmax))} m/s. <span class="sail">Sail</span> force is ${(m.Fs*1000).toFixed(1)} mN, acceleration ${m.as.toExponential(2)} m/s², and it reaches ${Math.round(vs10)} m/s at 10 years.`;
+ let cross=null;if(vs10>vr10){let lo=0,hi=Tmax;for(let i=0;i<60;i++){const mid=(lo+hi)/2;m.vs(mid)>m.vr(mid)?hi=mid:lo=mid}cross=hi/yr}
+ const win=vs10>vr10?'sail':'rocket';
+ let v=`After 10 years the ${win} is faster. `;
+ if(cross)v+=`The sail passes the rocket at about ${cross.toFixed(1)} years: the rocket's push ends when the fuel does, the sail's never does. `;
+ else v+=`The rocket's big early push wins this setup because its fuel and thrust are large compared to the weak sunlight push. `;
+ if(myPred)v+=myPred===win?'Your prediction was right.':(myPred==='same'?'Your prediction of "about the same" was off.':'Your prediction was wrong. Keep adjusting and see why.');
+ $('verdict').textContent=v}
+</script></body></html>
