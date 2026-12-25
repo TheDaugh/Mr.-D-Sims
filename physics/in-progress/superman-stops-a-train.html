@@ -32,7 +32,7 @@ small{color:#9aa7c7}.ok{color:#6fd093}.bad{color:#ff9c8a}.warn{color:#f0c040}
  <label><input id="slip" type="checkbox"> His feet can slip (friction limits the push)</label>
  <small>Presets: a strong person pushes about 1,000 N. A locomotive pulls about 400,000 N. One space shuttle engine pushes about 2,000,000 N.</small></div>
 </div>
-<p><small>Build: crash cam v3.<br>Simplified: constant push force, train treated as one rigid mass, no brakes and no track friction. Superman's push on the train and the train's push on Superman are equal and opposite.</small></p>
+<p><small>Build: crash cam v4.<br>Simplified: constant push force, train treated as one rigid mass, no brakes and no track friction. Superman's push on the train and the train's push on Superman are equal and opposite.</small></p>
 <script>
 const g9=9.81,D0=120,$=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=320,H=180;
 let C=g;let view='side',playing=false,t=0,last=0,fr=0;
@@ -122,8 +122,13 @@ if(s.v<0.05&&t>m.t0){g.fillStyle='#6fd093';g.font='16px monospace';g.fillText('S
 function trainView(p,m,s){
  const f=100,eye=2.5,fx0=s.x-p.L,vc0=Math.max(m.vc,1),pl0=m.crash?getPlan(vc0):null,sa0=m.crash&&fx0>10.5?(fx0-10.5)/vc0:0,imp=m.crash&&sa0>pl0[0].s?sa0-pl0[0].s:-1;
  let hz=70-(sa0?Math.min(1.35,.5*sa0*sa0)*55:0);R(0,0,W,hz,'#6fb4e8');R(0,hz,W,H-hz,'#5a8a3c');
- if(m.crash&&fx0>0){const zw=Math.max(.6,WG-fx0),wy=hz+f*eye/zw;R(0,wy,W,H-wy,'#6b4a2b');for(let y=wy+6;y<H;y+=9)R(0,y,W,1,'#52381f')}
- for(let k=0;k<40;k++){const z=((k*3-s.x%3)+3)%120+1,y=hz+f*eye/z;if(y<H)R(0,y,W,1,k%2?'#4c7a30':'#5a8a3c')}
+ if(m.crash&&fx0>0){const P0=pose(0,fx0,vc0,pl0),tipY=P0.y+10.5*Math.sin(P0.th),c=eye-tipY,zw=Math.max(.6,WG-fx0),wy=hz+f*c/zw,wt=Math.max(0,wy);
+  R(0,wt,W,H-wt,'#6b4a2b');
+  for(let k=0;k<45;k++){const y=hz+f*(c+k)/zw,y2=hz+f*(c+k+1)/zw;if(y2<wt||y>H)continue;const yy=Math.max(y,wt),h=Math.max(1,y2-yy),sh=Math.round(sr(k)*22);
+   R(0,yy,W,h,'rgb('+(100+sh)+','+(72+sh)+','+(40+Math.round(sh/2))+')');R(0,y,W,1,'#3d2a16');
+   for(let j=0;j<7;j++){const x=((sr(k*7+j)*W*1.4-(fx0-WG)*0)%W);R(x,yy,2,h,'#3d2a16')}}
+  const sp=Math.max(0,tipY)*14;for(let k=0;k<40;k++){const yy=(((sr(k)*H-sp*(.4+sr(k+5)))%H)+H)%H;R(sr(k+20)*W,yy,2,2+Math.round(sp/20*sr(k)),'#d8c7a0')}}
+ for(let k=0;!(m.crash&&fx0>0)&&k<40;k++){const z=((k*3-s.x%3)+3)%120+1,y=hz+f*eye/z;if(y<H)R(0,y,W,1,k%2?'#4c7a30':'#5a8a3c')}
  const zg=p.L-s.x;
  for(let k=0;k<70;k++){const z=((k*2-(s.x%2+2)%2))+1.5;if(z>2.5&&z<zg){const y=hz+f*eye/z,hw=f*.9/z;if(y<H)R(W/2-hw,y,hw*2,Math.max(1,f/z*.3),'#5a3d22')}}
  const rail=(side)=>{for(let z=2.6;z<Math.min(zg,150);z+=.6){const y=hz+f*eye/z,x=W/2+side*f*.72/z;if(y<H)R(x,y,1,1,'#ccc')}};rail(-1);rail(1);
