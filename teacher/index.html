@@ -43,7 +43,7 @@ tr.stuck td{background:rgba(184,59,36,.15)}tr.idle td{color:var(--muted)}tr.done
 <div class="wrap">
   <header><h1>Teacher</h1><p class="sub" id="now"></p></header>
   <nav class="side" id="side" aria-label="Teacher sections">
-    <a href="#today">Today</a><a href="#lessons">Lessons and keys</a><a href="#students">Students</a><a href="#live">Live view</a><a href="#labs">Virtual labs</a><a href="#schedule">Bell schedule</a>
+    <a href="#today">Today</a><a href="#lessons">Lessons and keys</a><a href="#students">Students</a><a href="#live">Live view</a><a href="#labs">Virtual labs</a><a href="#wip">In progress</a><a href="#schedule">Bell schedule</a>
   </nav>
   <main>
   <section class="panel" id="today">
@@ -101,6 +101,14 @@ tr.stuck td{background:rgba(184,59,36,.15)}tr.idle td{color:var(--muted)}tr.done
       <p>Each student's work is saved in their own browser, and they hand in a record file. Load those files on <a href="../chemistry/virtual-lab/teacher.html">Lab records</a> to see predictions, counts, attempts and CERs, and click a scale level for each part. Students type their ID at <a href="../portal/feedback.html">portal/feedback.html</a> to read the feedback.</p></section>
   </section>
 
+  <section class="panel" id="wip">
+    <section class="card"><h2>In progress</h2>
+      <p class="hint">Sims Mr. D is still trying out. They are not linked from any student page, the hub or the lesson registry. Move a sim out of <code>physics/in-progress/</code> when it is ready for students.</p>
+      <table><tr><th>Sim</th><th>Open</th></tr>
+        <tr><td>Phenomenon: solar sail vs rocket (predict, pick the concepts, investigate)</td><td><a href="../physics/in-progress/solar-sail-vs-rocket.html">Open</a></td></tr></table>
+    </section>
+  </section>
+
   <section class="panel" id="schedule">
     <section class="card"><h2>Bell schedule</h2>
       <table id="sched"></table>
@@ -154,7 +162,7 @@ tr.stuck td{background:rgba(184,59,36,.15)}tr.idle td{color:var(--muted)}tr.done
   $("sched").innerHTML=rows;
 
   /* sections: one panel at a time, chosen by the address (#today, #lessons, ...) */
-  var names=["today","lessons","students","live","labs","schedule"];
+  var names=["today","lessons","students","live","labs","wip","schedule"];
   function route(){var h=location.hash.slice(1);if(names.indexOf(h)<0)h="today";
     names.forEach(function(n){$(n).classList.toggle("on-panel",n===h)});
     [].forEach.call($("side").children,function(a){a.setAttribute("aria-current",a.getAttribute("href")==="#"+h)})}
