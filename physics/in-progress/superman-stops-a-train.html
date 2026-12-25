@@ -32,7 +32,7 @@ small{color:#9aa7c7}.ok{color:#6fd093}.bad{color:#ff9c8a}.warn{color:#f0c040}
  <label><input id="slip" type="checkbox"> His feet can slip (friction limits the push)</label>
  <small>Presets: a strong person pushes about 1,000 N. A locomotive pulls about 400,000 N. One space shuttle engine pushes about 2,000,000 N.</small></div>
 </div>
-<p><small>Build: crash cam v3.<br>Simplified: constant push force, train treated as one rigid mass, no brakes and no track friction. Superman's push on the train and the train's push on Superman are equal and opposite.</small></p>
+<p><small>Build: crash cam v5, 70 m gap.<br>Simplified: constant push force, train treated as one rigid mass, no brakes and no track friction. Superman's push on the train and the train's push on Superman are equal and opposite.</small></p>
 <script>
 const g9=9.81,D0=120,$=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=320,H=180;
 let C=g;let view='side',playing=false,t=0,last=0,fr=0;
@@ -66,7 +66,7 @@ function carBody(cx,Y){R(cx,Y-17,30,13,'#4a6a9a');for(let w=0;w<4;w++)R(cx+3+w*7
 function loco(nx,y,fall){const Y=y+fall;locoBody(nx,Y);for(let c=1;c<=2;c++)carBody(nx-38-c*32-2,Y)}
 function mk(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const o=C;C=c.getContext('2d');fn();C=o;return c}
 const SPR={loco:mk(40,30,()=>locoBody(38,28)),car:mk(34,20,()=>carBody(0,19))},PIV={loco:[19,28],car:[15,19]};
-const WG=25,DP=40,SCL=1.8,EX=140,GY=70,VEH=[{len:21,off:0,spr:'loco'},{len:18,off:22,spr:'car'},{len:18,off:41,spr:'car'}];
+const WG=70,DP=55,SCL=1.8,EX=95,GY=40,VEH=[{len:21,off:0,spr:'loco'},{len:18,off:22,spr:'car'},{len:18,off:41,spr:'car'}];
 let planKey='',plan=null;
 function getPlan(vc){const k=vc.toFixed(2);if(k===planKey)return plan;planKey=k;
  plan=VEH.map(V=>{const hl=V.len/2;for(let t=0;t<8;t+=.01){const cx=vc*t,cy=.5*g9*t*t,th=Math.min(1.35,.5*t*t),tx=cx+hl*Math.cos(th),ty=cy+hl*Math.sin(th);
@@ -103,7 +103,7 @@ function crashCam(p,m,s){
   if(a<.12)R(0,0,W,H,'rgba(255,255,255,.45)')});
  const L0=poses[0];if(L0.a>.4){for(let k=0;k<5;k++)R(X(L0.x)-6+k*3+Math.random()*2,Y(L0.y)-26-Math.random()*8,2,3+Math.random()*3,Math.random()<.5?'#ff9a2a':'#ffe36a');
   for(let k=0;k<8;k++)R(X(L0.x)-4+Math.sin(fr/6+k)*4,Y(L0.y)-30-k*9-((fr*.5+k*7)%12),3,3,'rgba(90,90,90,.7)')}
- const w=fx/vc,sx=Math.min(fx+2,WG+6),sy=fx<0?0:-Math.min(45,w*12);superman(X(sx),Y(sy)+1,1.2,fx<0&&s.v>.05,fr*.3);
+ const w=fx/vc,sx=Math.min(fx+2,WG+6),sy=fx<0?0:-Math.min(10,w*12);superman(X(sx),Y(sy)+1,1.2,fx<0&&s.v>.05,fr*.3);
  g.restore();g.fillStyle='#fff';g.font='8px monospace';g.fillText(Math.round(s.v)+' m/s',8,12);
  if(L0.a>=0){g.fillStyle='#ff6a4a';g.font='16px monospace';g.fillText('CRASH',120,24)}}
 function sideView(p,m,s){
@@ -111,7 +111,7 @@ function sideView(p,m,s){
  R(0,0,W,H,'#6fb4e8');R(0,110,W,70,'#5a8a3c');
  const sc=Math.min(1.2,230/(p.L+D0)),X=x=>40+(x+D0)*sc,gy=128;
  R(0,gy,W,H-gy,'#5a4630');
- const gw=Math.max(8,25*sc),gx0=X(p.L);chasm(gx0,gx0+gw,gy-3,H);R(gx0+gw,gy-2,W,3,'#777');
+ const gw=Math.max(10,WG*sc),gx0=X(p.L);chasm(gx0,gx0+gw,gy-3,H);R(gx0+gw,gy-2,W,3,'#777');
  R(0,gy-2,gx0,3,'#777');for(let x=0;x<gx0;x+=6)R(x,gy+1,3,2,'#43301c');
  g.fillStyle='#fff';g.font='8px monospace';g.fillText('BRIDGE OUT',gx0-6,gy-10);R(gx0-1,gy-8,2,6,'#fa3');
  loco(X(s.x),gy-2,0);
@@ -122,12 +122,17 @@ if(s.v<0.05&&t>m.t0){g.fillStyle='#6fd093';g.font='16px monospace';g.fillText('S
 function trainView(p,m,s){
  const f=100,eye=2.5,fx0=s.x-p.L,vc0=Math.max(m.vc,1),pl0=m.crash?getPlan(vc0):null,sa0=m.crash&&fx0>10.5?(fx0-10.5)/vc0:0,imp=m.crash&&sa0>pl0[0].s?sa0-pl0[0].s:-1;
  let hz=70-(sa0?Math.min(1.35,.5*sa0*sa0)*55:0);R(0,0,W,hz,'#6fb4e8');R(0,hz,W,H-hz,'#5a8a3c');
- if(m.crash&&fx0>0){const zw=Math.max(.6,WG-fx0),wy=hz+f*eye/zw;R(0,wy,W,H-wy,'#6b4a2b');for(let y=wy+6;y<H;y+=9)R(0,y,W,1,'#52381f')}
- for(let k=0;k<40;k++){const z=((k*3-s.x%3)+3)%120+1,y=hz+f*eye/z;if(y<H)R(0,y,W,1,k%2?'#4c7a30':'#5a8a3c')}
+ if(m.crash&&fx0>0){const P0=pose(0,fx0,vc0,pl0),tipY=P0.y+10.5*Math.sin(P0.th),c=eye-tipY,zw=Math.max(.6,WG-fx0),wy=hz+f*c/zw,wt=Math.max(0,wy);
+  R(0,wt,W,H-wt,'#6b4a2b');
+  const st=zw>30?4:zw>12?2:1;for(let k=0;k<90;k++){const y=hz+f*(c+k*st)/zw,y2=hz+f*(c+(k+1)*st)/zw;if(y2<wt||y>H)continue;const yy=Math.max(y,wt),h=Math.max(1,y2-yy),sh=Math.round(sr(k)*22);
+   R(0,yy,W,h,'rgb('+(100+sh)+','+(72+sh)+','+(40+Math.round(sh/2))+')');R(0,y,W,1,'#3d2a16');
+   for(let j=0;j<7;j++){const x=((sr(k*7+j)*W*1.4-(fx0-WG)*0)%W);R(x,yy,2,h,'#3d2a16')}}
+  const sp=Math.max(0,tipY)*14;for(let k=0;k<40;k++){const yy=(((sr(k)*H-sp*(.4+sr(k+5)))%H)+H)%H;R(sr(k+20)*W,yy,2,2+Math.round(sp/20*sr(k)),'#d8c7a0')}}
+ for(let k=0;!(m.crash&&fx0>0)&&k<40;k++){const z=((k*3-s.x%3)+3)%120+1,y=hz+f*eye/z;if(y<H)R(0,y,W,1,k%2?'#4c7a30':'#5a8a3c')}
  const zg=p.L-s.x;
  for(let k=0;k<70;k++){const z=((k*2-(s.x%2+2)%2))+1.5;if(z>2.5&&z<zg){const y=hz+f*eye/z,hw=f*.9/z;if(y<H)R(W/2-hw,y,hw*2,Math.max(1,f/z*.3),'#5a3d22')}}
  const rail=(side)=>{for(let z=2.6;z<Math.min(zg,150);z+=.6){const y=hz+f*eye/z,x=W/2+side*f*.72/z;if(y<H)R(x,y,1,1,'#ccc')}};rail(-1);rail(1);
- if(zg>2.5&&zg<220){const y1=hz+f*eye/zg,y2=hz+f*eye/(zg+30);chasm(Math.round(W/2-f*1.2/zg),Math.round(W/2+f*1.2/zg),Math.round(Math.max(hz,y2)),Math.round(Math.max(hz,y2)+Math.max(2,y1-y2)));g.fillStyle='#fff';g.font='8px monospace';g.fillText('BRIDGE OUT '+Math.round(zg)+' m',100,hz-4)}
+ if(zg>2.5&&zg<220){const y1=hz+f*eye/zg,y2=hz+f*eye/(zg+WG);chasm(Math.round(W/2-f*1.2/zg),Math.round(W/2+f*1.2/zg),Math.round(Math.max(hz,y2)),Math.round(Math.max(hz,y2)+Math.max(2,y1-y2)));g.fillStyle='#fff';g.font='8px monospace';g.fillText('BRIDGE OUT '+Math.round(zg)+' m',100,hz-4)}
  const zs=Math.max(1.4,-s.x);
  if(!(m.crash&&fx0>0)){const k=Math.min(14,f*1.9/zs/18);if(zs<200)superman(W/2,hz+f*eye/zs,k,s.x>=0&&s.v>.05,fr*.3)}
  const shake=s.v>1?Math.round(Math.sin(fr)*s.v/40):0;if(shake)g.drawImage(cv,0,shake);
