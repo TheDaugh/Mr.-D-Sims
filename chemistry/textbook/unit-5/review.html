@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 5 Review · Chemistry textbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../shared/textbook/book.css">
+</head>
+<body class="book chem">
+<main>
+<div class="kicker">Chapter 5 · Chemical reactions</div>
+<h1>Chapter 5 review</h1>
+<p class="lede">Sections 5.1 and 5.2 so far. More is added as each section is written.</p>
+
+<h2 id="summary" data-jump="Summary">Summary</h2>
+<div class="box summary"><span class="tag">Summary</span>
+  <ul>
+    <li>A <b>chemical change</b> makes new substances. A <b>physical change</b> changes only size, shape or phase.</li>
+    <li>Five <b>signs</b> of a chemical change: a gas forms, the color changes, a solid forms, the temperature changes, light is given off. A sign is a clue, not proof.</li>
+    <li>In a <b>chemical equation</b>, <b>reactants</b> are on the left of the arrow and <b>products</b> on the right.</li>
+    <li>A <b>coefficient</b> counts molecules. A <b>subscript</b> counts atoms in one molecule. Atoms of an element = coefficient × subscript.</li>
+    <li>The <b>law of conservation of mass</b>: atoms are not made or lost, so the mass of the reactants equals the mass of the products.</li>
+    <li>A <b>balanced equation</b> has the same number of each kind of atom on both sides. Balance with coefficients only, and use the smallest whole numbers.</li>
+  </ul>
+</div>
+
+<h2 id="words" data-jump="Key words">Key words</h2>
+<p>Choose the key word for each meaning, then check. Fix the red ones and check again.</p>
+<div id="vocab"></div>
+
+<h2 id="exercises" data-jump="Exercises">End of chapter exercises</h2>
+<p>Twelve mixed questions from both sections, at test level. Redo the ones you miss, then try a new set.</p>
+<div id="exercise"></div>
+
+<p class="row" style="justify-content:space-between"><a href="5-2.html">‹ 5.2 Conservation of mass</a><a href="index.html">Contents ›</a></p>
+</main>
+<script type="module">
+import { topBar, check, vocab } from "../../../shared/textbook/book.js";
+import { S51, S52 } from "./checks.js";
+topBar();
+vocab(document.getElementById("vocab"), { id: "chem-5-vocab", words: [
+  ["chemical change", "New substances form; the atoms join up in a new way."],
+  ["physical change", "The substance stays the same; only its size, shape or phase changes."],
+  ["sign", "A clue, not proof, that a new substance formed."],
+  ["molecule", "Atoms stuck together, like H₂O."],
+  ["particle diagram", "A picture of the atoms and molecules before and after a change."],
+  ["reactants", "What you start with, on the left of the arrow."],
+  ["products", "The new substances, on the right of the arrow."],
+  ["coefficient", "The big number in front: how many molecules."],
+  ["subscript", "The small number: how many atoms of an element in one molecule."],
+  ["state symbol", "(s), (l), (g) or (aq)."],
+  ["law of conservation of mass", "Mass is not made or lost in a chemical reaction."],
+  ["balanced equation", "The same number of atoms of each element on both sides."],
+] });
+check(document.getElementById("exercise"), { id: "chem-5-review", title: "Chapter 5 exercises", makers: [...S51.slice(2), ...S52.slice(2)] });
+</script>
+</body>
+</html>

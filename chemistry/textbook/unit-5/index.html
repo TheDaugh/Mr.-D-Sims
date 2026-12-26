@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 5: Chemical Reactions · Chemistry textbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../shared/textbook/book.css">
+</head>
+<body class="book chem">
+<main>
+<div class="kicker">Chemistry textbook</div>
+<h1>Chapter 5: Chemical reactions</h1>
+<p class="lede">Read at home on your phone or a laptop. Every section has pictures, sims to try, worked examples, and an exercise that checks your answers. Your scores stay on this device.</p>
+<ul class="toc" id="toc">
+  <li><a href="5-1.html" data-id="chem-5-1"><span class="num">5.1</span><span class="t">From change to equations</span><span class="st"></span></a></li>
+  <li><a href="5-2.html" data-id="chem-5-2"><span class="num">5.2</span><span class="t">Conservation of mass and balancing</span><span class="st"></span></a></li>
+  <li><div class="soon"><span class="num">5.3</span><span class="t">Balancing harder equations</span></div></li>
+  <li><div class="soon"><span class="num">5.4</span><span class="t">The five reaction types</span></div></li>
+  <li><div class="soon"><span class="num">5.5</span><span class="t">Predicting products: synthesis, decomposition, combustion</span></div></li>
+  <li><div class="soon"><span class="num">5.6</span><span class="t">Single replacement and the activity series</span></div></li>
+  <li><div class="soon"><span class="num">5.7</span><span class="t">Double replacement and precipitates</span></div></li>
+  <li><div class="soon"><span class="num">5.8</span><span class="t">Energy in reactions</span></div></li>
+  <li><a href="review.html" data-id="chem-5-review"><span class="num">✓</span><span class="t">Chapter review: key words and exercises</span><span class="st"></span></a></li>
+</ul>
+<p class="credit">The layout follows the free FHSST textbook <i>Chemistry Grades 10–12</i>. The words and pictures here are written for this class.</p>
+<p><a href="../../index.html">‹ Chemistry home</a></p>
+</main>
+<script type="module">
+import { score } from "../../../shared/textbook/book.js";
+for (const a of document.querySelectorAll("#toc a[data-id]")) { const s = score(a.dataset.id); if (s) a.querySelector(".st").textContent = "best " + s.best + "/" + s.of; }
+</script>
+</body>
+</html>
