@@ -2,6 +2,13 @@
 
 Update this at the end of every session. Newest entry first.
 
+## 2026-12-26: Unit 5 Days 4 and 6 practice (physics), overnight build
+
+- Proving Ground (`physics/sandbox/proving-ground.html`) takes `?day=4` (stick and bounce: glued-bumper rounds ride along; bounce rounds give the driver's speed after and ask for the target's, with the card's rounded numbers fed to the crash so they match) and `?day=6` (recoil: stop against the target on ice, fire a spring ram; launch, recoil, how fast?, mix). No `?day` keeps the Day 2 lab exactly as it was. `#key` has a Day switch. Small answers (under 50) are checked to 2% or 0.006 on Days 4 and 6; Day 2 keeps its old tolerance. `window.__sim` gained `answer`, `update`, `gas` for headless tests.
+- Paper for Days 4 and 6 in `physics/Unit 5 - Momentum and Energy/day-04-practice/` and `day-06-practice/` (sheet, Set B, exit slips, key, run sheet; .docx and .pdf), sources in `src/practice/`. Real things: Conway Yard coupling (Day 4), the USS Iowa broadside myth (Day 6).
+- Quiz sets `quiz/sets/physics-momentum-4.txt` (opens Day 5) and `-6.txt` (opens Day 7), listed in `quiz/host.html`.
+- Boards `#lesson=momentum4` and `#lesson=momentum6` (4 frames each: open with links to the quiz host and the Proving Ground, the real thing, whiteboard rounds, exit check).
+- Checks: a headless run of the Proving Ground's lab logic with a stub DOM (all three days, every tier, four rounds each, right and wrong answers: questions, conservation of the card's numbers, crash to the result card, no NaN). Not run: any real browser (none could be installed here), so the Day 4 and 6 crash animations and the new boards were not looked at. Every sheet page rendered and looked at.
 ## 2026-12-26: Chem Unit 5 Days 2 to 6 and Quiz 1 (branch `claude/chem-unit5-days02-06`, from `claude/chem-unit5-day01-change`)
 
 - Built while Ian slept, from the agreed unit plan (draft v3): Day 2 practice (evidence stations: foam, cloud, color, hand warmer vs cold pack; word equations to skeleton equations), Day 3 notes (conservation of mass, balancing A: COUNT / COEFFICIENT / CHECK), Day 4 practice (sealed-or-open lab with antacid tablets, crack-the-code balancing), Day 5 notes (groups as units, odd? double it, lone element last), Day 6 practice (domino loop, write and balance), Quiz 1 (32 points). Detail and file list: `chemistry/unit-5-reactions/README.md`.

@@ -188,10 +188,12 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
 
   /* ---------- state ---------- */
   var VEH = { cart: { n: "Shopping cart", kg: 12, acc: 5, top: 8, col: "#adb5bd" }, car: { n: "Car", kg: 1260, acc: 4, top: 14, col: "#d9480f" }, truck: { n: "Truck", kg: 9000, acc: 2.5, top: 12, col: "#1971c2" } };
-  var VEHK = ["cart", "car", "truck"], TIERS = ["AT REST", "SAME WAY", "HEAD ON", "MIX IT UP"];
+  var VEHK = ["cart", "car", "truck"], DAY = +((/[?&]day=(\d+)/.exec(location.search) || [])[1] || 2); if ([2, 4, 6].indexOf(DAY) < 0) DAY = 2;
+  /* Day 2: momentum. Day 4: stick and bounce (conservation). Day 6: recoil (equal and opposite). ?day=4 or ?day=6 on the address. */
+  var TIERS = DAY === 4 ? ["STICK", "STICK HEAD ON", "BOUNCE", "MIX IT UP"] : DAY === 6 ? ["LAUNCH", "RECOIL", "HOW FAST?", "MIX IT UP"] : ["AT REST", "SAME WAY", "HEAD ON", "MIX IT UP"];
   var P = { x: 3, y: MH / 2, a: 0, v: 0, veh: "car", steer: 0 }, R = { free: false, pts: [], sticks: [] }, SC = { x: 0, y: MH / 2 + 5, a: -Math.PI / 2, fov: 1.2 }, T = null, lab = null, mode = "drive", phase = "lab", prog = { tier: 0, ok: 0, round: 0, right: 0 };
   var hold = { f: false, b: false, g: false, k: false }, keys = {}, shake = 0, flash = 0, hitT = 0, hitInfo = null, calcT = 0, freeMsg = "", bob = 0, respawnT = 0, camSide = false, acc = 0, showAns = false, KO = { veh: "", meme: "" };
-  function fmt(n) { var s = Math.abs(Math.round(n * 100) / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f"); return (n < 0 ? "−" : "") + s; }
+  function fmt(n) { var s = Math.abs(n) > 0 && Math.abs(n) < 0.5 ? Math.abs(Math.round(n * 1000) / 1000).toString() : Math.abs(Math.round(n * 100) / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f"); return (n < 0 ? "−" : "") + s; }
   function pick(a, i) { return a[((i % a.length) + a.length) % a.length]; }
 
   function newTarget(key, x, plan) { var m = MEME[key]; T = { key: key, name: m.n, kg: m.kg, h: m.h, x: x, y: MH / 2, v: 0, plan: plan, go: false, stuck: false }; setRag("f"); }
@@ -265,40 +267,64 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
   function labStart() { phase = "lab"; prog = { tier: 0, ok: 0, round: 0, right: 0 }; labRound(); }
   function labRound(again) { phase = "lab";
     var Tr = prog.tier, vk = pick(VEHK, prog.round + (Tr > 1 ? 1 : 0)), mk = pick(MEMEKEYS, prog.round * 2 + Tr), eo = false, vt;
-    if (Tr === 3 && prog.ok === 1) { vk = "cart"; mk = "doge"; eo = true; }
+    if (DAY === 2 && Tr === 3 && prog.ok === 1) { vk = "cart"; mk = "doge"; eo = true; }
     if (again && lab) { vk = lab.veh; mk = lab.meme; eo = lab.eo; vt = lab.vtPlan; }
     if (KO.veh) { vk = KO.veh; eo = false; } if (KO.meme) { mk = KO.meme; eo = false; }
-    if (vt === undefined) vt = Tr === 0 ? 0 : Tr === 1 ? pick([2, 3, 2, 3], prog.round) : Tr === 2 ? -pick([2, 3, 4, 5], prog.round) : eo ? -4 : pick([-4, 0, 3, -2, -5], prog.round);
-    lab = { tier: Tr, veh: vk, meme: mk, eo: eo, vtPlan: vt, steps: [], idx: 0, res: [], done: false };
+    if (vt === undefined) vt = DAY === 6 ? 0 : DAY === 4 ? (Tr === 0 ? 0 : Tr === 1 ? -pick([2, 3, 4, 5], prog.round) : Tr === 2 ? pick([0, 2, 0, 3], prog.round) : pick([-3, 0, 2, -4, 0], prog.round))
+      : Tr === 0 ? 0 : Tr === 1 ? pick([2, 3, 2, 3], prog.round) : Tr === 2 ? -pick([2, 3, 4, 5], prog.round) : eo ? -4 : pick([-4, 0, 3, -2, -5], prog.round);
+    var stick = DAY === 4 && (Tr < 2 || (Tr === 3 && prog.round % 2 === 0)), boost = DAY === 6 ? pick([8, 10, 6, 12, 15], prog.round + Tr) : 0;
+    if (again && lab) { stick = lab.stick; boost = lab.boost; }
+    lab = { tier: Tr, veh: vk, meme: mk, eo: eo, vtPlan: vt, stick: stick, boost: boost, steps: [], idx: 0, res: [], done: false };
     resetPlayer(vk); newTarget(mk, vt === 0 ? 26 : vt > 0 ? 20 : 32, vt);
-    var c = $("qcard"); c.hidden = false; c.innerHTML = "<h3>ROUND " + (prog.round + 1) + " · " + TIERS[Tr] + "</h3><div class='scene'>Drive the <b>" + VEH[vk].n.toLowerCase() + "</b> at <b>" + MEME[mk].n + "</b>. Gas ▲ / W, steer ◀ ▶ / A D. " + (vt === 0 ? "" : "It starts moving once you do. ") + "When you get close, time stops.</div>";
+    var c = $("qcard"); c.hidden = false; c.innerHTML = "<h3>ROUND " + (prog.round + 1) + " · " + TIERS[Tr] + "</h3><div class='scene'>Drive the <b>" + VEH[vk].n.toLowerCase() + "</b> at <b>" + MEME[mk].n + "</b>. Gas ▲ / W, steer ◀ ▶ / A D. " + (vt === 0 ? "" : "It starts moving once you do. ") + "When you get close, time stops." + (DAY === 4 ? (stick ? " This round your bumper is covered in industrial glue: whatever you hit stays on." : " This round it is a clean hit: you bounce apart.") : DAY === 6 ? " Your bumper has a spring ram on it. You will stop against the target, then fire it. The floor here is ice." : "") + "</div>";
     setTimeout(function () { if (lab && mode === "drive" && !lab.steps.length) c.hidden = true; }, 6000);
   }
   function labFreeze() {
     hold.f = hold.b = hold.g = hold.k = false; var L = lab; mode = "calc"; calcT = 0; P.y = T.y = MH / 2; P.a = 0; setRag("q"); R = mkRider(); frameSC(true); L.dv = Math.round(P.v); L.dt = L.eo ? -L.dv : Math.round(T.v); L.vm = VEH[P.veh].kg; L.tm = T.kg;
     var Tr = L.tier, vn = VEH[L.veh].n.toLowerCase(), tn = T.name, pv = L.vm * L.dv, pt = L.tm * L.dt, tot = pv + pt, st = [];
     L.pv = pv; L.pt = pt; L.tot = tot;
-    if (Tr === 0) st.push({ t: "num", q: "What is the momentum of your " + vn + "?  (kg·m/s)", a: pv });
+    if (DAY === 4) { var e = L.stick ? 0 : E_REST, v1n = (tot + L.tm * e * (L.dt - L.dv)) / (L.vm + L.tm), r2 = Math.round(v1n * 100) / 100, v2r = (tot - L.vm * r2) / L.tm; if (L.stick) { r2 = Math.round(tot / (L.vm + L.tm) * 100) / 100; v2r = r2; } L.force = [L.stick ? tot / (L.vm + L.tm) : r2, L.stick ? tot / (L.vm + L.tm) : v2r]; L.vf1 = r2; L.vf2 = v2r;
+      if (L.stick) { st.push({ t: "num", q: "What is the total momentum of you and " + tn + " before the hit?  (kg·m/s, right is +, left is −)", a: tot }); st.push({ t: "num", q: "You stick together. What is your velocity right after the hit?  (m/s, right is +, left is −)", a: tot / (L.vm + L.tm) }); if (Tr === 3) st.push({ t: "ch", q: "Which way do you and " + tn + " move right after the hit?", o: ["Right →", "Left ←", "You stop dead"], a: tot > 0.001 ? 0 : tot < -0.001 ? 1 : 2 }); }
+      else { st.push({ t: "num", q: "What is the total momentum of you and " + tn + " before the hit?  (kg·m/s, right is +, left is −)", a: tot }); st.push({ t: "num", q: "Right after the hit your speedometer reads " + fmt(r2) + " m/s. What is the velocity of " + tn + " right after?  (m/s, right is +, left is −)", a: v2r }); } }
+    else if (DAY === 6) { var b = L.boost, vx = -L.tm * b / L.vm, dp = Math.abs(vx) < 0.5 ? 1000 : 100, vr = Math.round(vx * dp) / dp; L.dv = 0; L.dt = 0; L.pv = 0; L.pt = 0; L.tot = 0; tot = 0; L.vr = vr; L.vb = b;
+      if (Tr <= 1 || (Tr === 3 && prog.round % 2 === 0)) { L.vb = b; L.vr = vx; }
+      else if (Tr === 2 || Tr === 3) { L.vb = -L.vm * vr / L.tm; L.vr = vr; }
+      if (Tr === 0) { st.push({ t: "num", q: "The ram fires " + tn + " forward at " + fmt(b) + " m/s. What is the momentum of " + tn + " right after?  (kg·m/s)", a: L.tm * b }); st.push({ t: "ch", q: "What is the total momentum of you and " + tn + " right after the launch?", o: ["Zero, the same as before", "The same as " + tn + "'s", "Twice " + tn + "'s"], a: 0 }); }
+      else if (Tr === 1 || (Tr === 3 && prog.round % 2 === 0)) { st.push({ t: "num", q: "The ram fires " + tn + " forward at " + fmt(L.vb) + " m/s. What is YOUR velocity right after?  (m/s, right is +, left is −)", a: L.vr }); if (Tr === 3) st.push({ t: "ch", q: "Right after the launch, who has the bigger momentum?", o: ["You", tn, "Neither: the same size, opposite ways"], a: 2 }); }
+      else { st.push({ t: "num", q: "You fire the ram, and your speedometer reads " + fmt(L.vr) + " m/s (backward). What is the velocity of " + tn + " right after?  (m/s, right is +)", a: L.vb }); if (Tr === 3) st.push({ t: "ch", q: "Right after the launch, who has the bigger momentum?", o: ["You", tn, "Neither: the same size, opposite ways"], a: 2 }); } }
+    else { if (Tr === 0) st.push({ t: "num", q: "What is the momentum of your " + vn + "?  (kg·m/s)", a: pv });
     else if (Tr === 1) { st.push({ t: "num", q: "What is the momentum of " + tn + "?  (kg·m/s)", a: pt }); st.push({ t: "ch", q: "Who has more momentum?", o: ["You", tn, "The same"], a: pv > pt ? 0 : pv < pt ? 1 : 2 }); }
     else if (Tr === 2) { st.push({ t: "num", q: "What is the momentum of " + tn + "?  (kg·m/s, right is +, left is −)", a: pt }); st.push({ t: "num", q: "What is the total momentum of you and " + tn + " together, before the hit?  (kg·m/s)", a: tot }); }
     else { st.push({ t: "num", q: "What is the total momentum of you and " + tn + " together, before the hit?  (kg·m/s, right is +, left is −)", a: tot }); st.push({ t: "ch", q: "Which way does the total momentum point?", o: ["Right →", "Left ←", "Nowhere, it is zero"], a: tot > 0 ? 0 : tot < 0 ? 1 : 2 }); }
+    }
     L.steps = st; L.idx = 0; L.res = []; labStep();
   }
-  function sceneLine() { var L = lab; return "<div class='scene'>YOU: <b>" + VEH[L.veh].n + "</b>, <b>" + fmt(L.vm) + " kg</b>, <b>" + fmt(L.dv) + " m/s</b> →<br>TARGET: <b>" + T.name + "</b>, <b>" + fmt(L.tm) + " kg</b>, <b>" + (L.dt === 0 ? "0 m/s (standing still)" : fmt(L.dt) + " m/s " + (L.dt > 0 ? "→" : "←")) + "</b></div>"; }
+  function sceneLine() { var L = lab; if (DAY === 6) return "<div class='scene'>YOU: <b>" + VEH[L.veh].n + "</b>, <b>" + fmt(L.vm) + " kg</b>, stopped against the target<br>TARGET: <b>" + T.name + "</b>, <b>" + fmt(L.tm) + " kg</b>, at rest on the ice</div>"; return "<div class='scene'>YOU: <b>" + VEH[L.veh].n + "</b>, <b>" + fmt(L.vm) + " kg</b>, <b>" + fmt(L.dv) + " m/s</b> →<br>TARGET: <b>" + T.name + "</b>, <b>" + fmt(L.tm) + " kg</b>, <b>" + (L.dt === 0 ? "0 m/s (standing still)" : fmt(L.dt) + " m/s " + (L.dt > 0 ? "→" : "←")) + "</b></div>"; }
   function labStep() {
     var s = lab.steps[lab.idx], c = $("qcard"), h = "<h3>ROUND " + (prog.round + 1) + " · " + TIERS[lab.tier] + " · QUESTION " + (lab.idx + 1) + "/" + lab.steps.length + "</h3>" + sceneLine() + "<div class='q'>" + s.q + "</div>" + (showAns ? "<div class='ans'>KEY: " + (s.t === "num" ? fmt(s.a) : s.o[s.a]) + "</div>" : "");
     if (s.t === "num") h += "<input id='qin' inputmode='decimal' autocomplete='off' aria-label='answer'> <button class='b go' id='qgo'>FIRE ▶</button>";
     else h += s.o.map(function (o, i) { return "<button class='b opt' data-i='" + i + "'>" + o + "</button>"; }).join("");
     c.innerHTML = h; c.hidden = false;
-    if (s.t === "num") { var inp = $("qin"); inp.focus(); inp.onkeydown = function (e) { if (e.key === "Enter") $("qgo").click(); }; $("qgo").onclick = function () { var x = parseFloat(inp.value.replace(/[\u2212\u2013]/g, "-").replace(/[,\s\u202f]/g, "")); if (isNaN(x)) { inp.style.borderColor = "#ff6b4a"; return; } answer(Math.abs(x - s.a) <= Math.max(0.5, 0.01 * Math.abs(s.a))); }; }
+    if (s.t === "num") { var inp = $("qin"); inp.focus(); inp.onkeydown = function (e) { if (e.key === "Enter") $("qgo").click(); }; $("qgo").onclick = function () { var x = parseFloat(inp.value.replace(/[\u2212\u2013]/g, "-").replace(/[,\s\u202f]/g, "")); if (isNaN(x)) { inp.style.borderColor = "#ff6b4a"; return; } answer(Math.abs(x - s.a) <= (DAY === 2 || Math.abs(s.a) >= 50 ? Math.max(0.5, 0.01 * Math.abs(s.a)) : Math.max(0.006, 0.02 * Math.abs(s.a)))); }; }
     else Array.prototype.forEach.call(c.querySelectorAll(".opt"), function (b) { b.onclick = function () { answer(+b.dataset.i === s.a); }; });
   }
   function answer(ok) { lab.res.push(ok); lab.idx++; if (lab.idx < lab.steps.length) labStep(); else labHit(); }
-  function labHit() { var L = lab; $("qcard").hidden = true; mode = "hit"; hitT = 0; acc = 0; P.a = 0; P.y = MH / 2; T.y = MH / 2; P.v = L.dv; T.v = L.dt; T.stuck = false; hitInfo = { m1: L.vm, m2: L.tm }; camSide = !L.res.every(Boolean); setRag(camSide ? "q" : "f"); R.pts.forEach(function (p) { p.px = p.x - P.v * DT; }); }
+  function labHit() { var L = lab; $("qcard").hidden = true; if (DAY === 6) return launch(); mode = "hit"; hitT = 0; acc = 0; P.a = 0; P.y = MH / 2; T.y = MH / 2; P.v = L.dv; T.v = L.dt; T.stuck = false; hitInfo = { m1: L.vm, m2: L.tm }; camSide = !L.res.every(Boolean); setRag(camSide ? "q" : "f"); R.pts.forEach(function (p) { p.px = p.x - P.v * DT; }); }
+  function launch() {
+    var L = lab; mode = "hit"; hitT = 0; acc = 0; P.a = 0; P.y = MH / 2; T.y = MH / 2; camSide = !L.res.every(Boolean); setRag(camSide ? "q" : "f"); R = mkRider();
+    var hl = VS[P.veh].len / 2, gx = T.x - T.hw - hl - 0.05 - P.x; P.x += gx; R.pts.forEach(function (p) { p.x += gx; p.px = p.x; });
+    hitInfo = { m1: L.vm, m2: L.tm }; P.v = L.vr; T.v = L.vb; P.v0 = L.vr; T.v0 = L.vb; T.stuck = true; T.rg.kin = false;
+    var rg = T.rg, sh = T.x - rg.x0, sp = 0, tt = 0, corr; rg.pts.forEach(function (p) { p.x += sh; p.vx = L.vb; p.vz = p.z < FH[P.veh] ? 1.2 : 0.3; sp += p.vx / p.im; tt += 1 / p.im; });
+    corr = (L.tm * L.vb - sp) / tt; rg.pts.forEach(function (p) { p.px = p.x - (p.vx + corr) * DT; p.pz = p.z - p.vz * DT; });
+    if (P.veh === "cart" && Math.abs(L.vr) > 4) { R.free = true; R.pts.forEach(function (p) { p.px = p.x + 2 * DT; p.pz = p.z - 2.5 * DT; }); } else R.pts.forEach(function (p) { p.px = p.x - L.vr * DT; });
+    shake = 10; flash = 0.4; hornSnd();
+  }
   function startHit() { mode = "hit"; hitT = 0; acc = 0; T.stuck = false; R = mkRider(); setRag("f"); R.pts.forEach(function (p) { p.px = p.x - P.v * DT; }); }
   function labResult() {
     var L = lab, all = L.res.every(Boolean); mode = "done";
-    var w = "You: " + fmt(L.vm) + " × " + fmt(L.dv) + " = <b>" + fmt(L.pv) + "</b> kg·m/s<br>" + T.name + ": " + fmt(L.tm) + " × " + fmt(L.dt) + " = <b>" + fmt(L.pt) + "</b> kg·m/s" + (L.tier >= 2 ? "<br>Total: " + fmt(L.pv) + " + (" + fmt(L.pt) + ") = <b>" + fmt(L.tot) + "</b> kg·m/s" : "");
+    var w = "You: " + fmt(L.vm) + " × " + fmt(L.dv) + " = <b>" + fmt(L.pv) + "</b> kg·m/s<br>" + T.name + ": " + fmt(L.tm) + " × " + fmt(L.dt) + " = <b>" + fmt(L.pt) + "</b> kg·m/s" + (L.tier >= 2 || DAY === 4 ? "<br>Total: " + fmt(L.pv) + " + (" + fmt(L.pt) + ") = <b>" + fmt(L.tot) + "</b> kg·m/s" : "");
+    if (DAY === 4) w += L.stick ? "<br>Stuck together: v<sub>f</sub> = " + fmt(L.tot) + " ÷ (" + fmt(L.vm) + " + " + fmt(L.tm) + ") = <b>" + fmt(L.tot / (L.vm + L.tm)) + "</b> m/s" : "<br>After: " + fmt(L.tot) + " = (" + fmt(L.vm) + ")(" + fmt(L.vf1) + ") + (" + fmt(L.tm) + ") v<sub>f</sub>, so v<sub>f</sub> = <b>" + fmt(L.vf2) + "</b> m/s";
+    if (DAY === 6) w = "Before: everything at rest, so the total is <b>0</b>. After, the total is still 0:<br>" + T.name + ": " + fmt(L.tm) + " × " + fmt(L.vb) + " = <b>" + fmt(L.tm * L.vb) + "</b> kg·m/s<br>You: " + fmt(L.vm) + " × (" + fmt(L.vr) + ") = <b>" + fmt(L.vm * L.vr) + "</b> kg·m/s<br>Equal and opposite.";
     var wrong = L.steps.map(function (s, i) { return L.res[i] ? "" : "<div class='no'>✘ " + s.q.replace(/\s*\(.*$/, "") + " → " + (s.t === "num" ? fmt(s.a) : s.o[s.a]) + "</div>"; }).join("");
     if (all) { prog.ok++; prog.right++; } else prog.ok = 0;
     var last = prog.ok >= 2 && prog.tier === 3;
@@ -332,19 +358,20 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
   }
   var E_REST = 0.4;
   function hitStep() {
-    P.x += P.v * DT;
+    var xa = P.x; P.x += P.v * DT; if (T.stuck && lab && lab.stick) T.rg.pts.forEach(function (p) { p.x += P.x - xa; p.px += P.x - xa; });
     if (!T.stuck) { T.x += T.v * DT; if (front() >= T.x - T.hw) contact(); }
-    else { P.v *= 1 - DT; P.x = clamp(P.x, 2, MW - 5); rgStep(T.rg); }
+    else { var x0 = P.x; P.v *= 1 - (DAY === 6 ? 0.15 : 1) * DT; if (P.x < 2.2 && P.v < 0) P.v = 0; P.x = clamp(P.x, 2, MW - 5); if (lab && lab.stick) T.rg.pts.forEach(function (p) { p.x += P.x - x0; p.px += P.x - x0; }); rgStep(T.rg); }
     riderStep();
   }
   function contact() {
-    var m1 = hitInfo.m1, m2 = hitInfo.m2, v1 = P.v, v2 = T.v, pb = m1 * v1 + m2 * v2, v1n = (pb + m2 * E_REST * (v2 - v1)) / (m1 + m2), v2n = (pb + m1 * E_REST * (v1 - v2)) / (m1 + m2), dv = v1 - v1n;
-    var rg = T.rg, sh = T.x - rg.x0, fh = FH[P.veh], hitV = v2n + 0.5 * (v2n - v2), kick = clamp(Math.abs(v2n - v1n) * 0.2 + 0.5, 0.6, 4), sp = 0, tot = 0, corr;
+    var m1 = hitInfo.m1, m2 = hitInfo.m2, v1 = P.v, v2 = T.v, pb = m1 * v1 + m2 * v2, v1n = (pb + m2 * E_REST * (v2 - v1)) / (m1 + m2), v2n = (pb + m1 * E_REST * (v1 - v2)) / (m1 + m2), dv;
+    if (lab && lab.force) { v1n = lab.force[0]; v2n = lab.force[1]; } dv = v1 - v1n;
+    var rg = T.rg, sh = T.x - rg.x0, fh = FH[P.veh], hitV = v2n + 0.5 * (v2n - v2), kick = clamp(Math.abs(v2n - v1n) * 0.2 + 0.5, 0.6, 4), sp = 0, tot = 0, corr; if (lab && lab.stick) { hitV = 0; kick = 0.4; }
     rg.pts.forEach(function (p) { p.x += sh; p.px = p.x; p.pz = p.z; });
     rg.kin = false; T.stuck = true; hitT = 0; P.v = v1n; T.v = v2n; P.v0 = v1n; T.v0 = v2n;
     /* the bumper only hits what it reaches; the rest keeps its old speed, then the whole body is shifted so its total momentum is exactly m2 v2' */
     rg.pts.forEach(function (p) { var hit = p.z < fh; p.vx = hit ? hitV : v2; p.vz = hit ? kick : 0; sp += p.vx / p.im; tot += 1 / p.im; });
-    corr = (m2 * v2n - sp) / tot;
+    corr = lab && lab.stick ? -sp / tot : (m2 * v2n - sp) / tot;
     rg.pts.forEach(function (p) { p.px = p.x - (p.vx + corr) * DT; p.pz = p.z - p.vz * DT; });
     if (P.veh === "cart" && dv > 4) { R.free = true; R.pts.forEach(function (p) { p.px = p.x - v1 * DT; p.pz = p.z - 2.5 * DT; }); }
     shake = 16; flash = 0.8; crashSnd();
@@ -371,6 +398,8 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
       + "<div class='krow'>Vehicle <select id='kVeh'>" + vopt + "</select> Target <select id='kMeme'>" + mopt + "</select></div>"
       + "<div class='krow'><label><input type='checkbox' id='kAns'> Show the answer on every question card</label></div>"
       + "<div class='krow'><button class='b kb' id='kNew'>New round, same tier</button><button class='b kb' id='kNext'>Skip round (counts as passed)</button><button class='b kb' id='kFree'>Free drive</button><button class='b kb' id='kRestart'>Restart lab</button></div>"
+      + "<div class='krow'>Day: <a class='b kb' href='?day=2#key'>2 momentum</a><a class='b kb' href='?day=4#key'>4 stick and bounce</a><a class='b kb' href='?day=6#key'>6 recoil</a></div>"
+      + (DAY === 4 ? "<p>Day 4 (after the conservation notes): STICK (glued bumper, target at rest), STICK HEAD ON, BOUNCE (e = 0.4; the card gives your speed after and asks for the target's), MIX (stick and bounce alternate, plus which way you move). Stuck rounds ride along on the bumper; the numbers on the card are the ones the crash plays.</p>" : DAY === 6 ? "<p>Day 6 (after the recoil notes): you stop against the target and fire a spring ram on ice. LAUNCH (target's momentum after; total after is zero), RECOIL (your velocity), HOW FAST? (your recoil is given, find the target's speed), MIX (both, plus who has more momentum: neither). A shopping cart recoils absurdly fast; a truck barely moves. That is the lesson.</p>" : "")
       + "<details><summary>How it works</summary><p>Four tiers: target at rest, moving the same way, head on, mix (one round is a cart against Doge, equal and opposite, total zero). Two correct rounds in a row move a student up; a miss clears the streak and repeats the tier. Right is +, left is −. Time stops about 3 m before the hit and the camera pulls to the side. A right answer cuts back to the driver's view for the crash; a wrong answer replays it from the side with the worked solution. The crash is a bouncy collision (e = 0.4); the target is a ragdoll made of separate parts, and its total momentum after the hit is exactly what the equation gives. Collisions are shown only as the result and are not asked about until Day 3.</p><p>Characters: part pictures and <code>parts.json</code> are in <code>physics/sandbox/img/parts/</code>; <code>img/src/</code> rebuilds them from the STL files.</p></details>";
     kp.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-t]"); if (b) { prog = { tier: +b.dataset.t, ok: 0, round: 0, right: 0 }; labRound(); } });
     $("kVeh").onchange = function () { KO.veh = this.value; this.blur(); if (lab) labRound(true); }; $("kMeme").onchange = function () { KO.meme = this.value; this.blur(); if (lab) labRound(true); };
@@ -385,7 +414,7 @@ body{margin:0;background:#000;color:#ffe9b0;font:15px/1.35 "Courier New",Courier
   var last = performance.now();
   function loop(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); render(); requestAnimationFrame(loop); }
   labStart(); requestAnimationFrame(loop);
-  window.__sim = { lab: function () { return lab; }, mode: function () { return mode; }, phase: function () { return phase; }, prog: function () { return prog; }, P: function () { return P; }, T: function () { return T; }, R: function () { return R; }, labStart: labStart, labRound: labRound, setProg: function (o) { prog = o; }, rg: function () { return T && T.rg; }, cam: function () { return camSide; } };
+  window.__sim = { lab: function () { return lab; }, mode: function () { return mode; }, phase: function () { return phase; }, prog: function () { return prog; }, P: function () { return P; }, T: function () { return T; }, R: function () { return R; }, labStart: labStart, labRound: labRound, setProg: function (o) { prog = o; }, rg: function () { return T && T.rg; }, cam: function () { return camSide; }, day: DAY, answer: function (ok) { answer(ok); }, update: function (dt) { update(dt); }, gas: function (on) { hold.g = !!on; } };
 })();
 </script>
 </body>
