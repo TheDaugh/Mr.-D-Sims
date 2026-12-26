@@ -223,5 +223,20 @@ window.UNITS = [
         teacher: [{ label: "Teacher key (#key)", href: "unit-4-bonding/energy-diorama.html#key" }]
       }
     ]
+  },
+  {
+    id: "unit-5",
+    title: "Unit 5 · Chemical Reactions",
+    blurb: "Signs of a chemical change, reading and balancing equations, and conservation of mass.",
+    entries: [
+      {
+        title: "Textbook: Chapter 5, Chemical Reactions",
+        type: "lesson",
+        icon: "📖",
+        href: "textbook/unit-5/index.html",
+        blurb: "The online textbook to read at home on a phone or laptop: sections 5.1 and 5.2 so far, with particle sims, a balancer, worked examples, and exercises that check every answer. Scores stay on the student's device.",
+        tags: ["textbook", "home study", "balancing equations"]
+      }
+    ]
   }
 ];
