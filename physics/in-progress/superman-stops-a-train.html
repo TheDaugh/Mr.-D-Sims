@@ -32,7 +32,7 @@ small{color:#9aa7c7}.ok{color:#6fd093}.bad{color:#ff9c8a}.warn{color:#f0c040}
  <label><input id="slip" type="checkbox"> His feet can slip (friction limits the push)</label>
  <small>Presets: a strong person pushes about 1,000 N. A locomotive pulls about 400,000 N. One space shuttle engine pushes about 2,000,000 N.</small></div>
 </div>
-<p><small>Build: crash cam v5, 70 m gap.<br>Simplified: constant push force, train treated as one rigid mass, no brakes and no track friction. Superman's push on the train and the train's push on Superman are equal and opposite.</small></p>
+<p><small>Build: crash cam v6, 110 m gorge.<br>Simplified: constant push force, train treated as one rigid mass, no brakes and no track friction. Superman's push on the train and the train's push on Superman are equal and opposite.</small></p>
 <script>
 const g9=9.81,D0=120,$=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=320,H=180;
 let C=g;let view='side',playing=false,t=0,last=0,fr=0;
@@ -66,7 +66,7 @@ function carBody(cx,Y){R(cx,Y-17,30,13,'#4a6a9a');for(let w=0;w<4;w++)R(cx+3+w*7
 function loco(nx,y,fall){const Y=y+fall;locoBody(nx,Y);for(let c=1;c<=2;c++)carBody(nx-38-c*32-2,Y)}
 function mk(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const o=C;C=c.getContext('2d');fn();C=o;return c}
 const SPR={loco:mk(40,30,()=>locoBody(38,28)),car:mk(34,20,()=>carBody(0,19))},PIV={loco:[19,28],car:[15,19]};
-const WG=70,DP=55,SCL=1.8,EX=95,GY=40,VEH=[{len:21,off:0,spr:'loco'},{len:18,off:22,spr:'car'},{len:18,off:41,spr:'car'}];
+const WG=110,DP=55,SCL=1.8,EX=75,GY=40,VEH=[{len:21,off:0,spr:'loco'},{len:18,off:22,spr:'car'},{len:18,off:41,spr:'car'}];
 let planKey='',plan=null;
 function getPlan(vc){const k=vc.toFixed(2);if(k===planKey)return plan;planKey=k;
  plan=VEH.map(V=>{const hl=V.len/2;for(let t=0;t<8;t+=.01){const cx=vc*t,cy=.5*g9*t*t,th=Math.min(1.35,.5*t*t),tx=cx+hl*Math.cos(th),ty=cy+hl*Math.sin(th);
@@ -107,7 +107,7 @@ function crashCam(p,m,s){
  g.restore();g.fillStyle='#fff';g.font='8px monospace';g.fillText(Math.round(s.v)+' m/s',8,12);
  if(L0.a>=0){g.fillStyle='#ff6a4a';g.font='16px monospace';g.fillText('CRASH',120,24)}}
 function sideView(p,m,s){
- if(m.crash&&s.x>p.L-70){crashCam(p,m,s);return}
+ if(m.crash&&s.x>p.L-45){crashCam(p,m,s);return}
  R(0,0,W,H,'#6fb4e8');R(0,110,W,70,'#5a8a3c');
  const sc=Math.min(1.2,230/(p.L+D0)),X=x=>40+(x+D0)*sc,gy=128;
  R(0,gy,W,H-gy,'#5a4630');
@@ -132,7 +132,11 @@ function trainView(p,m,s){
  const zg=p.L-s.x;
  for(let k=0;k<70;k++){const z=((k*2-(s.x%2+2)%2))+1.5;if(z>2.5&&z<zg){const y=hz+f*eye/z,hw=f*.9/z;if(y<H)R(W/2-hw,y,hw*2,Math.max(1,f/z*.3),'#5a3d22')}}
  const rail=(side)=>{for(let z=2.6;z<Math.min(zg,150);z+=.6){const y=hz+f*eye/z,x=W/2+side*f*.72/z;if(y<H)R(x,y,1,1,'#ccc')}};rail(-1);rail(1);
- if(zg>2.5&&zg<220){const y1=hz+f*eye/zg,y2=hz+f*eye/(zg+WG);chasm(Math.round(W/2-f*1.2/zg),Math.round(W/2+f*1.2/zg),Math.round(Math.max(hz,y2)),Math.round(Math.max(hz,y2)+Math.max(2,y1-y2)));g.fillStyle='#fff';g.font='8px monospace';g.fillText('BRIDGE OUT '+Math.round(zg)+' m',100,hz-4)}
+ if(!(m.crash&&fx0>0)&&zg<400){const zn=Math.max(zg,.5),y1=hz+f*eye/zn,y2r=hz+f*eye/(zn+WG),y2=Math.max(hz,y1-(y1-y2r)*3),yb=Math.min(H,y1),kx=(y1-y2)/Math.max(.1,y1-y2r);
+  for(let k=0;k<60;k++){const ya=y1-(y1-(hz+f*(eye+3*k)/(zn+WG)))*kx,yc=y1-(y1-(hz+f*(eye+3*(k+1))/(zn+WG)))*kx;if(yc<y2||ya>yb)continue;const top=Math.max(ya,y2),sh=Math.max(14,Math.round(112-k*7+sr(k)*14));
+   R(0,top,W,Math.max(1,Math.min(yc,yb)-top),'rgb('+sh+','+Math.round(sh*.72)+','+Math.round(sh*.45)+')');R(0,ya,W,1,'#2a1c0e')}
+  R(0,y2,W,2,'#3d2a16');R(0,Math.min(H-1,y1),W,2,'#2a1d10');
+  g.fillStyle='#fff';g.font='8px monospace';g.fillText('BRIDGE OUT '+Math.round(zg)+' m',100,hz-4)}
  const zs=Math.max(1.4,-s.x);
  if(!(m.crash&&fx0>0)){const k=Math.min(14,f*1.9/zs/18);if(zs<200)superman(W/2,hz+f*eye/zs,k,s.x>=0&&s.v>.05,fr*.3)}
  const shake=s.v>1?Math.round(Math.sin(fr)*s.v/40):0;if(shake)g.drawImage(cv,0,shake);
@@ -140,7 +144,7 @@ function trainView(p,m,s){
  g.fillStyle='#8f8';g.font='9px monospace';g.fillText('SPEED '+Math.round(s.v)+' m/s ('+Math.round(s.v*3.6)+' km/h)',8,H-14);
  const dec=s.x>=0&&s.v>.05?p.F/p.m/g9:0;g.fillStyle=dec>4?'#f66':'#8f8';g.fillText('DECEL '+dec.toFixed(2)+' g',8,H-4);
  g.fillStyle='#8f8';g.fillText('SUPERMAN '+(m.crash&&fx0>0?'FLEW CLEAR':s.x<0?Math.round(-s.x)+' m ahead':'PUSHING'),170,H-14);
- if(imp>=0){R(0,0,W,H,'rgba(255,80,40,'+Math.min(.6,.25+imp*.4)+')');const c=Math.min(1,imp*.8)*W/2;R(0,0,c,H,'#000');R(W-c,0,c,H,'#000');g.fillStyle='#fff';g.font='16px monospace';g.fillText('CRASH',130,90);if(imp<.15)R(0,0,W,H,'rgba(255,255,255,.6)')}}
+ if(imp>=0){const al=Math.max(0,.55-imp*.3);if(al>0)R(0,0,W,H,'rgba(255,80,40,'+al+')');if(imp<2.5){g.fillStyle='#fff';g.font='16px monospace';g.fillText('CRASH',130,60)}if(imp<.15)R(0,0,W,H,'rgba(255,255,255,.6)')}}
 function meter(y,label,frac,col,txt,full){R(20,y,280,10,'#223');R(20,y,Math.round(280*Math.max(0,Math.min(1,frac))),10,col);R(20,y,280,1,'#fff3');
  g.fillStyle='#cdd6f4';g.font='8px monospace';g.fillText(label,20,y-3);g.fillText(txt,22,y+8)}
 function metersView(p,m,s){R(0,0,W,H,'#0e1426');
