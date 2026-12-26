@@ -56,6 +56,8 @@ const TARGETS = [
     begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); } },
   { name: 'stats practice 4-6 checker', url: '/stats/unit-4-two-variable/practice-4-6.html', clockAt: '2026-10-21T13:05:00-04:00', student: '65J-7TGT',
     begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); } },
+  { name: 'stats practice 5-1-5-2 checker', url: '/stats/unit-5-probability/practice-5-1-5-2.html', clockAt: '2026-10-21T13:05:00-04:00', student: '65J-7TGT',
+    begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); } },
   { name: 'physics forces level check', url: '/physics/forces-level-check.html', clockAt: '2026-12-10T09:05:00-05:00', student: '65J-7TGT',
     begin: async page => { await page.fill('#mrd-id', '65J-7TGT'); await page.fill('#mrd-period', '3'); await page.locator('#mrd-period').blur(); await page.waitForTimeout(400); await page.click('#bBegin'); },
     gateInput: 'input[aria-label="Unlock code from your teacher"]' },

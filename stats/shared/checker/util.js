@@ -144,3 +144,44 @@ export function uniformSvg(a, b, opt = {}) {
   if (opt.xlab) s.push(`<text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="15" font-weight="bold">${opt.xlab}</text>`);
   s.push("</svg>"); return svg(s.join(""));
 }
+
+/* Unit 5 pictures (probability). grid100Svg: a 10 x 10 grid with n boxes shaded (probability as out of 100). */
+export function grid100Svg(n, opt = {}) {
+  const c = 26, s = [`<svg class="g100" viewBox="0 0 ${10 * c + 4} ${10 * c + 4}" width="${opt.w || 240}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${n} of 100 boxes shaded">`];
+  for (let i = 0; i < 100; i++) { const r = Math.floor(i / 10), k = i % 10; s.push(`<rect x="${2 + k * c}" y="${2 + r * c}" width="${c - 3}" height="${c - 3}" fill="${i < n ? "#1B5FD1" : "#fff"}" stroke="#222"/>`); }
+  s.push("</svg>"); return svg(s.join(""));
+}
+/* diceGridSvg: the 36 outcomes of two dice, the sum in each square. shade(a, b) -> true shades that square.
+   opt.click: squares toggle on click and opt.onchange(set of "a-b") is called. */
+export function diceGridSvg(shade, opt = {}) {
+  const c = 46, L = 40, T = 40, s = [`<svg class="dice" viewBox="0 0 ${L + 6 * c + 6} ${T + 6 * c + 6}" width="${opt.w || 320}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two dice: 36 outcomes">`];
+  s.push(`<text x="${L + 3 * c}" y="12" text-anchor="middle" font-size="12">second die</text>`);
+  for (let i = 1; i <= 6; i++) s.push(`<text x="${L + (i - 0.5) * c}" y="32" text-anchor="middle" font-size="15" font-weight="bold" fill="#A4510F">${i}</text><text x="${L - 14}" y="${T + (i - 0.5) * c + 5}" text-anchor="middle" font-size="15" font-weight="bold" fill="#A4510F">${i}</text>`);
+  for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) {
+    const on = shade ? !!shade(a, b) : false;
+    s.push(`<g data-cell="${a}-${b}" style="cursor:${opt.click ? "pointer" : "default"}"><rect x="${L + (b - 1) * c}" y="${T + (a - 1) * c}" width="${c - 3}" height="${c - 3}" fill="${on ? "#9DBBF0" : "#fff"}" stroke="#222"/><text x="${L + (b - 0.5) * c - 1}" y="${T + (a - 0.5) * c + 5}" text-anchor="middle" font-size="15" pointer-events="none">${a + b}</text></g>`);
+  }
+  s.push("</svg>");
+  const el = svg(s.join(""));
+  if (opt.click) {
+    const set = new Set();
+    el.querySelectorAll("g[data-cell]").forEach(g => g.addEventListener("click", () => {
+      const id = g.getAttribute("data-cell"), r = g.querySelector("rect");
+      if (set.has(id)) { set.delete(id); r.setAttribute("fill", "#fff"); } else { set.add(id); r.setAttribute("fill", "#9DBBF0"); }
+      if (opt.onchange) opt.onchange(set);
+    }));
+  }
+  return el;
+}
+/* runSvg: percent made so far after each try (seq of true/false), with a dashed line at the true percent p. */
+export function runSvg(seq, p, opt = {}) {
+  const W = 540, H = 240, L = 46, R = 16, T = 14, B = 200, n = seq.length;
+  const X = (i) => L + (W - L - R) * (i - 1) / Math.max(1, n - 1), Y = (v) => B - (B - T) * v / 100;
+  const s = [`<svg class="run" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Percent so far against number of tries">`];
+  for (let v = 0; v <= 100; v += 20) s.push(`<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ddd"/><text x="${L - 6}" y="${Y(v) + 5}" text-anchor="end" font-size="12">${v}</text>`);
+  let k = 0; const pts = seq.map((x, i) => { k += x ? 1 : 0; return `${X(i + 1).toFixed(1)},${Y(100 * k / (i + 1)).toFixed(1)}`; });
+  s.push(`<line x1="${L}" x2="${W - R}" y1="${Y(p)}" y2="${Y(p)}" stroke="#E07B00" stroke-dasharray="6 4" stroke-width="2"/><text x="${W - R}" y="${Y(p) - 6}" text-anchor="end" font-size="13" fill="#A4510F">${p}%</text>`);
+  s.push(`<polyline points="${pts.join(" ")}" fill="none" stroke="#1B5FD1" stroke-width="2.5"/>`);
+  s.push(`<line x1="${L}" x2="${W - R}" y1="${B}" y2="${B}" stroke="#222" stroke-width="2"/><text x="${L}" y="${B + 18}" font-size="12">1</text><text x="${W - R}" y="${B + 18}" text-anchor="end" font-size="12">${n}</text><text x="${(L + W) / 2}" y="${H - 6}" text-anchor="middle" font-size="13">${opt.xlab || "number of tries so far"}</text>`);
+  s.push("</svg>"); return svg(s.join(""));
+}

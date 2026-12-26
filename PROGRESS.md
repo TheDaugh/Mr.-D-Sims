@@ -2,6 +2,14 @@
 
 Update this at the end of every session. Newest entry first.
 
+## 2026-12-26: Stats practice day 5.1 and 5.2, first Unit 5 (Understanding Probability) checker (branch `stats-5-1-5-2-practice`)
+
+- New `stats/unit-5-probability/practice-5-1-5-2.html` and `checker/day-5-1-5-2.js` on the shared engine, built for the first practice day after break. Targets are Math Medic Intro Stats 5.1 (long-run relative frequency, law of large numbers) and 5.2 (equally likely outcomes, notation, basic rules). Contexts match the paper 5.1 and 5.2 thinking-notes packs (Maya's free throws at 70%; two dice on the 36-square grid); those packs are in the project files, not the repo.
+- Tabs: Warm-up (3 percent items), Notes (6 picture cards), Parts 1-6 (expected count, relative frequency, short run vs long run, shade the outcomes sim, count the outcomes, the not rule and the missing piece), ★1 undo it (tries from a count), ★2 is it a real probability model, Practice (mix of the five generated parts).
+- New pictures in `stats/shared/checker/util.js`: `grid100Svg` (out of 100), `diceGridSvg` (36 outcomes, optional click-to-shade), `runSvg` (percent so far vs tries). The notes' run uses a fixed mulberry32 seed (30% after 10 shots, 70% after 300).
+- Hub: a new "Unit 5 · Understanding Probability" block in `stats/sims.js`; lock target added to `tests/lock.e2e.js`.
+- Checked: every type's `make` run 400 times per band in Chromium (numbers finite, dice counts whole, rules answers between 0 and 1, multiple-choice answer in its options, no duplicate options); a Playwright student walk through every tab (sim included) to Practice, End and the final screen, score saved to the profile, no page errors; `#key` screenshots of every tab. `node --test tests/unit/*.test.js` 519 pass, 0 fail; `check-lessons --strict` 0 errors; `TZ=America/New_York node tests/lock.e2e.js "stats practice"` all 8 pass; smoke: all 75 pages load clean.
+
 ## 2026-12-18: Unit 5 Days 3 and 5 (conservation of momentum; recoil and explosions)
 
 - Added for each day: a trailer (`physics/conservation-trailer.html`, 61 s; `physics/recoil-trailer.html`, 70 s; same player as `momentum-trailer.html`), a lesson board (`tools/whiteboard/src/lessons/physics-momentum3.js`, `physics-momentum5.js`, shared pieces in `tools/whiteboard/src/momentum-kit.js`; frame 0 links the trailer and `/quiz/host.html`; bundle and `shared/whiteboard/lessons.js` rebuilt), a live-quiz set for the NEXT day's opening review (`quiz/sets/physics-momentum-3.txt`, `-5.txt`, 10 must-know items each, listed in `quiz/host.html`), and the Cornell notes and keys in `physics/Unit 5 - Momentum and Energy/day-03-conservation/` and `day-05-recoil/` (Ian's Word comments applied: Σp_i, Σp_f, v_f; no warm-up row; no game references).
