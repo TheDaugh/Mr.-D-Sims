@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 5 Review · Physics textbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../shared/textbook/book.css">
+<link rel="stylesheet" href="figs.css">
+</head>
+<body class="book phys">
+<svg class="tipdef" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="tip" d="M0,0 L10,5 L0,10 z"/></marker></defs></svg>
+<main>
+<div class="kicker">Chapter 5 · Momentum</div>
+<h1>Chapter 5 review</h1>
+<p class="lede">Sections 5.1 to 5.3.</p>
+
+<h2 id="summary" data-jump="Summary">Summary</h2>
+<div class="box summary"><span class="tag">Summary</span>
+  <ul>
+    <li><b>Momentum</b> is mass times velocity, <i>p</i> = <i>m v</i>. It tells how hard a moving object is to stop.</li>
+    <li>Momentum points the way the object moves. On a line, choose + once and give every velocity a sign.</li>
+    <li>A <b>system</b> is the set of objects we keep track of. Its <b>total momentum</b> is the sum of every object's momentum, signs included.</li>
+    <li>If no outside force acts (an <b>isolated system</b>), the total momentum is <b>conserved</b>: Σ<i>p</i><sub>i</sub> = Σ<i>p</i><sub>f</sub>.</li>
+    <li>Objects that stick together move off as one mass. Objects that bounce keep their own masses.</li>
+    <li>In an <b>explosion</b>, objects at rest push apart with equal and opposite momenta, so the lighter one moves faster. <b>Recoil</b> is the backward motion of the pusher.</li>
+  </ul>
+</div>
+<table style="width:100%;border-collapse:collapse;font-size:17px">
+  <tr><th style="text-align:left;border-bottom:2px solid var(--line);padding:6px">Quantity</th><th style="text-align:left;border-bottom:2px solid var(--line);padding:6px">Symbol</th><th style="text-align:left;border-bottom:2px solid var(--line);padding:6px">Unit</th></tr>
+  <tr><td style="padding:6px">Mass</td><td style="padding:6px"><i>m</i></td><td style="padding:6px">kg</td></tr>
+  <tr><td style="padding:6px">Velocity</td><td style="padding:6px"><i>v</i></td><td style="padding:6px">m/s</td></tr>
+  <tr><td style="padding:6px">Momentum</td><td style="padding:6px"><i>p</i></td><td style="padding:6px">kg·m/s</td></tr>
+  <tr><td style="padding:6px">Total momentum</td><td style="padding:6px">Σ<i>p</i></td><td style="padding:6px">kg·m/s</td></tr>
+</table>
+<p class="eq"><i>p</i> = <i>m v</i> &nbsp;&nbsp; Σ<i>p</i><sub>i</sub> = Σ<i>p</i><sub>f</sub></p>
+
+<h2 id="words" data-jump="Key words">Key words</h2>
+<p>Choose the key word for each meaning, then check. Fix the red ones and check again.</p>
+<div id="vocab"></div>
+
+<h2 id="exercises" data-jump="Exercises">End of chapter exercises</h2>
+<p>Twelve mixed questions from all three sections, at test level. Redo the ones you miss, then try a new set.</p>
+<div id="exercise"></div>
+
+<p class="row" style="justify-content:space-between"><a href="5-3.html">‹ 5.3 Recoil and explosions</a><a href="index.html">Contents ›</a></p>
+</main>
+<script type="module">
+import { topBar, check, vocab } from "../../../shared/textbook/book.js";
+import { REVIEW } from "./checks.js";
+topBar();
+vocab(document.getElementById("vocab"), { id: "phys-5-vocab", words: [
+  ["momentum", "Mass times velocity, p = m v."],
+  ["velocity", "Speed with a direction."],
+  ["system", "The set of objects we choose to keep track of."],
+  ["total momentum", "The sum of every object's momentum, signs included."],
+  ["isolated system", "A system with no outside force pushing on it."],
+  ["conservation of momentum", "The total momentum of an isolated system stays the same."],
+  ["initial", "The moment just before the objects touch."],
+  ["final", "The moment just after the collision or push."],
+  ["explosion", "Objects that start together at rest push apart."],
+  ["recoil", "The backward motion of the object that does the pushing."],
+] });
+check(document.getElementById("exercise"), { id: "phys-5-review", title: "Chapter 5 exercises", makers: REVIEW });
+</script>
+</body>
+</html>

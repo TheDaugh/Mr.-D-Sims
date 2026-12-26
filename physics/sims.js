@@ -6,7 +6,7 @@ window.UNITS = [
     title: "Momentum and Energy (Unit 5)",
     blurb: "Read the chapter at home, try its sims and answer the review questions with feedback.",
     entries: [
-      { type: "lesson", icon: "📖", title: "Textbook: Chapter 5, Momentum", href: "textbook/ch5-momentum.html", blurb: "Momentum, conservation of momentum in collisions, recoil and explosions. Worked examples, sim spots, Check yourself questions and a chapter review with key words. Answers are checked right away and can be retried with new numbers. Made for phones.",
+      { type: "lesson", icon: "📖", title: "Textbook: Chapter 5, Momentum", href: "textbook/unit-5/index.html", blurb: "5.1 momentum, 5.2 conservation of momentum, 5.3 recoil and explosions, and a chapter review. Pictures, sims, worked examples that fade, and exercises that check each answer; redo the ones you miss or get a new set. Made for phones.",
         tags: ["textbook", "Unit 5", "phone"] }
     ]
   },

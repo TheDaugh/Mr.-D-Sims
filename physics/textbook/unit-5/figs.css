@@ -1,0 +1,12 @@
+/* Unit 5 physics textbook: the code-drawn figures (inline SVG). Everything else comes from shared/textbook/book.css. */
+.book figure svg.fig { width: 100%; height: auto; display: block; background: #fbfcfd; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-family: "Source Sans 3", system-ui, sans-serif; }
+.book figure figcaption { font-size: 15px; color: var(--muted); padding: 6px 16px 0; }
+.fig .o { fill: var(--tint); stroke: var(--ink); stroke-width: 2; }
+.fig .o2 { fill: #f1f3f5; stroke: var(--ink); stroke-width: 2; }
+.fig .ar { stroke: var(--accent2); stroke-width: 4; fill: none; marker-end: url(#tip); }
+.fig .gr { stroke: var(--muted); stroke-width: 2; }
+.fig .lbl { fill: var(--ink); font-size: 15px; }
+.fig .lbls { fill: var(--muted); font-size: 13px; }
+.fig .lblv { fill: var(--accent2); font-size: 15px; font-weight: 700; }
+.tipdef .tip { fill: var(--accent2); }
+@media (min-width: 760px) { .book figure svg.fig { border: 1px solid var(--line); border-radius: 12px; } }

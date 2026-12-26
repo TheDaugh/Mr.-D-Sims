@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5.3 Recoil and explosions · Physics textbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../shared/textbook/book.css">
+<link rel="stylesheet" href="figs.css">
+</head>
+<body class="book phys">
+<svg class="tipdef" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="tip" d="M0,0 L10,5 L0,10 z"/></marker></defs></svg>
+<main>
+<div class="kicker">Chapter 5 · Momentum</div>
+<h1>5.3 Recoil and explosions</h1>
+<p class="lede">When two objects push apart, why does the lighter one move faster?</p>
+
+<figure>
+<svg class="fig" viewBox="0 0 560 220" role="img" aria-label="Before: two skaters, 45 kilograms and 90 kilograms, stand together at rest. After: the 45 kilogram skater moves left at 2.0 meters per second and the 90 kilogram skater moves right at 1.0 meter per second.">
+  <text class="lbls" x="10" y="20">BEFORE: at rest</text><line class="gr" x1="10" y1="100" x2="550" y2="100"/>
+  <circle class="o" cx="258" cy="40" r="10"/><rect class="o" x="248" y="52" width="20" height="44" rx="6"/><text class="lbl" x="228" y="80" text-anchor="end">45 kg</text>
+  <circle class="o" cx="296" cy="34" r="12"/><rect class="o2" x="282" y="48" width="28" height="48" rx="8"/><text class="lbl" x="322" y="80">90 kg</text>
+  <text class="lbls" x="10" y="132">AFTER: pushed apart</text><line class="gr" x1="10" y1="210" x2="550" y2="210"/>
+  <circle class="o" cx="170" cy="150" r="10"/><rect class="o" x="160" y="162" width="20" height="44" rx="6"/>
+  <path class="ar" d="M150 184 H52"/><text class="lblv" x="52" y="174">2.0 m/s</text><text class="lbl" x="190" y="200">45 kg</text>
+  <circle class="o" cx="380" cy="144" r="12"/><rect class="o2" x="366" y="158" width="28" height="48" rx="8"/>
+  <path class="ar" d="M404 184 H452"/><text class="lblv" x="410" y="174">1.0 m/s</text><text class="lbl" x="318" y="200">90 kg</text>
+</svg>
+<figcaption>Two skaters stand still on smooth ice, then push off each other's hands.</figcaption>
+</figure>
+<div class="look">
+  <b>Look for</b>
+  <ol>
+    <li>Before the push, nobody moves. What is the total momentum?</li>
+    <li>After the push, which way does each arrow point?</li>
+    <li>Which skater has the longer arrow, and which has more mass?</li>
+  </ol>
+</div>
+
+<div class="worked">
+  <header>Predict first</header>
+  <div class="q">You stand on a frozen lake next to a cannon, 200 kg together. You fire a 5.0 kg cannonball forward at 40 m/s.</div>
+  <ol class="steps">
+    <li data-ask="What happens to you and the cannon?" data-choices="You stay put;You slide back slowly;You slide back at 40 m/s;You fly forward" data-answer="You slide back slowly" data-hint="The ball gets momentum one way. Something must get the same amount the other way.">
+      You slide back at 1.0 m/s. The ball's momentum forward is matched by yours backward, and you are 40 times heavier, so you move 40 times slower.
+    </li>
+  </ol>
+</div>
+
+<h2 id="words" data-jump="Push apart">Starting from rest</h2>
+<p>Sometimes objects start together and fly apart: two skaters push off, a cannon fires, a firework bursts. These are called explosions, even when nothing burns. The same law covers them, and it gives a surprising result. The total momentum before is zero, so the total momentum after must also be zero.</p>
+<div class="box def"><span class="tag">Definition</span>
+  <dl>
+    <dt>Explosion</dt><dd>Objects that start together at rest push apart.</dd>
+    <dt>Recoil</dt><dd>The backward motion of the object that does the pushing, like a cannon rolling back when it fires.</dd>
+  </dl>
+</div>
+<p>If the total is zero afterward, the two momenta must be equal in size and opposite in sign:</p>
+<p class="eq"><i>m</i><sub>1</sub><i>v</i><sub>1f</sub> = −<i>m</i><sub>2</sub><i>v</i><sub>2f</sub></p>
+<p>The same amount of momentum on a smaller mass means a bigger velocity. That is why the lighter object always moves off faster.</p>
+<div class="box watch"><span class="tag">Watch out</span>
+  <p><span class="wrong">The total momentum is zero, so nothing moves.</span></p>
+  <p><span class="right">Zero total means the momenta cancel.</span> Both objects can move fast, as long as they move in opposite directions.</p>
+</div>
+
+<h2 id="examples" data-jump="Examples">Worked examples</h2>
+<div class="worked" data-mode="tap">
+  <header>Worked example 1 <small>every step shown</small></header>
+  <div class="q">In the figure, the 45 kg skater moves left at 2.0 m/s after the push. Find the 90 kg skater's velocity.</div>
+  <ol class="steps">
+    <li><b>Total before:</b> both are at rest, so Σ<i>p</i><sub>i</sub> = 0.</li>
+    <li><b>The momentum you know:</b> right is +, so <i>p</i><sub>1</sub> = (45)(−2.0) = −90 kg·m/s.</li>
+    <li><b>The other must cancel it:</b> <i>p</i><sub>2</sub> = +90 kg·m/s, so <i>v</i><sub>2f</sub> = 90 ÷ 90 = +1.0 m/s, to the right.</li>
+    <li><b>Check.</b> Twice the mass, half the speed, opposite direction.</li>
+  </ol>
+</div>
+<div class="worked">
+  <header>Worked example 2 <small>you do one step</small></header>
+  <div class="q">A 4.0 kg rifle at rest fires a 0.010 kg bullet forward at 400 m/s. Find the rifle's recoil velocity.</div>
+  <ol class="steps">
+    <li><b>Choose +.</b> Forward, the bullet's direction, is +. The bullet's momentum is (0.010)(+400) = +4.0 kg·m/s.</li>
+    <li data-ask="What is the rifle's velocity?" data-choices="−1.0 m/s;+1.0 m/s;−400 m/s;−4.0 m/s" data-answer="−1.0 m/s" data-hint="The rifle's momentum is −4.0 kg·m/s. Divide by its mass.">
+      <b>Rifle:</b> <i>p</i> = −4.0 kg·m/s, so <i>v</i> = −4.0 ÷ 4.0 = −1.0 m/s. It kicks backward at 1.0 m/s, which is why you hold it tight against your shoulder.</li>
+  </ol>
+</div>
+<div class="worked">
+  <header>Worked example 3 <small>your turn</small></header>
+  <div class="q">An astronaut, 100 kg with her suit, floats at rest out of reach of the space station. She throws a 2.0 kg wrench away from the station at 5.0 m/s. What happens to her?</div>
+  <ol class="steps">
+    <li data-ask="What is the wrench's momentum? (Throw direction is +.)" data-choices="+10 kg·m/s;+7.0 kg·m/s;+2.5 kg·m/s;+500 kg·m/s" data-answer="+10 kg·m/s" data-hint="(2.0)(+5.0).">
+      <b>Wrench:</b> (2.0)(+5.0) = +10 kg·m/s.</li>
+    <li data-ask="What is her velocity?" data-choices="−0.10 m/s;+0.10 m/s;−5.0 m/s;−10 m/s" data-answer="−0.10 m/s" data-hint="Her momentum is −10 kg·m/s. Divide by 100 kg.">
+      <b>Astronaut:</b> (100) <i>v</i> = −10, so <i>v</i> = −0.10 m/s.</li>
+    <li><b>Say what it means.</b> She drifts back toward the station at 0.10 m/s. Rockets work the same way: they push exhaust out the back, and the exhaust pushes the rocket forward.</li>
+  </ol>
+</div>
+
+<div class="box say"><span class="tag">Say it</span>
+  <p>When two objects start at rest and push apart, the total momentum is ______ before and after. Their momenta are equal and ______, so the ______ object moves faster.</p>
+</div>
+<div class="box sim"><span class="tag">Sim</span>
+  <p><a href="../../recoil-trailer.html">The recoil trailer</a>: why does the lighter object move faster? Predict before the push.</p>
+  <p><a href="../../challenge-problems/exploding-projectile.html">Exploding Projectile</a>, a hard one: a shell bursts in mid-air and one piece lands back at the gun. Solve it on paper first, then test your answer in the sim.</p>
+</div>
+
+<h2 id="check" data-jump="Exercise">Exercise 5.3</h2>
+<p>Six questions. Redo the ones you miss, then try a new set with new numbers.</p>
+<div id="exercise"></div>
+
+<div class="box summary"><span class="tag">Summary</span>
+  <p>In an explosion, objects that start at rest push apart. The total momentum stays zero, so their momenta are equal and opposite, and the lighter object moves faster. Recoil is the backward motion of the object that does the pushing.</p>
+</div>
+<p class="row" style="justify-content:space-between"><a href="5-2.html">‹ 5.2 Conservation of momentum</a><a href="review.html">Chapter review ›</a></p>
+</main>
+<script type="module">
+import { topBar, workedExamples, check } from "../../../shared/textbook/book.js";
+import { S53 } from "./checks.js";
+topBar();
+workedExamples();
+check(document.getElementById("exercise"), { id: "phys-5-3", title: "Exercise 5.3", makers: S53 });
+</script>
+</body>
+</html>
