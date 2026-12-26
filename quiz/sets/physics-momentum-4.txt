@@ -1,0 +1,62 @@
+Title: Physics: collisions (Unit 5, Day 4)
+Time: 25
+
+Two carts hit and stick. Compared with the total momentum before, the total momentum after is
+- smaller, some is lost in the crash
+- bigger, the carts push each other
+* the same
+- zero
+
+A 4.0 kg cart moves right at 3.0 m/s and sticks to a 2.0 kg cart at rest. How fast do they move together?
+- 3.0 m/s
+- 1.5 m/s
+* 2.0 m/s
+- 6.0 m/s
+
+A 2.0 kg cart moves right at 4.0 m/s. A 2.0 kg cart moves left at 4.0 m/s. They hit and stick. What is their velocity after?
+- +4.0 m/s
+- −4.0 m/s
+- +8.0 m/s
+* 0 m/s
+
+Right is +. Cart A has p = +10 kg·m/s and cart B has p = −4.0 kg·m/s. They stick. Which way does the stuck pair move?
+* Right
+- Left
+- They stop
+- You need the masses to tell
+
+A 3.0 kg cart moves right at 2.0 m/s and sticks to a 1.0 kg cart moving left at 2.0 m/s. What is the total momentum before?
+- +8.0 kg·m/s
+* +4.0 kg·m/s
+- −4.0 kg·m/s
+- 0 kg·m/s
+
+The carts in the last question stick. What is v after?
+* +1.0 m/s
+- +2.0 m/s
+- +4.0 m/s
+- −1.0 m/s
+
+A 1.0 kg cart moves right at 6.0 m/s and hits a 2.0 kg cart at rest. The 1.0 kg cart stops dead. What is the velocity of the 2.0 kg cart?
+- +6.0 m/s
+* +3.0 m/s
+- +12 m/s
+- 0 m/s
+
+A light cart and a heavy cart collide. Which one has the bigger change in momentum?
+- The light cart
+- The heavy cart
+* Neither: the changes are the same size, opposite signs
+- The faster cart
+
+A freight car couples to a string of cars at rest. Why does the string move slower than the car did?
+- Momentum is lost when the couplers latch
+* The same momentum is shared by more mass
+- The string pushes back harder
+- Friction from the track
+
+A 500 kg cart moves at 2.0 m/s. What is its momentum? (from Day 1)
+- 250 kg·m/s
+- 502 kg·m/s
+* 1000 kg·m/s
+- 0.004 kg·m/s

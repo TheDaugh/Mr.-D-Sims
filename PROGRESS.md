@@ -2,6 +2,14 @@
 
 Update this at the end of every session. Newest entry first.
 
+## 2026-12-26: Unit 5 Days 4 and 6 practice (physics), overnight build
+
+- Proving Ground (`physics/sandbox/proving-ground.html`) takes `?day=4` (stick and bounce: glued-bumper rounds ride along; bounce rounds give the driver's speed after and ask for the target's, with the card's rounded numbers fed to the crash so they match) and `?day=6` (recoil: stop against the target on ice, fire a spring ram; launch, recoil, how fast?, mix). No `?day` keeps the Day 2 lab exactly as it was. `#key` has a Day switch. Small answers (under 50) are checked to 2% or 0.006 on Days 4 and 6; Day 2 keeps its old tolerance. `window.__sim` gained `answer`, `update`, `gas` for headless tests.
+- Paper for Days 4 and 6 in `physics/Unit 5 - Momentum and Energy/day-04-practice/` and `day-06-practice/` (sheet, Set B, exit slips, key, run sheet; .docx and .pdf), sources in `src/practice/`. Real things: Conway Yard coupling (Day 4), the USS Iowa broadside myth (Day 6).
+- Quiz sets `quiz/sets/physics-momentum-4.txt` (opens Day 5) and `-6.txt` (opens Day 7), listed in `quiz/host.html`.
+- Boards `#lesson=momentum4` and `#lesson=momentum6` (4 frames each: open with links to the quiz host and the Proving Ground, the real thing, whiteboard rounds, exit check).
+- Checks: a headless run of the Proving Ground's lab logic with a stub DOM (all three days, every tier, four rounds each, right and wrong answers: questions, conservation of the card's numbers, crash to the result card, no NaN). Not run: any real browser (none could be installed here), so the Day 4 and 6 crash animations and the new boards were not looked at. Every sheet page rendered and looked at.
+
 ## 2026-12-18: Unit 5 Days 3 and 5 (conservation of momentum; recoil and explosions)
 
 - Added for each day: a trailer (`physics/conservation-trailer.html`, 61 s; `physics/recoil-trailer.html`, 70 s; same player as `momentum-trailer.html`), a lesson board (`tools/whiteboard/src/lessons/physics-momentum3.js`, `physics-momentum5.js`, shared pieces in `tools/whiteboard/src/momentum-kit.js`; frame 0 links the trailer and `/quiz/host.html`; bundle and `shared/whiteboard/lessons.js` rebuilt), a live-quiz set for the NEXT day's opening review (`quiz/sets/physics-momentum-3.txt`, `-5.txt`, 10 must-know items each, listed in `quiz/host.html`), and the Cornell notes and keys in `physics/Unit 5 - Momentum and Energy/day-03-conservation/` and `day-05-recoil/` (Ian's Word comments applied: Σp_i, Σp_f, v_f; no warm-up row; no game references).

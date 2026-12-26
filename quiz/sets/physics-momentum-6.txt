@@ -1,0 +1,62 @@
+Title: Physics: recoil practice (Unit 5, Day 6)
+Time: 25
+
+Two skaters at rest push apart. What is their total momentum right after?
+- The heavier skater's momentum
+- Twice the lighter skater's momentum
+* Zero
+- It depends on how hard they push
+
+After a push-apart from rest, the 30 kg skater has p = +60 kg·m/s. What is the momentum of the other skater?
+- +60 kg·m/s
+* −60 kg·m/s
+- 0 kg·m/s
+- −30 kg·m/s
+
+A 40 kg skater and a 20 kg skater push apart from rest. The 40 kg skater moves left at 1.0 m/s. How fast does the 20 kg skater move?
+- 0.50 m/s
+- 1.0 m/s
+* 2.0 m/s
+- 4.0 m/s
+
+A 100 kg cannon fires a 2.0 kg ball forward at 50 m/s. What is the cannon's recoil velocity?
+- +1.0 m/s
+* −1.0 m/s
+- −50 m/s
+- −0.04 m/s
+
+Two cannons fire the same ball at the same speed. The heavier cannon recoils
+- faster
+* slower
+- at the same speed
+- not at all
+
+A toy at rest breaks into two pieces of equal mass. One flies right at 3.0 m/s. The other
+- stays put
+- flies right at 3.0 m/s
+* flies left at 3.0 m/s
+- flies left at 6.0 m/s
+
+Why doesn't a battleship slide far sideways when it fires a broadside?
+* The ship's mass is huge, so its recoil speed is tiny
+- The shells have no momentum
+- The guns cancel each other out
+- Water absorbs the momentum before the shells leave
+
+A cart moving right at 2.0 m/s fires a block forward with a spring. Before the launch, the total momentum is
+- zero, because the launch starts it
+* not zero: the cart and block are already moving
+- the block's momentum only
+- negative
+
+A 1.0 kg cart moves right at 4.0 m/s and sticks to a 3.0 kg cart at rest. What is v after? (from Day 4)
+- 4.0 m/s
+- 1.3 m/s
+* 1.0 m/s
+- 0.75 m/s
+
+A 60 kg student throws a 0.50 kg ball forward at 12 m/s while standing on ice. What is the student's recoil speed?
+* 0.10 m/s
+- 1.0 m/s
+- 12 m/s
+- 0.01 m/s
