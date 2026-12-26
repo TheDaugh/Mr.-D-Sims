@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5.2 Conservation of momentum · Physics textbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../shared/textbook/book.css">
+<link rel="stylesheet" href="figs.css">
+</head>
+<body class="book phys">
+<svg class="tipdef" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="tip" d="M0,0 L10,5 L0,10 z"/></marker></defs></svg>
+<main>
+<div class="kicker">Chapter 5 · Momentum</div>
+<h1>5.2 Conservation of momentum</h1>
+<p class="lede">What stays the same when two objects crash?</p>
+
+<figure>
+<svg class="fig" viewBox="0 0 560 230" role="img" aria-label="Before: a 12000 kilogram rail car moves right at 3.0 meters per second toward an 8000 kilogram rail car at rest. After: the two cars are coupled and move right together at 1.8 meters per second.">
+  <text class="lbls" x="10" y="20">BEFORE</text><line class="gr" x1="10" y1="96" x2="550" y2="96"/>
+  <rect class="o" x="30" y="44" width="150" height="40" rx="4"/><text class="lbl" x="105" y="69" text-anchor="middle">12 000 kg</text>
+  <circle class="o2" cx="60" cy="88" r="8"/><circle class="o2" cx="150" cy="88" r="8"/>
+  <path class="ar" d="M190 64 H246"/><text class="lblv" x="200" y="50">3.0 m/s</text>
+  <rect class="o2" x="330" y="44" width="120" height="40" rx="4"/><text class="lbl" x="390" y="69" text-anchor="middle">8000 kg</text>
+  <circle class="o2" cx="355" cy="88" r="8"/><circle class="o2" cx="425" cy="88" r="8"/><text class="lbls" x="390" y="36" text-anchor="middle">at rest</text>
+  <text class="lbls" x="10" y="136">AFTER</text><line class="gr" x1="10" y1="212" x2="550" y2="212"/>
+  <rect class="o" x="120" y="160" width="150" height="40" rx="4"/><text class="lbl" x="195" y="185" text-anchor="middle">12 000 kg</text>
+  <rect class="o2" x="274" y="160" width="120" height="40" rx="4"/><text class="lbl" x="334" y="185" text-anchor="middle">8000 kg</text>
+  <circle class="o2" cx="150" cy="204" r="8"/><circle class="o2" cx="240" cy="204" r="8"/><circle class="o2" cx="300" cy="204" r="8"/><circle class="o2" cx="370" cy="204" r="8"/>
+  <path class="ar" d="M404 180 H440"/><text class="lblv" x="448" y="185">1.8 m/s</text>
+</svg>
+<figcaption>A rail car rolls into a parked car and the couplers lock.</figcaption>
+</figure>
+<div class="look">
+  <b>Look for</b>
+  <ol>
+    <li>The top row is just before the cars touch. The bottom row is just after they lock. Which car has no arrow, and why?</li>
+    <li>Is the pair after the crash faster or slower than the first car was?</li>
+    <li>Where did the first car's momentum go?</li>
+  </ol>
+</div>
+
+<div class="worked">
+  <header>Predict first</header>
+  <div class="q">A cart rolls at 3.0 m/s into an identical cart at rest. Velcro makes them stick together.</div>
+  <ol class="steps">
+    <li data-ask="How fast do the two carts move off together?" data-choices="6.0 m/s;3.0 m/s;1.5 m/s;0 m/s" data-answer="1.5 m/s" data-hint="The same momentum now has to move twice the mass.">
+      1.5 m/s. The moving cart shares its momentum with a second cart of the same mass, so the pair moves at half the speed. This section shows why.
+    </li>
+  </ol>
+</div>
+
+<h2 id="law" data-jump="The law">Total momentum stays the same</h2>
+<p>In a crash, each object's momentum changes: the first rail car slows down and the parked car speeds up. But add up the momentum of both cars, and the total before equals the total after. To say this carefully we need a few words.</p>
+<div class="box def"><span class="tag">Definition</span>
+  <dl>
+    <dt>System</dt><dd>The set of objects we choose to keep track of, such as both rail cars.</dd>
+    <dt>Total momentum (Σ<i>p</i>)</dt><dd>The sum of every object's momentum, signs included.</dd>
+    <dt>Isolated system</dt><dd>A system with no outside force pushing on it.</dd>
+    <dt>Initial (i) and final (f)</dt><dd>The moment just before the objects touch, and the moment just after.</dd>
+    <dt>Conservation of momentum</dt><dd>The total momentum of an isolated system stays the same: Σ<i>p</i><sub>i</sub> = Σ<i>p</i><sub>f</sub>.</dd>
+  </dl>
+</div>
+<p class="eq">Σ<i>p</i><sub>i</sub> = Σ<i>p</i><sub>f</sub></p>
+<p><b>Why does it work?</b> During the crash, car A pushes on car B and car B pushes back on car A. By Newton's third law the two pushes are equal and opposite, and they last exactly the same time, because they start and stop together. So whatever momentum car B gains, car A loses. Nothing is created or destroyed. It moves from one object to the other.</p>
+<p>Real tracks have a little friction, so a real system is never perfectly isolated. A crash is so short that outside forces barely act during it, so the law works very well for the moments just before and just after.</p>
+<div class="box watch"><span class="tag">Watch out</span>
+  <p><span class="wrong">Speed is conserved: 3.0 m/s before means 3.0 m/s after.</span></p>
+  <p><span class="right">Total momentum is conserved, not speed.</span> Add the masses only when the objects stick together. If they bounce apart, each keeps its own mass and its own velocity.</p>
+</div>
+
+<h2 id="examples" data-jump="Examples">Worked examples</h2>
+<div class="worked" data-mode="tap">
+  <header>Worked example 1 <small>every step shown</small></header>
+  <div class="q">In the figure, a 12 000 kg rail car rolls at 3.0 m/s into a parked 8000 kg car. They lock together. How fast do they move afterward?</div>
+  <ol class="steps">
+    <li><b>Draw before and after, choose +.</b> The figure is the picture. Right is +.</li>
+    <li><b>Total before:</b> Σ<i>p</i><sub>i</sub> = (12 000)(+3.0) + (8000)(0) = +36 000 kg·m/s.</li>
+    <li><b>Total after:</b> the cars move as one object of 20 000 kg, so Σ<i>p</i><sub>f</sub> = (20 000) <i>v</i><sub>f</sub>.</li>
+    <li><b>Set equal and solve:</b> 20 000 <i>v</i><sub>f</sub> = 36 000, so <i>v</i><sub>f</sub> = +1.8 m/s, to the right.</li>
+    <li><b>Check.</b> The same momentum now moves more mass, so the pair must be slower than 3.0 m/s. It is.</li>
+  </ol>
+</div>
+<div class="worked">
+  <header>Worked example 2 <small>you do one step</small></header>
+  <div class="q">A 3.0 kg cart rolls right at 4.0 m/s. A 1.0 kg cart rolls left at 2.0 m/s. They hit head-on and stick. Find their velocity afterward.</div>
+  <ol class="steps">
+    <li><b>Sign the velocities.</b> Right is +: <i>v</i><sub>1</sub> = +4.0 m/s, <i>v</i><sub>2</sub> = −2.0 m/s.</li>
+    <li data-ask="What is the total momentum before?" data-choices="+10 kg·m/s;+14 kg·m/s;+2.0 kg·m/s;−10 kg·m/s" data-answer="+10 kg·m/s" data-hint="(3.0)(+4.0) plus (1.0)(−2.0). The minus takes away.">
+      <b>Total before:</b> (3.0)(+4.0) + (1.0)(−2.0) = 12 − 2.0 = +10 kg·m/s.</li>
+    <li><b>Solve:</b> (3.0 + 1.0) <i>v</i><sub>f</sub> = +10, so <i>v</i><sub>f</sub> = +2.5 m/s. The heavier cart wins because it brought more momentum, not because it was faster.</li>
+  </ol>
+</div>
+<div class="worked">
+  <header>Worked example 3 <small>your turn</small></header>
+  <div class="q">A 0.17 kg cue ball moving at 2.0 m/s hits a 0.17 kg ball at rest, head-on. The cue ball stops dead. How fast does the other ball move?</div>
+  <ol class="steps">
+    <li data-ask="Total momentum before?" data-choices="+0.34 kg·m/s;+0.17 kg·m/s;+2.0 kg·m/s;0" data-answer="+0.34 kg·m/s" data-hint="Only the cue ball is moving: (0.17)(2.0).">
+      <b>Total before:</b> (0.17)(+2.0) + 0 = +0.34 kg·m/s.</li>
+    <li data-ask="The balls bounce apart. Which mass goes with the second ball after?" data-choices="0.17 kg;0.34 kg" data-answer="0.17 kg" data-hint="They did not stick, so each keeps its own mass.">
+      <b>After:</b> only the second ball moves, with its own mass: Σ<i>p</i><sub>f</sub> = (0.17) <i>v</i>.</li>
+    <li data-ask="How fast does the second ball move?" data-choices="2.0 m/s;1.0 m/s;0.34 m/s;4.0 m/s" data-answer="2.0 m/s" data-hint="0.17 v = 0.34.">
+      <b>Solve:</b> <i>v</i> = 0.34 ÷ 0.17 = 2.0 m/s. The second ball leaves with all of the cue ball's momentum, the trick behind a Newton's cradle.</li>
+  </ol>
+</div>
+
+<div class="box say"><span class="tag">Say it</span>
+  <p>In a collision, the total ______ of the system before equals the total ______ after. Each object's momentum ______, but what one object loses the other ______.</p>
+</div>
+<div class="box sim"><span class="tag">Sim</span>
+  <p><a href="../../conservation-trailer.html">The conservation trailer</a>: two carts collide. Predict how fast they move off together before you watch.</p>
+  <p><a href="../../predict-first/predict-first.html#collisions">Two Carts</a>: set the masses and speeds yourself, predict both velocities after the hit, then run it and see if your total momentum matched.</p>
+</div>
+
+<h2 id="check" data-jump="Exercise">Exercise 5.2</h2>
+<p>Six questions, easy to test-style. Redo the ones you miss, then try a new set with new numbers.</p>
+<div id="exercise"></div>
+
+<div class="box summary"><span class="tag">Summary</span>
+  <p>A system is the set of objects we keep track of. If no outside force acts, its total momentum is conserved: Σ<i>p</i><sub>i</sub> = Σ<i>p</i><sub>f</sub>. It works because the two objects push on each other equally and for the same time. Objects that stick move off as one mass; objects that bounce keep their own.</p>
+</div>
+<p class="row" style="justify-content:space-between"><a href="5-1.html">‹ 5.1 What is momentum?</a><a href="5-3.html">5.3 Recoil and explosions ›</a></p>
+</main>
+<script type="module">
+import { topBar, workedExamples, check } from "../../../shared/textbook/book.js";
+import { S52 } from "./checks.js";
+topBar();
+workedExamples();
+check(document.getElementById("exercise"), { id: "phys-5-2", title: "Exercise 5.2", makers: S52 });
+</script>
+</body>
+</html>

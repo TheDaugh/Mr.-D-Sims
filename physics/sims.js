@@ -2,6 +2,15 @@
 // then add one entry below. Nothing else needs to change.
 window.UNITS = [
   {
+    id: "momentum",
+    title: "Momentum and Energy (Unit 5)",
+    blurb: "Read the chapter at home, try its sims and answer the review questions with feedback.",
+    entries: [
+      { type: "lesson", icon: "📖", title: "Textbook: Chapter 5, Momentum", href: "textbook/unit-5/index.html", blurb: "5.1 momentum, 5.2 conservation of momentum, 5.3 recoil and explosions, and a chapter review. Pictures, sims, worked examples that fade, and exercises that check each answer; redo the ones you miss or get a new set. Made for phones.",
+        tags: ["textbook", "Unit 5", "phone"] }
+    ]
+  },
+  {
     id: "forces",
     title: "Forces (Unit 3)",
     blurb: "Friction, inclines, connected objects and springs, in the order of the days. Take the level check to see what to study.",
