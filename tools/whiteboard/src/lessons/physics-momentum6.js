@@ -22,16 +22,17 @@ function build(convert) {
   E = E.concat(words(x0, ['recoil', 'explosion']));
 
   x0 = F(1); E = E.concat(title(x0, 1, 'Does a battleship slide sideways when it fires?'));
-  E.push(note(x0 + 40, 100, 'USS Iowa, 1984: all nine 16-inch guns at once. Shell about 1220 kg at about 760 m/s. Ship about 58 000 000 kg.', 26));
+  E.push(note(x0 + 40, 100, 'USS Iowa, 1984: all nine 16-inch guns at once.', 26));
+  E.push(note(x0 + 40, 145, 'Shell about 1220 kg at about 760 m/s. Ship about 58 000 000 kg.', 26));
   E = E.concat(row(x0 + 60, 200, 'p of one shell', ['9.3 × 10⁵ kg·m/s']));
   E = E.concat(row(x0 + 60, 270, 'p of nine shells', ['8.3 × 10⁶ kg·m/s']));
   E = E.concat(row(x0 + 60, 340, 'Ship recoil v', ['−0.14 m/s']));
   E = E.concat(row(x0 + 60, 410, 'Time to slide 10 m at that speed', ['about 70 s']));
-  E = E.concat(check(x0, 13, 'The myth says the ship slid about 10 m. Was it right?', 'No. Water stops it long before 70 s, so it slides far less than 10 m. A huge mass gets a tiny recoil.'));
+  E = E.concat(check(x0, 13, 'The myth says the ship slid about 10 m. Was it right?', 'No. Water stops it long before 70 s: far less than 10 m. Huge mass, tiny recoil.'));
 
   x0 = F(2); E = E.concat(title(x0, 2, 'Whiteboard rounds'));
   E.push(note(x0 + 40, 100, 'One answers on a whiteboard. The class says right or wrong, and why.', 26, { strokeColor: GRAY }));
-  E.push(note(x0 + 40, 170, 'a.  A skateboarder at rest throws a bag forward. What is the total momentum after?', 28));
+  E.push(note(x0 + 40, 170, 'a.  A skater at rest throws a bag forward. Total momentum after?', 28));
   E = E.concat(answer(x0 + 40, 220, 1400, 56, 'Zero, the same as before: the skateboarder rolls back.'));
   E.push(note(x0 + 40, 320, 'b.  Big cannon or small cannon, same ball and speed: which recoils faster?', 28));
   E = E.concat(answer(x0 + 40, 370, 1400, 56, 'The small one: same size momentum, less mass, bigger v.'));

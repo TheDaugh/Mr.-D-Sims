@@ -333,5 +333,27 @@ window.MRD_BOARD_LESSONS = [
    "5 Unstoppable vs immovable",
    "6 Exit check"
   ]
+ },
+ {
+  "board": "physics",
+  "id": "momentum4",
+  "title": "Physics Unit 5 · Day 4 · Practice: Collisions",
+  "frames": [
+   "0 Open",
+   "1 Conway Yard",
+   "2 Whiteboard rounds",
+   "3 Exit check"
+  ]
+ },
+ {
+  "board": "physics",
+  "id": "momentum6",
+  "title": "Physics Unit 5 · Day 6 · Practice: Recoil",
+  "frames": [
+   "0 Open",
+   "1 The broadside",
+   "2 Whiteboard rounds",
+   "3 Exit check"
+  ]
  }
 ];

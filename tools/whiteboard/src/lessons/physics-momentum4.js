@@ -19,7 +19,7 @@ function build(convert) {
   E.push(note(x0 + 60, 465, 'Stick:   Σp_i = (m_A + m_B) v_f', 30));
   E.push(note(x0 + 60, 535, 'Bounce:   Σp_i = m_A v_Af + m_B v_Bf', 30));
   E.push(note(x0 + 60, 605, 'Right is +. Circle every sign before you add.', 26, { strokeColor: GRAY }));
-  E = E.concat(words(x0, ['perfectly inelastic', 'elastic']));
+  E = E.concat(words(x0, ['inelastic', 'elastic']));
 
   x0 = F(1); E = E.concat(title(x0, 1, 'Conway Yard: coupling freight cars'));
   E = E.concat(floor(x0 + 60, 420, 1360));
@@ -30,7 +30,7 @@ function build(convert) {
   E = E.concat(row(x0 + 60, 480, 'Σp_i', ['200 000 kg·m/s']));
   E = E.concat(row(x0 + 60, 550, 'v_f together', ['+1.5 m/s']));
   E = E.concat(row(x0 + 60, 620, 'Into 4 cars at rest (1.6 m/s)', ['0.32 m/s']));
-  E = E.concat(check(x0, 13, 'A 90 000 kg car couples to 360 000 kg at rest; together 0.40 m/s. How fast did it hit? Under 1.8 m/s?', '(450 000)(0.40) = 180 000, so v = 2.0 m/s: too fast.'));
+  E = E.concat(check(x0, 13, '90 000 kg car joins 360 000 kg at rest: 0.40 m/s. Speed at the hit?', '(450 000)(0.40) = 180 000, so v = 2.0 m/s: too fast.'));
 
   x0 = F(2); E = E.concat(title(x0, 2, 'Whiteboard rounds'));
   E.push(note(x0 + 40, 100, 'One answers on a whiteboard. The class says right or wrong, and why.', 26, { strokeColor: GRAY }));
@@ -41,7 +41,7 @@ function build(convert) {
   E.push(note(x0 + 40, 470, 'c.  2.0 kg at +6.0 m/s sticks to 4.0 kg at −2.0 m/s. v_f?', 28));
   E = E.concat(answer(x0 + 40, 520, 1400, 56, '(12 − 8.0) ÷ 6.0 = +0.67 m/s'));
   E.push(note(x0 + 40, 620, 'd.  Who gets the bigger change in momentum, the light cart or the heavy one?', 28));
-  E = E.concat(answer(x0 + 40, 670, 1400, 56, 'Neither: the same size, opposite signs (3rd law). The light one gets the bigger change in velocity.'));
+  E = E.concat(answer(x0 + 40, 670, 1400, 56, 'Neither: same size, opposite signs. The light cart gets the bigger change in v.'));
 
   x0 = F(3); E = E.concat(title(x0, 3, 'Exit check'));
   E.push(note(x0 + 40, 110, 'On paper, alone, silent. Collect at the bell.', 28, { strokeWidth: 2 }));
