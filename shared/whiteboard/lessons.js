@@ -161,6 +161,17 @@ window.MRD_BOARD_LESSONS = [
   ]
  },
  {
+  "board": "chem",
+  "id": "reactions2",
+  "title": "Chem Unit 5 · Day 2 · Practice: signs of change and writing equations",
+  "frames": [
+   "0 Stations",
+   "1 Debrief",
+   "2 Word to formula",
+   "3 Exit check"
+  ]
+ },
+ {
   "board": "physics",
   "id": "friction",
   "title": "Physics Unit 3 · Day 1 · Friction",
