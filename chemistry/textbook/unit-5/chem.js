@@ -120,7 +120,7 @@ export function box(mols, w, h, opt = {}) {
   const ratio = w / h, cols = Math.max(1, Math.round(Math.sqrt(n * ratio))), rows = Math.ceil(n / cols);
   const cw = w / cols, ch = h / rows, seed = opt.seed || 1, loose = opt.mode !== "lattice";
   const sizes = mols.map((f) => { const s = shape(f); return Math.max(...s.map((a) => Math.hypot(a.x, a.y) + (EL[a.el]?.r ?? 1))); });
-  const unit = Math.min(opt.unit || 9, ...sizes.map((r) => (Math.min(cw, ch) / 2 - 2) / r));
+  const unit = Math.min(opt.unit || 14, ...sizes.map((r) => (Math.min(cw, ch) / 2 - 2) / r));
   mols.forEach((f, i) => {
     const r = Math.floor(i / cols), c = i % cols, inRow = Math.min(cols, n - r * cols);
     const cx = (c + 0.5) * cw + (cols - inRow) * cw / 2 + (loose ? (hash(seed * 97 + i) - 0.5) * cw * 0.3 : 0);
