@@ -161,6 +161,62 @@ window.MRD_BOARD_LESSONS = [
   ]
  },
  {
+  "board": "chem",
+  "id": "reactions2",
+  "title": "Chem Unit 5 · Day 2 · Practice: signs of change and writing equations",
+  "frames": [
+   "0 Stations",
+   "1 Debrief",
+   "2 Word to formula",
+   "3 Exit check"
+  ]
+ },
+ {
+  "board": "chem",
+  "id": "balance1",
+  "title": "Chem Unit 5 · Day 3 · Conservation of mass and balancing",
+  "frames": [
+   "0 Question",
+   "1 Count",
+   "2 Coefficient",
+   "3 Check",
+   "4 Exit check"
+  ]
+ },
+ {
+  "board": "chem",
+  "id": "reactions4",
+  "title": "Chem Unit 5 · Day 4 · Practice: sealed or open, balancing",
+  "frames": [
+   "0 Lab",
+   "1 Class data",
+   "2 Balancing rounds",
+   "3 Exit check"
+  ]
+ },
+ {
+  "board": "chem",
+  "id": "balance2",
+  "title": "Chem Unit 5 · Day 5 · Balancing harder equations",
+  "frames": [
+   "0 Question",
+   "1 Groups",
+   "2 Odd? Double it",
+   "3 Lone element last",
+   "4 Exit check"
+  ]
+ },
+ {
+  "board": "chem",
+  "id": "reactions6",
+  "title": "Chem Unit 5 · Day 6 · Practice: write and balance",
+  "frames": [
+   "0 Domino loop",
+   "1 Whiteboard rounds",
+   "2 Exit check"
+  ]
+ },
+ {
   "board": "physics",
   "id": "friction",
   "title": "Physics Unit 3 · Day 1 · Friction",
@@ -276,6 +332,28 @@ window.MRD_BOARD_LESSONS = [
    "4 Recoil",
    "5 Unstoppable vs immovable",
    "6 Exit check"
+  ]
+ },
+ {
+  "board": "physics",
+  "id": "momentum4",
+  "title": "Physics Unit 5 · Day 4 · Practice: Collisions",
+  "frames": [
+   "0 Open",
+   "1 Conway Yard",
+   "2 Whiteboard rounds",
+   "3 Exit check"
+  ]
+ },
+ {
+  "board": "physics",
+  "id": "momentum6",
+  "title": "Physics Unit 5 · Day 6 · Practice: Recoil",
+  "frames": [
+   "0 Open",
+   "1 The broadside",
+   "2 Whiteboard rounds",
+   "3 Exit check"
   ]
  }
 ];

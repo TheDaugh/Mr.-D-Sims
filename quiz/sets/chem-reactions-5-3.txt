@@ -1,0 +1,74 @@
+Title: Chemistry: balancing harder equations (Unit 5, Day 5)
+Time: 30
+
+A sealed bottle has a mass of 210.0 g before a reaction. After it has...
+* 210.0 g
+- less than 210.0 g
+- more than 210.0 g
+- it depends on the gas
+
+To balance an equation, you change...
+* coefficients only
+- subscripts only
+- both
+- the arrow
+
+Balance: Mg + O2 -> MgO
+* 2Mg + O2 -> 2MgO
+- Mg + O2 -> MgO2
+- Mg + O2 -> 2MgO
+- 2Mg + 2O2 -> 2MgO
+
+How many NO3 groups are in 3Ca(NO3)2?
+* 6
+- 3
+- 5
+- 2
+
+How many oxygen atoms are in Ca(NO3)2?
+* 6
+- 3
+- 2
+- 5
+
+NO3 is on both sides of an equation, unchanged. You may...
+* count it as one unit
+- never count it
+- split it into N and O only
+- change it to NO2
+
+Balance: CaCl2 + AgNO3 -> AgCl + Ca(NO3)2
+* CaCl2 + 2AgNO3 -> 2AgCl + Ca(NO3)2
+- CaCl2 + AgNO3 -> 2AgCl + Ca(NO3)2
+- 2CaCl2 + 2AgNO3 -> 2AgCl + Ca(NO3)2
+- CaCl2 + 2AgNO3 -> AgCl + Ca(NO3)2
+
+In Al + O2 -> Al2O3, Al2O3 has 3 O (odd). What do you do first?
+* put a 2 in front of Al2O3
+- put 1.5 in front of O2
+- change O2 to O3
+- put a 3 in front of Al
+
+Balance: Al + O2 -> Al2O3
+* 4Al + 3O2 -> 2Al2O3
+- 2Al + 3O2 -> Al2O3
+- 4Al + 3O2 -> Al2O3
+- Al + O2 -> Al2O3
+
+In a combustion equation, which element do you balance last?
+* O
+- C
+- H
+- the one with the biggest number
+
+Balance: CH4 + O2 -> CO2 + H2O
+* CH4 + 2O2 -> CO2 + 2H2O
+- CH4 + O2 -> CO2 + 2H2O
+- CH4 + 2O2 -> 2CO2 + 2H2O
+- 2CH4 + O2 -> CO2 + H2O
+
+How many O2 molecules does one C3H8 need? (C3H8 + ?O2 -> 3CO2 + 4H2O)
+* 5
+- 3
+- 7
+- 10
