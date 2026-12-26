@@ -207,6 +207,16 @@ window.MRD_BOARD_LESSONS = [
   ]
  },
  {
+  "board": "chem",
+  "id": "reactions6",
+  "title": "Chem Unit 5 · Day 6 · Practice: write and balance",
+  "frames": [
+   "0 Domino loop",
+   "1 Whiteboard rounds",
+   "2 Exit check"
+  ]
+ },
+ {
   "board": "physics",
   "id": "friction",
   "title": "Physics Unit 3 · Day 1 · Friction",

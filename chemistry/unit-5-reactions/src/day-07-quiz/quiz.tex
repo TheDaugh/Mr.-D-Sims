@@ -1,0 +1,78 @@
+\documentclass[11pt]{article}
+% Unit 5 Quiz 1 (5.1 to 5.3). Build: ./build.sh (writes mode.tex with \keytrue or \keyfalse, pdflatex, copies the PDFs up).
+\usepackage[letterpaper,margin=0.8in]{geometry}
+\usepackage{array,xcolor,amssymb,needspace}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.6}
+\newif\ifkey \input{mode}
+\newcommand{\ans}[2][1]{\ifkey{\color{red!70!black}\itshape #2}\par\else\par\foreach\i in{1,...,#1}{\vspace{0.75cm}\noindent\rule{\linewidth}{0.4pt}\par}\fi}
+\usepackage{pgffor}
+\newcommand{\fa}[1]{\ifkey{\color{red!70!black}\bfseries #1}\else\fi}
+\newcommand{\kv}[2]{\ifkey#1\else#2\fi}
+\newcommand{\pts}[1]{\hfill{\small[#1]}}
+\newcommand{\sect}[1]{\par\needspace{10\baselineskip}\vspace{8pt}\noindent{\large\bfseries #1}\par\vspace{-4pt}\noindent\rule{\linewidth}{0.8pt}\par}
+\newcommand{\q}[1]{\par\needspace{7\baselineskip}\vspace{6pt}\noindent\textbf{#1}\ }
+\newcommand{\bk}{\kv{}{\rule{0.9cm}{0.4pt}}}% a coefficient blank
+\newcommand{\ar}{\ensuremath{\rightarrow}}
+\pagestyle{plain}
+\begin{document}
+\ifkey{\color{red!70!black}\bfseries ANSWER KEY}\par\fi
+{\LARGE\bfseries Unit 5 Quiz 1: Changes, Equations and Balancing}\par\vspace{6pt}
+Name: \rule{6.5cm}{0.4pt}\hfill Date: \rule{3cm}{0.4pt}\par
+Total: 32 points.
+
+\sect{Signs of change}
+\q{1.} Chemical or physical? Give the sign or the reason in a few words. \pts{4}\par
+\begin{tabular}{p{7.2cm}p{2.6cm}p{6cm}}
+(a) A copper roof slowly turns green. & \kv{\fa{chemical}}{\rule{2.2cm}{0.4pt}} & \kv{\fa{color change: a new substance}}{\rule{5.5cm}{0.4pt}}\\
+(b) Drops of water form on a cold window. & \kv{\fa{physical}}{\rule{2.2cm}{0.4pt}} & \kv{\fa{still water, only the phase changed}}{\rule{5.5cm}{0.4pt}}\\
+(c) Baking soda is dropped into lemon juice and bubbles. & \kv{\fa{chemical}}{\rule{2.2cm}{0.4pt}} & \kv{\fa{a gas forms}}{\rule{5.5cm}{0.4pt}}\\
+(d) A sparkler gives off bright light and heat. & \kv{\fa{chemical}}{\rule{2.2cm}{0.4pt}} & \kv{\fa{light and a temperature change}}{\rule{5.5cm}{0.4pt}}\\
+\end{tabular}
+
+\q{2.} A student says, ``Boiling water bubbles, so boiling is a chemical change.'' What is wrong with this? \pts{2}
+\ans[2]{Bubbles are a clue, not proof. The bubbles are still water (steam); no new substance forms, so boiling is physical.}
+
+\sect{Reading and writing equations}
+\q{3.} Use this equation: \quad 4NH$_3$(g) + 5O$_2$(g) \ar{} 4NO(g) + 6H$_2$O(g) \pts{4}\par
+\begin{tabular}{p{8.2cm}p{7.5cm}}
+(a) Name the reactants. & \kv{\fa{NH$_3$ and O$_2$}}{\rule{6cm}{0.4pt}}\\
+(b) What state is the water in? & \kv{\fa{gas (g)}}{\rule{6cm}{0.4pt}}\\
+(c) How many molecules of NO form? & \kv{\fa{4}}{\rule{6cm}{0.4pt}}\\
+(d) How many hydrogen atoms are on the left? & \kv{\fa{4 $\times$ 3 = 12}}{\rule{6cm}{0.4pt}}\\
+\end{tabular}
+
+\q{4.} Write each as a formula equation with states. Do not balance yet. \pts{4}\par
+(a) Solid strontium reacts with fluorine gas to make solid strontium fluoride.
+\ans{Sr(s) + F$_2$(g) \ar{} SrF$_2$(s)}
+(b) Solid lithium reacts with solid sulfur to make solid lithium sulfide.
+\ans{Li(s) + S(s) \ar{} Li$_2$S(s)}
+
+\sect{Conservation of mass and balancing}
+\q{5.} A sealed flask has a mass of 148.6 g before a reaction. What is its mass after? The same reaction in an open beaker loses 0.9 g. Where did that mass go? \pts{2}
+\ans[2]{148.6 g: nothing can get in or out of the sealed flask, so mass is conserved. In the open beaker a gas left into the air.}
+
+\q{6.} How many atoms of each element are in 3Ca(OH)$_2$? \pts{3}\par
+Ca \kv{\fa{3}}{\rule{1.5cm}{0.4pt}} \hspace{1.5cm} O \kv{\fa{6}}{\rule{1.5cm}{0.4pt}} \hspace{1.5cm} H \kv{\fa{6}}{\rule{1.5cm}{0.4pt}}
+
+\q{7.} Balance each equation. Write every coefficient, 1s too. \pts{8}\par\vspace{4pt}
+\begin{tabular}{p{6.6cm}p{9.6cm}}
+(a) \kv{\fa{2}}{\bk}\,Sr + \kv{\fa{1}}{\bk}\,O$_2$ \ar{} \kv{\fa{2}}{\bk}\,SrO & (b) \kv{\fa{2}}{\bk}\,Al + \kv{\fa{3}}{\bk}\,F$_2$ \ar{} \kv{\fa{2}}{\bk}\,AlF$_3$\\[8pt]
+(c) \kv{\fa{2}}{\bk}\,K + \kv{\fa{1}}{\bk}\,S \ar{} \kv{\fa{1}}{\bk}\,K$_2$S & (d) \kv{\fa{1}}{\bk}\,Mg + \kv{\fa{2}}{\bk}\,HCl \ar{} \kv{\fa{1}}{\bk}\,MgCl$_2$ + \kv{\fa{1}}{\bk}\,H$_2$\\
+\end{tabular}
+
+\q{8.} A student balances Li + O$_2$ \ar{} Li$_2$O by writing Li + O$_2$ \ar{} Li$_2$O$_2$. What did the student do wrong? Balance it correctly. \pts{3}
+\ans[3]{The student changed a subscript: Li$_2$O$_2$ is a different substance. Use coefficients: 4Li + O$_2$ \ar{} 2Li$_2$O.}
+
+\q{9.} Balance. \pts{2}\par\vspace{4pt}
+\kv{\fa{1}}{\bk}\,Fe$_2$(SO$_4$)$_3$ + \kv{\fa{6}}{\bk}\,KOH \ar{} \kv{\fa{3}}{\bk}\,K$_2$SO$_4$ + \kv{\fa{2}}{\bk}\,Fe(OH)$_3$
+\ifkey\par{\color{red!70!black}\itshape Keep SO$_4$ and OH as units: SO$_4$ 3 $|$ 1 gives 3K$_2$SO$_4$; then K 1 $|$ 6 gives 6KOH; OH 6 $|$ 3 gives 2Fe(OH)$_3$; Fe 2 $|$ 2.}\fi
+
+\ifkey
+\sect{Scoring and reteach}
+{\small Q1 one point each. Q2: 1 for ``clue, not proof,'' 1 for ``still water.'' Q3 one each. Q4: 1 for correct formulas, 1 for the states, each part. Q5: 1 for 148.6 g, 1 for the gas. Q6 one each. Q7: 2 each, all or nothing. Q8: 1 for naming the subscript change, 2 for 4, 1, 2. Q9: 2, all or nothing.\par
+Reteach: Q1--2 Day 1 Part 1 and the Day 2 stations; Q3--4 Day 1 Part 3 and the Day 2 method box; Q5 the Day 4 lab; Q6 Day 3 Part 1 and Day 5 Part 1; Q7--8 Day 3 Parts 2 and 3; Q9 Day 5 Part 1 (the stretch item).\par
+No item repeats an item from the Day 2 to 6 sheets, slips or boards.}
+\fi
+\end{document}

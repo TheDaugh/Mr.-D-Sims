@@ -25,8 +25,8 @@ function sides(eq) { const [l, r] = plain(eq).split('->'); if (r === undefined) 
 function balanced(eq) { const [l, r] = sides(eq).map(count); const ks = new Set([...Object.keys(l), ...Object.keys(r)]); for (const k of ks) if ((l[k] || 0) !== (r[k] || 0)) return false; return true; }
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
 function lowest(eq) { const c = sides(eq).flatMap(s => terms(s).map(t => t.coef)); return c.reduce(gcd) === 1; }
-// smallest whole-number coefficients for a skeleton (brute force, max 12 each)
-function solve(skel, max = 12) {
+// smallest whole-number coefficients for a skeleton (brute force, max 16 each)
+function solve(skel, max = 16) {
   const [L, R] = sides(skel).map(s => terms(s).map(t => t.formula)); const all = [...L, ...R], n = all.length, c = Array(n).fill(1);
   const tryIt = () => balanced(L.map((f, i) => c[i] + f).join('+') + '->' + R.map((f, i) => c[L.length + i] + f).join('+'));
   function rec(k) { if (k === n) return tryIt(); for (let v = 1; v <= max; v++) { c[k] = v; if (rec(k + 1)) return true; } return false; }
