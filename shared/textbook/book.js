@@ -7,7 +7,9 @@
                                               data-ask, data-choices="a;b;c" and data-answer becomes a question whose
                                               answer (the step's own text) shows once it is right
    check(host, { id, title, makers, R })      one item at a time, feedback with the why, then score, "Redo the ones I missed"
-                                              and "New set"; makers are functions R => { text, eq?, opts?, answer, tol?, why }
+                                              and "New set"; makers are functions R => { text, eq?, opts?, answer, tol?, why, hint? };
+                                              hint(value) on a typed item may return a string for a known mistake:
+                                              shown on the first miss with one more try, then the answer as usual
    vocab(host, { id, words: [[term, def]] })  match each definition to a key word, check, fix the red ones, check again
    score(id)                                  { best, of, last } or null, for a contents page */
 import { h } from "../virtual-lab/dom.js";
@@ -74,7 +76,14 @@ export function check(host, { id, title = "Check yourself", makers, R = Math.ran
     } }, String(o))));
     else {
       const inp = h("input", { type: "number", inputmode: "decimal", step: "any", "aria-label": "Your answer" }), go = h("button", { class: "btn", type: "button" }, "Check");
-      const act = () => { if (inp.value === "") return; inp.disabled = go.disabled = true; finish(near(+inp.value, it.answer, it.tol)); };
+      let tried = false;
+      const act = () => {
+        if (inp.value === "") return;
+        const v = +inp.value, ok = near(v, it.answer, it.tol), tip = !ok && !tried && it.hint ? it.hint(v) : null;
+        tried = true;
+        if (typeof tip === "string" && tip) { fb.className = "fb no"; fb.replaceChildren(h("b", {}, "Not yet. "), tip, " Try once more."); inp.select(); return; }
+        inp.disabled = go.disabled = true; finish(ok);
+      };
       go.onclick = act; inp.onkeydown = (e) => { if (e.key === "Enter") act(); };
       answer = h("div", { class: "row" }, inp, go);
     }

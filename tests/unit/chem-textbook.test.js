@@ -55,3 +55,12 @@ test("Check yourself: 8 items a section, answers among the options, numbers fini
     }
   }
 });
+test("the atom-count item hints when the numbers are added instead of multiplied", () => {
+  let s = 7; const R = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  for (let i = 0; i < 50; i++) {
+    const it = S51[4](R), [, k] = /in (\d)\S+ in all/.exec(it.text);
+    assert.equal(it.hint(it.answer), null);
+    const sum = +k + it.answer / +k;
+    if (sum !== it.answer) assert.match(it.hint(sum), /Multiply/);
+  }
+});
