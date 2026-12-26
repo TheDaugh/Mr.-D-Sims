@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can Superman stop a train?</title>
+<style>
+:root{color-scheme:dark}
+body{font-family:system-ui,sans-serif;background:#070a14;color:#e8ecf5;margin:0;padding:12px;max-width:980px;margin:auto}
+h1{font-size:1.25rem;margin:4px 0}
+canvas{width:100%;image-rendering:pixelated;background:#000;border:2px solid #2a3a73;border-radius:6px;display:block}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+button{background:#2a3a73;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}
+button.on{background:#2e8b57}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 16px}
+label{font-size:.85rem;display:block}input[type=range]{width:100%}
+#info{background:#111a33;border-radius:8px;padding:10px;margin:8px 0;line-height:1.5}
+small{color:#9aa7c7}.ok{color:#6fd093}.bad{color:#ff9c8a}.warn{color:#f0c040}
+</style></head><body>
+<h1>A runaway train, a broken bridge, and one person standing on the tracks</h1>
+<canvas id="cv" width="320" height="180"></canvas>
+<div class="bar">
+ <button id="play">Play</button><button id="reset">Restart</button>
+ <span>View:</span><button data-v="side" class="on">Side</button><button data-v="train">Train driver</button><button data-v="meters">Meters</button>
+ <label style="margin-left:auto;min-width:200px">Slow motion: <span id="oS"></span><input id="S" type="range" min="-1.3" max="0.3" step="0.05" value="-0.3"></label>
+</div>
+<div id="info"></div>
+<div class="grid">
+<div><b>The train</b>
+ <label>Train mass: <span id="oM"></span> kg<input id="M" type="range" min="10000" max="2000000" step="10000" value="200000"></label>
+ <label>Train speed: <span id="oV"></span> m/s<input id="V" type="range" min="5" max="70" step="1" value="40"></label>
+ <label>Distance from Superman to the broken bridge: <span id="oL"></span> m<input id="L" type="range" min="20" max="600" step="10" value="200"></label></div>
+<div><b>Superman</b>
+ <label>Push force: <span id="oF"></span> N<input id="F" type="range" min="3" max="8" step="0.05" value="5.7"></label>
+ <label><input id="slip" type="checkbox"> His feet can slip (friction limits the push)</label>
+ <small>Presets: a strong person pushes about 1,000 N. A locomotive pulls about 400,000 N. One space shuttle engine pushes about 2,000,000 N.</small></div>
+</div>
+<p><small>Build: crash cam v6, 110 m gorge.<br>Simplified: constant push force, train treated as one rigid mass, no brakes and no track friction. Superman's push on the train and the train's push on Superman are equal and opposite.</small></p>
+<script>
+const g9=9.81,D0=120,$=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),W=320,H=180;
+let C=g;let view='side',playing=false,t=0,last=0,fr=0;
+const val=i=>+$(i).value;
+function P(){const F=Math.pow(10,val('F'));return{m:val('M'),v:val('V'),L:val('L'),Fraw:F,F:$('slip').checked?Math.min(F,1000):F}}
+function upd(){const p=P();$('oM').textContent=p.m.toLocaleString();$('oV').textContent=p.v;$('oL').textContent=p.L;$('oF').textContent=Math.round(p.Fraw).toLocaleString();$('oS').textContent=Math.pow(10,val('S')).toFixed(2)+'× speed'}
+document.querySelectorAll('input').forEach(i=>i.oninput=upd);
+function model(p){const a=p.F/p.m,s=p.v*p.v/(2*a),crash=s>p.L,t0=D0/p.v;let tc=null;
+ if(crash)tc=(p.v-Math.sqrt(p.v*p.v-2*a*p.L))/a;
+ return{a,s,crash,t0,tc,vc:crash?p.v-a*tc:0,
+  at(t){let x,v,fall=0,crashed=false;
+   if(t<t0){x=-D0+p.v*t;v=p.v}
+   else{const u=t-t0;
+    if(!crash){const ts=p.v/a,uc=Math.min(u,ts);x=p.v*uc-.5*a*uc*uc;v=p.v-a*uc}
+    else if(u<tc){x=p.v*u-.5*a*u*u;v=p.v-a*u}
+    else{const vc=p.v-a*tc,w=u-tc;x=p.L+vc*w;v=vc;fall=.5*g9*w*w;crashed=true}}
+   return{x,v,fall,crashed}}}}
+function R(x,y,w,h,col){C.fillStyle=col;C.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
+function superman(x,y,k,push,phase){const px=(dx,dy,w,h,c)=>R(x+dx*k,y+dy*k,w*k,h*k,c); // faces left
+ const fl=Math.round(Math.sin(phase)*1.5);
+ px(2,-15,3+fl,11,'#d22');
+ px(-3,-7,3,7,'#2a55d9');px(0,-7,3,7,'#2a55d9');px(-3,-2,3,2,'#d22');px(0,-2,3,2,'#d22');
+ px(-3,-14,6,7,'#2a55d9');px(-3,-8,6,1,'#fc3');px(-1,-13,3,3,'#fc3');px(0,-12,1,1,'#d22');
+ px(-2,-18,4,4,'#f2c9a0');px(-2,-18,4,1,'#111');px(-3,-17,1,2,'#111');px(-2,-16,1,1,'#fff');
+ if(push){px(-9,-13,7,2,'#2a55d9');px(-10,-13,2,2,'#f2c9a0')}else px(-4,-13,1,6,'#2a55d9')}
+function locoBody(nx,Y){
+ R(nx-38,Y-18,38,14,'#b22');R(nx-38,Y-18,38,2,'#e55');R(nx-14,Y-26,14,8,'#822');R(nx-12,Y-24,4,4,'#9cf');R(nx-6,Y-24,4,4,'#9cf');
+ R(nx-34,Y-24,5,6,'#333');R(nx-2,Y-14,3,3,'#fd5');
+ for(let i=0;i<4;i++)R(nx-34+i*9,Y-4,5,4,'#222')}
+function carBody(cx,Y){R(cx,Y-17,30,13,'#4a6a9a');for(let w=0;w<4;w++)R(cx+3+w*7,Y-14,4,4,'#cfe');R(cx+4,Y-4,5,4,'#222');R(cx+20,Y-4,5,4,'#222')}
+function loco(nx,y,fall){const Y=y+fall;locoBody(nx,Y);for(let c=1;c<=2;c++)carBody(nx-38-c*32-2,Y)}
+function mk(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const o=C;C=c.getContext('2d');fn();C=o;return c}
+const SPR={loco:mk(40,30,()=>locoBody(38,28)),car:mk(34,20,()=>carBody(0,19))},PIV={loco:[19,28],car:[15,19]};
+const WG=110,DP=55,SCL=1.8,EX=75,GY=40,VEH=[{len:21,off:0,spr:'loco'},{len:18,off:22,spr:'car'},{len:18,off:41,spr:'car'}];
+let planKey='',plan=null;
+function getPlan(vc){const k=vc.toFixed(2);if(k===planKey)return plan;planKey=k;
+ plan=VEH.map(V=>{const hl=V.len/2;for(let t=0;t<8;t+=.01){const cx=vc*t,cy=.5*g9*t*t,th=Math.min(1.35,.5*t*t),tx=cx+hl*Math.cos(th),ty=cy+hl*Math.sin(th);
+   if(tx>=WG)return{type:'wall',s:t,cx,cy,th,ox:WG,oy:ty};
+   if(ty>=DP-1)return{type:'floor',s:t,cx,cy,th,ox:tx,oy:DP}}
+  return{type:'floor',s:8,cx:vc*8,cy:DP-4,th:1,ox:vc*8,oy:DP}});return plan}
+const THR={wall:[1.45,1.1,.8],floor:[.25,.4,.15]};
+function pose(i,fx,vc,pl){const V=VEH[i],cxm=fx-V.off-V.len/2;if(cxm<0)return{x:cxm,y:0,th:0,a:-1};
+ const sa=cxm/vc,P=pl[i];if(sa<P.s)return{x:vc*sa,y:.5*g9*sa*sa,th:Math.min(1.35,.5*sa*sa),a:-1};
+ const a=sa-P.s,e=1-Math.exp(-a*3),thr=THR[P.type][i],yr=DP-3-i*4-Math.sin(thr)*V.len*.3,th=P.th+(thr-P.th)*e;
+ if(P.type==='wall')return{x:WG-Math.cos(P.th)*V.len*.42-i*6,y:Math.max(P.cy,Math.min(P.cy+.5*g9*a*a,yr)),th,a,P};
+ return{x:Math.min(P.cx+3*(1-Math.exp(-a*2)),WG-V.len*.4),y:Math.max(P.cy,yr),th,a,P}}
+function chasm(x0,x1,yt,yf){const w=x1-x0;if(w<2||yf-yt<2)return;
+ for(let y=yt;y<yf;y+=2){const k=(y-yt)/Math.max(1,yf-yt),sh=Math.round(62-50*k);R(x0,y,w,2,'rgb('+sh+','+Math.round(sh*.72)+','+Math.round(sh*.5)+')')}
+ const ww=Math.max(3,Math.round(w*.16));
+ for(let y=yt;y<yf;y+=3){const j=Math.floor(sr(y*.37)*4),k=(y-yt)/Math.max(1,yf-yt),band=(((y-yt)/9)|0)%2?'#6b4a2b':'#85603a';
+  g.globalAlpha=1-k*.6;R(x0,y,ww+j,3,band);R(x1-ww-j,y,ww+j,3,band);g.globalAlpha=1}
+ for(let k=0;k<Math.max(4,w/3);k++)R(x0+sr(k)*(w-3),yf-3-sr(k+9)*5,3,3,'#4a4540');
+ R(x0,yt,w,2,'#2a1d10')}
+const sr=k=>{const v=Math.sin(k*127.1+311.7)*43758.5453;return v-Math.floor(v)};
+function crashCam(p,m,s){
+ const vc=Math.max(m.vc,1),pl=getPlan(vc),fx=s.x-p.L,X=x=>EX+x*SCL,Y=y=>GY+y*SCL;
+ const poses=VEH.map((V,i)=>pose(i,fx,vc,pl));let sh=0;poses.forEach((q,i)=>{if(q.a>=0)sh=Math.max(sh,(i?2:5)*Math.exp(-q.a*4))});
+ g.save();if(sh>.3)g.translate(Math.round((Math.random()-.5)*sh*2),Math.round((Math.random()-.5)*sh*2));
+ R(-10,-10,W+20,H+20,'#6fb4e8');
+ R(-10,GY,X(0)+10,H,'#5a8a3c');R(-10,GY+3,X(0)+10,H,'#5a4630');R(X(WG),GY,W,H,'#5a8a3c');R(X(WG),GY+3,W,H,'#5a4630');
+ chasm(X(0),X(WG),GY,Y(DP));R(X(0),Y(DP),X(WG)-X(0),H,'#3a2a1c');R(X(0)-1,GY,2,Y(DP)-GY,'#6b4a2b');R(X(WG),GY,2,Y(DP)-GY,'#6b4a2b');
+ R(-10,GY-1,X(0)+10,2,'#888');R(X(WG),GY-1,W,2,'#888');
+ for(let i=2;i>=0;i--){const q=poses[i],V=VEH[i];C=g;g.save();g.translate(Math.round(X(q.x)),Math.round(Y(q.y)));g.rotate(q.th);if(q.a>=0)g.scale(.82,1);
+  g.imageSmoothingEnabled=false;g.drawImage(SPR[V.spr],-PIV[V.spr][0],-PIV[V.spr][1]);g.restore()}
+ poses.forEach((q,i)=>{if(q.a<0||q.a>4)return;const P=q.P,a=q.a;
+  for(let k=0;k<16;k++){const vx=(sr(i*50+k)-.5)*16-(P.type==='wall'?6:0),vy=-(sr(i*50+k+99)*10+2),px=P.ox+vx*a,py=P.oy+vy*a+.5*g9*a*a;if(py<DP&&a<3)R(X(px),Y(py),2,2,['#c33','#888','#fa3','#ddd'][k%4])}
+  for(let k=0;k<6;k++){const al=Math.max(0,.6-a*.25);g.globalAlpha=al;R(X(P.ox)+(sr(i*9+k)-.5)*a*40-3,Y(P.oy)-a*14*(.5+sr(k))-3,6+a*4,6+a*4,'#b9ad92');g.globalAlpha=1}
+  if(a<.12)R(0,0,W,H,'rgba(255,255,255,.45)')});
+ const L0=poses[0];if(L0.a>.4){for(let k=0;k<5;k++)R(X(L0.x)-6+k*3+Math.random()*2,Y(L0.y)-26-Math.random()*8,2,3+Math.random()*3,Math.random()<.5?'#ff9a2a':'#ffe36a');
+  for(let k=0;k<8;k++)R(X(L0.x)-4+Math.sin(fr/6+k)*4,Y(L0.y)-30-k*9-((fr*.5+k*7)%12),3,3,'rgba(90,90,90,.7)')}
+ const w=fx/vc,sx=Math.min(fx+2,WG+6),sy=fx<0?0:-Math.min(10,w*12);superman(X(sx),Y(sy)+1,1.2,fx<0&&s.v>.05,fr*.3);
+ g.restore();g.fillStyle='#fff';g.font='8px monospace';g.fillText(Math.round(s.v)+' m/s',8,12);
+ if(L0.a>=0){g.fillStyle='#ff6a4a';g.font='16px monospace';g.fillText('CRASH',120,24)}}
+function sideView(p,m,s){
+ if(m.crash&&s.x>p.L-45){crashCam(p,m,s);return}
+ R(0,0,W,H,'#6fb4e8');R(0,110,W,70,'#5a8a3c');
+ const sc=Math.min(1.2,230/(p.L+D0)),X=x=>40+(x+D0)*sc,gy=128;
+ R(0,gy,W,H-gy,'#5a4630');
+ const gw=Math.max(10,WG*sc),gx0=X(p.L);chasm(gx0,gx0+gw,gy-3,H);R(gx0+gw,gy-2,W,3,'#777');
+ R(0,gy-2,gx0,3,'#777');for(let x=0;x<gx0;x+=6)R(x,gy+1,3,2,'#43301c');
+ g.fillStyle='#fff';g.font='8px monospace';g.fillText('BRIDGE OUT',gx0-6,gy-10);R(gx0-1,gy-8,2,6,'#fa3');
+ loco(X(s.x),gy-2,0);
+ const push=s.x>=0&&!s.crashed&&s.v>0.05;
+ superman(s.x>0?X(s.x)+2:X(0)+2,gy+1,1.2,push,fr*.3);
+ g.fillStyle='#fff';g.fillText(Math.round(s.v)+' m/s',8,12);
+if(s.v<0.05&&t>m.t0){g.fillStyle='#6fd093';g.font='16px monospace';g.fillText('STOPPED',116,60)}}
+function trainView(p,m,s){
+ const f=100,eye=2.5,fx0=s.x-p.L,vc0=Math.max(m.vc,1),pl0=m.crash?getPlan(vc0):null,sa0=m.crash&&fx0>10.5?(fx0-10.5)/vc0:0,imp=m.crash&&sa0>pl0[0].s?sa0-pl0[0].s:-1;
+ let hz=70-(sa0?Math.min(1.35,.5*sa0*sa0)*55:0);R(0,0,W,hz,'#6fb4e8');R(0,hz,W,H-hz,'#5a8a3c');
+ if(m.crash&&fx0>0){const P0=pose(0,fx0,vc0,pl0),tipY=P0.y+10.5*Math.sin(P0.th),c=eye-tipY,zw=Math.max(.6,WG-fx0),wy=hz+f*c/zw,wt=Math.max(0,wy);
+  R(0,wt,W,H-wt,'#6b4a2b');
+  const st=zw>30?4:zw>12?2:1;for(let k=0;k<90;k++){const y=hz+f*(c+k*st)/zw,y2=hz+f*(c+(k+1)*st)/zw;if(y2<wt||y>H)continue;const yy=Math.max(y,wt),h=Math.max(1,y2-yy),sh=Math.round(sr(k)*22);
+   R(0,yy,W,h,'rgb('+(100+sh)+','+(72+sh)+','+(40+Math.round(sh/2))+')');R(0,y,W,1,'#3d2a16');
+   for(let j=0;j<7;j++){const x=((sr(k*7+j)*W*1.4-(fx0-WG)*0)%W);R(x,yy,2,h,'#3d2a16')}}
+  const sp=Math.max(0,tipY)*14;for(let k=0;k<40;k++){const yy=(((sr(k)*H-sp*(.4+sr(k+5)))%H)+H)%H;R(sr(k+20)*W,yy,2,2+Math.round(sp/20*sr(k)),'#d8c7a0')}}
+ for(let k=0;!(m.crash&&fx0>0)&&k<40;k++){const z=((k*3-s.x%3)+3)%120+1,y=hz+f*eye/z;if(y<H)R(0,y,W,1,k%2?'#4c7a30':'#5a8a3c')}
+ const zg=p.L-s.x;
+ for(let k=0;k<70;k++){const z=((k*2-(s.x%2+2)%2))+1.5;if(z>2.5&&z<zg){const y=hz+f*eye/z,hw=f*.9/z;if(y<H)R(W/2-hw,y,hw*2,Math.max(1,f/z*.3),'#5a3d22')}}
+ const rail=(side)=>{for(let z=2.6;z<Math.min(zg,150);z+=.6){const y=hz+f*eye/z,x=W/2+side*f*.72/z;if(y<H)R(x,y,1,1,'#ccc')}};rail(-1);rail(1);
+ if(!(m.crash&&fx0>0)&&zg<400){const zn=Math.max(zg,.5),y1=hz+f*eye/zn,y2r=hz+f*eye/(zn+WG),y2=Math.max(hz,y1-(y1-y2r)*3),yb=Math.min(H,y1),kx=(y1-y2)/Math.max(.1,y1-y2r);
+  for(let k=0;k<60;k++){const ya=y1-(y1-(hz+f*(eye+3*k)/(zn+WG)))*kx,yc=y1-(y1-(hz+f*(eye+3*(k+1))/(zn+WG)))*kx;if(yc<y2||ya>yb)continue;const top=Math.max(ya,y2),sh=Math.max(14,Math.round(112-k*7+sr(k)*14));
+   R(0,top,W,Math.max(1,Math.min(yc,yb)-top),'rgb('+sh+','+Math.round(sh*.72)+','+Math.round(sh*.45)+')');R(0,ya,W,1,'#2a1c0e')}
+  R(0,y2,W,2,'#3d2a16');R(0,Math.min(H-1,y1),W,2,'#2a1d10');
+  g.fillStyle='#fff';g.font='8px monospace';g.fillText('BRIDGE OUT '+Math.round(zg)+' m',100,hz-4)}
+ const zs=Math.max(1.4,-s.x);
+ if(!(m.crash&&fx0>0)){const k=Math.min(14,f*1.9/zs/18);if(zs<200)superman(W/2,hz+f*eye/zs,k,s.x>=0&&s.v>.05,fr*.3)}
+ const shake=s.v>1?Math.round(Math.sin(fr)*s.v/40):0;if(shake)g.drawImage(cv,0,shake);
+ R(0,H-28,W,28,'#1a2036');R(0,H-28,W,2,'#4a5a99');
+ g.fillStyle='#8f8';g.font='9px monospace';g.fillText('SPEED '+Math.round(s.v)+' m/s ('+Math.round(s.v*3.6)+' km/h)',8,H-14);
+ const dec=s.x>=0&&s.v>.05?p.F/p.m/g9:0;g.fillStyle=dec>4?'#f66':'#8f8';g.fillText('DECEL '+dec.toFixed(2)+' g',8,H-4);
+ g.fillStyle='#8f8';g.fillText('SUPERMAN '+(m.crash&&fx0>0?'FLEW CLEAR':s.x<0?Math.round(-s.x)+' m ahead':'PUSHING'),170,H-14);
+ if(imp>=0){const al=Math.max(0,.55-imp*.3);if(al>0)R(0,0,W,H,'rgba(255,80,40,'+al+')');if(imp<2.5){g.fillStyle='#fff';g.font='16px monospace';g.fillText('CRASH',130,60)}if(imp<.15)R(0,0,W,H,'rgba(255,255,255,.6)')}}
+function meter(y,label,frac,col,txt,full){R(20,y,280,10,'#223');R(20,y,Math.round(280*Math.max(0,Math.min(1,frac))),10,col);R(20,y,280,1,'#fff3');
+ g.fillStyle='#cdd6f4';g.font='8px monospace';g.fillText(label,20,y-3);g.fillText(txt,22,y+8)}
+function metersView(p,m,s){R(0,0,W,H,'#0e1426');
+ const u=Math.max(0,t-m.t0),vel=s.v,p0=p.m*p.v,J=p.m*(p.v-vel),KE0=.5*p.m*p.v*p.v,KE=.5*p.m*vel*vel,work=s.x>0?p.F*Math.min(s.x,m.s):0;
+ meter(30,'Momentum left in the train (p = m × v)',p.m*vel/p0,'#58f',Math.round(p.m*vel).toLocaleString()+' kg·m/s');
+ meter(60,'Impulse Superman has delivered (F × time)',J/p0,'#fa3',Math.round(J).toLocaleString()+' N·s   (needs '+Math.round(p0).toLocaleString()+')');
+ meter(100,'Energy left in the train (½ m v²)',KE/KE0,'#58f',(KE/1e6).toFixed(1)+' MJ');
+ meter(130,'Work Superman has done (F × distance)',work/KE0,'#fa3',(work/1e6).toFixed(1)+' MJ   (needs '+(KE0/1e6).toFixed(1)+')');
+ g.fillStyle=m.crash?'#ff9c8a':'#6fd093';g.font='9px monospace';
+ g.fillText(m.crash?'Not enough force: the orange bars cannot fill':'Enough force: the orange bars can fill',16,160);g.fillText(m.crash?'before the train reaches the bridge.':'before the train reaches the bridge.',16,171)}
+function info(p,m,s){const Freq=.5*p.m*p.v*p.v/p.L,gneed=Freq/p.m/g9,tneed=p.m*p.v/p.F;
+ let cls=Freq<2e3?'a strong person could do this':Freq<1e6?'it takes a locomotive-sized pull, not a person':Freq<4e7?'it takes rocket engines, not a body':'more than the biggest rocket ever flown (Saturn V, 35 million N)';
+ let h=`<b>To stop in ${p.L} m the push must be at least ${Math.round(Freq).toLocaleString()} N</b> — ${cls}. Passengers would feel ${gneed.toFixed(2)} g${gneed>4?' (dangerous)':gneed>.3?' (they fall over)':''}.<br>`;
+ h+=`Superman pushes with ${Math.round(p.F).toLocaleString()} N${$('slip').checked&&p.Fraw>1000?' (capped by friction: his feet slip above about 1,000 N)':''}: the train needs ${m.s.toFixed(0)} m to stop, `;
+ h+=m.crash?`<span class="bad">that is past the bridge, so it crashes.</span>`:`<span class="ok">that is before the bridge, so it stops.</span>`;
+ h+=` Stopping takes ${(p.m*p.v/p.F).toFixed(1)} s.`;$('info').innerHTML=h}
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;fr++;if(playing)t+=dt*Math.pow(10,val('S'));
+ const p=P(),m=model(p),s=m.at(t);(view==='side'?sideView:view==='train'?trainView:metersView)(p,m,s);info(p,m,s);requestAnimationFrame(frame)}
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play'};$('reset').onclick=()=>{t=0};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b))});
+addEventListener('keydown',e=>{if(e.key==='c'){const o=['side','train','meters'];document.querySelector('[data-v='+o[(o.indexOf(view)+1)%3]+']').click()}});
+upd();requestAnimationFrame(frame);
+</script></body></html>
