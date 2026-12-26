@@ -62,5 +62,10 @@
       blurb: "The whole unit, 21 questions that change with your answers. Review the ones you missed, try them again, then see your level.",
       tags: ["level check", "locked mode"], teacher: [{ label: "Teacher view (#key)", href: "unit-4-two-variable/level-unit-4.html#key" }] }
   ];
-  window.UNITS = [{ id: "unit-3", title: "Unit 3 · The Normal Distribution", blurb: "Guided lessons with hints and a concept sheet at every step. Practice days sit between lessons.", entries: entries }, { id: "unit-3-practice", title: "Unit 3 · Textbook and practice days", blurb: "The chapter to reread at home, and the concept checkers for the days between notes lessons.", entries: unit3practice }, { id: "unit-4", title: "Unit 4 · Two-Variable Data", blurb: "Notes days are on paper. Practice days are concept checkers here.", entries: unit4 }];
+  var unit5 = [
+    { type: "lesson", icon: "✅", title: "Practice: 5.1 and 5.2", href: "unit-5-probability/practice-5-1-5-2.html",
+      blurb: "Probability as the long run, expected counts, relative frequency, the law of large numbers, two dice and the not rule. Shade the outcomes on the 36-square grid.",
+      tags: ["practice day", "locked mode"], teacher: [{ label: "Teacher view (#key)", href: "unit-5-probability/practice-5-1-5-2.html#key" }] }
+  ];
+  window.UNITS = [{ id: "unit-3", title: "Unit 3 · The Normal Distribution", blurb: "Guided lessons with hints and a concept sheet at every step. Practice days sit between lessons.", entries: entries }, { id: "unit-3-practice", title: "Unit 3 · Textbook and practice days", blurb: "The chapter to reread at home, and the concept checkers for the days between notes lessons.", entries: unit3practice }, { id: "unit-4", title: "Unit 4 · Two-Variable Data", blurb: "Notes days are on paper. Practice days are concept checkers here.", entries: unit4 }, { id: "unit-5", title: "Unit 5 · Understanding Probability", blurb: "Notes days are on paper. Practice days are concept checkers here.", entries: unit5 }];
 })();
