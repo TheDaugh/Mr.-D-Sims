@@ -1,0 +1,78 @@
+/* Mr. D's Sims textbook: phone-first reading page in the FHSST layout (definition boxes, step-by-step worked examples, chapter summary, end-of-chapter exercises), plus sim spots and answer-and-retry questions. */
+:root{--ink:#1d2430;--muted:#5b6676;--paper:#fff;--page:#f3f1ec;--line:#d9d4c7;--box:#eef0f3;--def:#e9eef7;--accent:#2f5fb3;--ok:#1d7a46;--bad:#b3261e;--warn:#8a5a00;
+  --serif:Georgia,"Times New Roman",serif;--sans:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{--ink:#e6e9ee;--muted:#a3adba;--paper:#161b22;--page:#0d1117;--line:#2e3744;--box:#1c232d;--def:#1a2436;--accent:#7aa7ff;--ok:#5fd394;--bad:#ff8a80;--warn:#e0b25a}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.6 var(--serif)}
+.top{position:sticky;top:0;z-index:10;display:flex;gap:10px;align-items:center;padding:8px 14px;background:var(--paper);border-bottom:1px solid var(--line);font:600 .9rem var(--sans)}
+.top a{color:var(--accent);text-decoration:none}
+.top .sp{flex:1}
+.top details{position:relative}
+.top summary{cursor:pointer;list-style:none;padding:4px 10px;border:1px solid var(--line);border-radius:999px}
+.top details[open] nav{position:absolute;right:0;top:36px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 0;min-width:240px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.top nav a{display:block;padding:8px 16px}
+main{max-width:44rem;margin:0 auto;background:var(--paper);padding:18px 18px 60px;min-height:100vh}
+h1{font:700 1.9rem/1.15 var(--sans);margin:.6em 0 .2em}
+h1 small{display:block;font-size:.9rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+h2{font:700 1.35rem/1.25 var(--sans);margin:2.2em 0 .5em;padding-top:.6em;border-top:2px solid var(--ink)}
+h3{font:700 1.08rem/1.3 var(--sans);margin:1.6em 0 .4em}
+p,li{max-width:70ch}
+a{color:var(--accent)}
+.lead{color:var(--muted);font-style:italic}
+figure{margin:1.2em 0;text-align:center}
+figure svg{width:100%;height:auto;max-width:560px}
+figcaption{font:.9rem/1.4 var(--sans);color:var(--muted);text-align:left;margin-top:6px}
+.guide{font:.92rem/1.45 var(--sans);background:var(--box);border-radius:8px;padding:8px 12px;text-align:left}
+.eq{font:1.25rem var(--serif);text-align:center;margin:.8em 0;letter-spacing:.02em}
+.eq i,.v{font-style:italic}
+.box{border-radius:6px;padding:10px 14px;margin:1.2em 0}
+.box>b:first-child{display:block;font:700 .82rem var(--sans);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.def{background:var(--def);border-left:5px solid var(--accent)}
+.important{background:var(--box);border-left:5px solid var(--muted)}
+.watch{background:var(--box);border-left:5px solid var(--warn)}
+.fact{background:var(--box);border-left:5px solid var(--ok)}
+.worked{border:1px solid var(--line);border-radius:8px;margin:1.4em 0;overflow:hidden}
+.worked>header{background:var(--ink);color:var(--paper);font:700 .95rem var(--sans);padding:6px 12px}
+.worked .body{padding:4px 14px 10px}
+.worked .step{font:700 .95rem var(--sans);margin:.9em 0 .2em}
+.sim{display:flex;gap:12px;align-items:center;border:2px dashed var(--accent);border-radius:10px;padding:12px;margin:1.4em 0;text-decoration:none;color:inherit;font-family:var(--sans)}
+.sim .ic{font-size:2rem;line-height:1}
+.sim b{display:block;color:var(--accent)}
+.sim span{font-size:.92rem;color:var(--muted)}
+table.sum{border-collapse:collapse;width:100%;font:.95rem var(--sans);margin:1em 0}
+table.sum th,table.sum td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+table.sum th{background:var(--box)}
+.credits{font:.8rem/1.4 var(--sans);color:var(--muted);margin-top:3em;border-top:1px solid var(--line);padding-top:10px}
+/* Questions: answer, get feedback, retry */
+.set{margin:1em 0}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0;font-family:var(--sans)}
+.item .n{font-weight:700;margin-right:4px}
+.item .q{margin:0 0 8px}
+.item .ch{display:block;width:100%;text-align:left;font:1rem var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0;cursor:pointer;min-height:44px}
+.item .ch.no{border-color:var(--bad);opacity:.7;text-decoration:line-through}
+.item .ch.yes{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--paper));font-weight:700}
+.item .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.item input,.item select{font:1.05rem var(--sans);padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);min-height:44px}
+.item input{width:9em}
+.item select{max-width:100%;width:100%}
+.btn{font:700 .95rem var(--sans);border:0;border-radius:8px;padding:10px 16px;background:var(--accent);color:#fff;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.fb{margin:8px 0 0;font-size:.95rem}
+.fb.ok{color:var(--ok)}
+.fb.bad{color:var(--bad)}
+.how{background:var(--box);border-radius:8px;padding:8px 12px;margin-top:8px;font-size:.95rem}
+.score{font:700 1rem var(--sans);border-top:1px solid var(--line);padding-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.kw{display:grid;gap:4px;margin:10px 0}
+.kw b{font-family:var(--sans)}
+.review h3{border-bottom:1px solid var(--line);padding-bottom:4px}
+/* Diagrams: inline SVG that follows the light or dark page */
+figure svg{color:var(--ink);font-family:var(--sans)}
+.o{fill:var(--def);stroke:currentColor;stroke-width:2}
+.o2{fill:var(--box);stroke:currentColor;stroke-width:2}
+.ar{stroke:var(--accent);stroke-width:4;fill:none;marker-end:url(#tip)}
+.tip{fill:var(--accent)}
+.gr{stroke:var(--muted);stroke-width:2}
+.lbl{fill:currentColor;font-size:15px}
+.lbls{fill:var(--muted);font-size:13px}
+.lblv{fill:var(--accent);font-size:15px;font-weight:700}

@@ -2,6 +2,13 @@
 
 Update this at the end of every session. Newest entry first.
 
+## 2026-12-26: Physics textbook, Chapter 5 Momentum (branch `claude/physics-textbook-ch5`)
+
+- Ian (2026-12-25): textbooks for chemistry and physics modeled on the FHSST texts, with sim spots where they fit and a traditional end-of-chapter review (key words, questions) that students answer, get feedback on and retry. Phone first, for home study.
+- Added `physics/textbook/`: `index.html` (contents), `ch5-momentum.html` (5.1 momentum, 5.2 conservation, 5.3 recoil and explosions, 5.4 summary table, 5.5 chapter review; 9 worked examples in FHSST step style, Definition, Important and Watch out boxes, 4 code-drawn figures with reading guides, 6 sim spots linking the three Unit 5 trailers, Proving Ground, Two Carts and Exploding Projectile), `ch5-momentum.js` (questions), and the engine `book.js` + `book.css` (multiple choice with a hint per wrong choice; typed numbers with trap hints for known mistakes, a wrong-sign hint, "Show me how" after two misses, "Try again with new numbers"; key-word matching; best scores in localStorage only). Hub card first in a new Unit 5 block in `physics/sims.js`.
+- Original text, figures and questions; FHSST (GFDL) supplies the layout only, credited on the page. Wikimedia was not reachable from the build session, so there are no photos yet.
+- Checks: `tests/unit/textbook-ch5.test.js` (every generator over 400 seeds: answer accepted, traps and wrong sign rejected, the question's own numbers conserve momentum); `node --test tests/unit/*.test.js` 523 pass; `check-lessons --strict` 0 errors; whole page driven in jsdom (all 12 review items answered, retry, key words). Not run: Playwright smoke (no browser in the session), a real phone. Not on the site until merged to `main`.
+
 ## 2026-12-18: Unit 5 Days 3 and 5 (conservation of momentum; recoil and explosions)
 
 - Added for each day: a trailer (`physics/conservation-trailer.html`, 61 s; `physics/recoil-trailer.html`, 70 s; same player as `momentum-trailer.html`), a lesson board (`tools/whiteboard/src/lessons/physics-momentum3.js`, `physics-momentum5.js`, shared pieces in `tools/whiteboard/src/momentum-kit.js`; frame 0 links the trailer and `/quiz/host.html`; bundle and `shared/whiteboard/lessons.js` rebuilt), a live-quiz set for the NEXT day's opening review (`quiz/sets/physics-momentum-3.txt`, `-5.txt`, 10 must-know items each, listed in `quiz/host.html`), and the Cornell notes and keys in `physics/Unit 5 - Momentum and Energy/day-03-conservation/` and `day-05-recoil/` (Ian's Word comments applied: Σp_i, Σp_f, v_f; no warm-up row; no game references).
