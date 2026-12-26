@@ -105,3 +105,11 @@ def tally(c, x, y, rows, size=11, dy=.2, marks=None, colw=(.35, .3, .3)):
         m = (marks or {}).get(i)
         if m == 'x': c.circ(x + colw[0] + colw[1], yy, colw[1] + colw[2], dy * .9, NOTE, 1.3)
         if m == 'ok': c.t(x + sum(colw) + .08, yy, "\u2713", size, GREEN)
+
+def pieces(c, x, y, parts, size=15, col=INK):
+    """Draw text pieces left to right; returns [(x0, x1)] of each piece in inches, measured from the drawn text."""
+    r = c.f.canvas.get_renderer(); out = []; inv = c.a.transData.inverted()
+    for p in parts:
+        t = c.t(x, y, p, size, col); bb = t.get_window_extent(r)
+        x0 = inv.transform((bb.x0, bb.y0))[0]; x1 = inv.transform((bb.x1, bb.y0))[0]; out.append((x0 + .06, x1 + .06)); x = x1  # shortcut: the saved PNG lands ~0.06 in right of the measured extent
+    return out

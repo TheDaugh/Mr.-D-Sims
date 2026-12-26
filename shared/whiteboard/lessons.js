@@ -195,6 +195,18 @@ window.MRD_BOARD_LESSONS = [
   ]
  },
  {
+  "board": "chem",
+  "id": "balance2",
+  "title": "Chem Unit 5 · Day 5 · Balancing harder equations",
+  "frames": [
+   "0 Question",
+   "1 Groups",
+   "2 Odd? Double it",
+   "3 Lone element last",
+   "4 Exit check"
+  ]
+ },
+ {
   "board": "physics",
   "id": "friction",
   "title": "Physics Unit 3 · Day 1 · Friction",

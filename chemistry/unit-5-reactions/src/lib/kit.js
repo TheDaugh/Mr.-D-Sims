@@ -23,7 +23,8 @@ module.exports = function kit(o = {}) {
     }
     return out;
   }
-  const P = (parts, q = {}) => new Paragraph({ children: runs(parts, q.size), spacing: { after: q.after ?? 80, before: q.before ?? 0 }, keepNext: q.keep, alignment: q.al, indent: q.indent ? { left: q.indent } : undefined, pageBreakBefore: q.pageBreak });
+  // a paragraph with no text runs can make LibreOffice drop a nested table that holds only empty cells, so keep one space
+  const P = (parts, q = {}) => new Paragraph({ children: (r => r.length ? r : [new TextRun({ text: ' ', font: F, size: q.size || 22 })])(runs(parts, q.size)), spacing: { after: q.after ?? 80, before: q.before ?? 0 }, keepNext: q.keep, alignment: q.al, indent: q.indent ? { left: q.indent } : undefined, pageBreakBefore: q.pageBreak });
   const gap = (n = 1, after = 90) => Array.from({ length: n }, () => new Paragraph({ children: [new TextRun({ text: '', font: F })], spacing: { after } }));
   const ans = (t, n = 1) => KEY ? [P([{ key: t }], { size: 20, after: 80 })] : gap(n);
   const img = (f, wIn, hIn, al = AlignmentType.LEFT) => new Paragraph({ alignment: al, spacing: { after: 60 }, children: [new ImageRun({ type: 'png', data: fs.readFileSync(path.join(FIG, f + '.png')), transformation: { width: Math.round(wIn * 96), height: Math.round(hIn * 96) } })] });
