@@ -1,0 +1,74 @@
+Title: Chemistry: conservation of mass and balancing (Unit 5, Day 3)
+Time: 25
+
+Which one is a sign of a chemical change?
+* a white solid forms when two clear liquids mix
+- sugar dissolves in water
+- an ice cube melts
+- a glass breaks
+
+Hydrogen gas is written as...
+* H2
+- H
+- H3
+- 2H
+
+Magnesium + oxygen -> magnesium oxide, as a skeleton equation, is...
+* Mg + O2 -> MgO
+- Mg + O -> MgO
+- Mg + O2 -> MgO2
+- Mg2 + O2 -> Mg2O
+
+A sealed jar has a mass of 80.0 g before a reaction. After the reaction it has...
+* 80.0 g
+- less than 80.0 g
+- more than 80.0 g
+- 0 g
+
+A tablet fizzes in an open cup and the mass drops. Why?
+* a gas leaves the cup
+- atoms are destroyed
+- mass turns into heat
+- the water gets lighter
+
+How many hydrogen atoms are in 2NH3?
+* 6
+- 3
+- 5
+- 2
+
+To balance an equation, you may change...
+* the coefficients
+- the subscripts
+- both
+- the formulas
+
+A student balances H2 + O2 -> H2O as H2 + O2 -> H2O2. What is wrong?
+* H2O2 is a different substance
+- nothing, it balances
+- the 2 should go in front
+- O2 should be O
+
+Which equation is balanced?
+* 2H2 + O2 -> 2H2O
+- H2 + O2 -> 2H2O
+- 2H2 + 2O2 -> 2H2O
+- H2 + O2 -> H2O
+
+Balance: Na + Cl2 -> NaCl
+* 2Na + Cl2 -> 2NaCl
+- Na + Cl2 -> 2NaCl
+- 2Na + Cl2 -> NaCl
+- Na + Cl -> NaCl
+
+4H2 + 2O2 -> 4H2O balances. What else should you do?
+* divide every coefficient by 2
+- nothing, it is done
+- add 1 in front of O2
+- change H2O to H2O2
+
+Balance: N2 + H2 -> NH3
+* N2 + 3H2 -> 2NH3
+- N2 + H2 -> 2NH3
+- N2 + 3H2 -> NH3
+- 2N2 + 3H2 -> 2NH3

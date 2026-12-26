@@ -172,6 +172,18 @@ window.MRD_BOARD_LESSONS = [
   ]
  },
  {
+  "board": "chem",
+  "id": "balance1",
+  "title": "Chem Unit 5 · Day 3 · Conservation of mass and balancing",
+  "frames": [
+   "0 Question",
+   "1 Count",
+   "2 Coefficient",
+   "3 Check",
+   "4 Exit check"
+  ]
+ },
+ {
   "board": "physics",
   "id": "friction",
   "title": "Physics Unit 3 · Day 1 · Friction",

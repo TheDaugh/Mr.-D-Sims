@@ -19,6 +19,7 @@ function build(convert) {
   E.push(note(x0 + 40, 110, 'Hand warmer', 28, { strokeWidth: 2 })); E.push(note(x0 + 40, 160, '4Fe(s) + 3O₂(g) → 2Fe₂O₃(s)', 34));
   E.push(note(x0 + 40, 280, 'Cold pack', 28, { strokeWidth: 2 })); E.push(note(x0 + 40, 330, 'NH₄NO₃(s) → NH₄NO₃(aq)', 34));
   E.push(note(x0 + 40, 450, 'Station B', 28, { strokeWidth: 2 })); E.push(note(x0 + 40, 500, 'MgSO₄(aq) + Na₂CO₃(aq) → MgCO₃(s) + Na₂SO₄(aq)', 30));
+  E.push(note(x0 + 40, 570, 'The cloud is:', 26)); E = E.concat(answer(x0 + 260, 562, 520, 50, 'MgCO₃, the one marked (s)'));
   E = E.concat(check(x0, 1, 'Both packs changed temperature. Which one is a chemical change? How does the equation show it?', 'Hand warmer: Fe₂O₃ is new. The cold pack keeps NH₄NO₃; only (s) → (aq).'));
 
   x0 = F(2); E = E.concat(title(x0, 2, 'Word equation to formula equation'));

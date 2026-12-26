@@ -11,11 +11,11 @@ OUT = os.environ.get('FIG_OUT', '/tmp/u5fig/')
 os.makedirs(OUT, exist_ok=True)
 fm.fontManager.addfont(FONT)
 plt.rcParams['font.family'] = ['Patrick Hand', 'DejaVu Sans']
-INK = "#1b2a6b"; NOTE = "#d9480f"; TEAL = "#0b7285"; TINT = "#e6fcf5"; GRAY = "#777777"; KEYC = "#c00000"; BLUE = "#1971c2"; GREEN = "#2b8a3e"
+PURPLE = "#7048e8"; INK = "#1b2a6b"; NOTE = "#d9480f"; TEAL = "#0b7285"; TINT = "#e6fcf5"; GRAY = "#777777"; KEYC = "#c00000"; BLUE = "#1971c2"; GREEN = "#2b8a3e"
 # one color per element across the unit (Day 1 set O, H, Cu, Cl)
 EL = {"O": ("#e03131", .17), "H": ("#ffffff", .10), "Cu": ("#b5651d", .16), "Cl": ("#2b8a3e", .16), "N": ("#1c7ed6", .16),
       "C": ("#343a40", .16), "Na": ("#7048e8", .17), "Mg": ("#868e96", .17), "Al": ("#adb5bd", .17), "S": ("#fab005", .17),
-      "K": ("#ae3ec9", .18), "Ca": ("#5c940d", .17), "I": ("#5f3dc4", .18), "Br": ("#a0522d", .17)}
+      "K": ("#ae3ec9", .18), "Ca": ("#5c940d", .17), "I": ("#5f3dc4", .18), "Br": ("#a0522d", .17), "Li": ("#e64980", .16), "Fe": ("#495057", .17)}
 DARKTEXT = {"H", "Al", "S"}
 
 class C:
@@ -48,6 +48,7 @@ LAYOUT = {
     "NaCl": [("Na", -.15, 0), ("Cl", .15, 0)], "MgO": [("Mg", -.15, 0), ("O", .15, 0)], "HCl": [("H", -.12, 0), ("Cl", .1, 0)],
     "KCl": [("K", -.16, 0), ("Cl", .15, 0)], "CuCl2": [("Cl", -.27, 0), ("Cu", 0, 0), ("Cl", .27, 0)],
     "Na2O": [("Na", -.28, -.05), ("O", 0, .05), ("Na", .28, -.05)],
+    "CaO": [("Ca", -.15, 0), ("O", .15, 0)], "AlBr3": [("Al", 0, 0), ("Br", -.3, -.1), ("Br", .3, -.1), ("Br", 0, .3)],
 }
 for d in ("H", "O", "N", "Cl", "Br", "I"): LAYOUT[d + "2"] = [(d, -EL[d][1] * .85, 0), (d, EL[d][1] * .85, 0)]
 for e in EL: LAYOUT.setdefault(e, [(e, 0, 0)])

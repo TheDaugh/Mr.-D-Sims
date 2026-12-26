@@ -1,0 +1,25 @@
+% Shared preamble for the Unit 5 board scripts (from the Unit 4 board scripts; pens adapted for reactions).
+\ProvidesPackage{u5-script}
+\RequirePackage{fontspec}\defaultfontfeatures{Ligatures=TeX}
+\RequirePackage[letterpaper,margin=0.6in]{geometry}
+\RequirePackage{amsmath,amssymb,xcolor,longtable,array,tikz}
+\usetikzlibrary{arrows.meta}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\definecolor{pblue}{HTML}{1971C2}\definecolor{pred}{HTML}{E03131}\definecolor{pgreen}{HTML}{2F9E44}\definecolor{ppurple}{HTML}{7048E8}\definecolor{pgray}{HTML}{868E96}\definecolor{pteal}{HTML}{0B7285}
+\definecolor{eO}{HTML}{E03131}\definecolor{eN}{HTML}{1C7ED6}\definecolor{eNa}{HTML}{7048E8}\definecolor{eCl}{HTML}{2B8A3E}\definecolor{eMg}{HTML}{868E96}\definecolor{eC}{HTML}{343A40}\definecolor{eCa}{HTML}{5C940D}
+\newfontfamily\mono{TeX Gyre Cursor}
+\newcommand{\mtag}[2]{\colorbox{#1}{\textcolor{white}{\textsf{\fontsize{6.5}{7}\selectfont\bfseries #2}}}}
+\newcommand{\clock}[1]{{\mono\fontsize{7}{8}\selectfont #1}\ }
+\newcommand{\step}[4]{\par\noindent\makebox[0.32in][l]{\textbf{\small #1}}\mtag{#2}{#3}\ {\small #4}\par\vspace{2pt}}
+\newcommand{\pic}[1]{\par\hspace{0.32in}\begin{tikzpicture}[scale=0.42,every node/.style={font=\scriptsize}]#1\end{tikzpicture}\par\vspace{3pt}}
+\newcommand{\CHECK}[3]{\par\noindent\makebox[0.32in][l]{\textbf{\small #1}}\fcolorbox{black}{black!4}{\parbox{2.55in}{\textsf{\fontsize{6.5}{8}\selectfont\bfseries CHECK}\ {\fontsize{7.5}{9}\selectfont #2}\par{\fontsize{7.5}{9}\selectfont\textbf{Answer:} #3}\par{\fontsize{7}{8.5}\selectfont\color{pgray} 4 of 5 right: go on. Fewer: one more example, ask again.}}}\par\vspace{3pt}}
+\newcommand{\WATCH}[1]{\par\hspace{0.32in}{\textsf{\fontsize{6.5}{8}\selectfont\bfseries\color{pred} WATCH FOR}\ {\small\itshape\color{pred} #1}}\par}
+\newcommand{\bl}[1]{\underline{\textcolor{pgreen}{\textbf{#1}}}}
+\newcommand{\pen}[2]{\textcolor{#1}{\rule{8pt}{8pt}}\ #2}
+\newcommand{\co}[1]{\textcolor{ppurple}{\textbf{#1}}}% a coefficient, purple pen
+% an atom: \at{x}{y}{color}{label}; hydrogen is a small white ball
+\newcommand{\at}[4]{\fill[#3,draw=black!70] (#1,#2) circle (0.28);\node[white,font=\tiny] at (#1,#2){#4};}
+\newcommand{\hy}[2]{\fill[white,draw=black!70] (#1,#2) circle (0.18);}
+% before/after box
+\newcommand{\pbox}[3]{\draw[black!80] (#1,#2) rectangle ++(2.4,2.4);\node[pgray,font=\tiny] at (#1+1.2,#2+2.7){#3};}
+\newcommand{\pens}{\noindent\textbf{Pens.} \pen{pblue}{reactants (left side)} \quad \pen{pred}{products (right side)} \quad \pen{ppurple}{coefficients} \quad \pen{pgreen}{new words (labels)} \quad \pen{black}{everything else}\par}
