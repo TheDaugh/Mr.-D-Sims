@@ -78,7 +78,7 @@ export function check(host, { id, title = "Check yourself", makers, R = Math.ran
       go.onclick = act; inp.onkeydown = (e) => { if (e.key === "Enter") act(); };
       answer = h("div", { class: "row" }, inp, go);
     }
-    wrap.replaceChildren(top, h("div", { class: "qtext" }, (i + 1) + ". " + it.text), it.eq ? h("div", { class: "eq" }, it.eq) : null, answer, fb, h("div", { class: "row", style: "margin-top:10px" }, next));
+    wrap.replaceChildren(...[top, h("div", { class: "qtext" }, (i + 1) + ". " + it.text), it.eq ? h("div", { class: "eq" }, it.eq) : null, answer, fb, h("div", { class: "row", style: "margin-top:10px" }, next)].filter(Boolean));
   }
   function done(top) {
     const got = marks.filter(Boolean).length, missed = items.map((it, j) => [it, j]).filter(([, j]) => !marks[j]);
@@ -86,10 +86,10 @@ export function check(host, { id, title = "Check yourself", makers, R = Math.ran
     const best = score(id);
     const redo = h("button", { class: "btn", type: "button", onclick: () => { lastFull = false; start(missed.map(([, j]) => useMakers[j])); useMakers = missed.map(([, j]) => useMakers[j]); } }, "Redo the ones I missed");
     const fresh = h("button", { class: missed.length ? "btn ghost" : "btn", type: "button", onclick: () => { lastFull = true; useMakers = makers; start(makers); } }, "New set, new numbers");
-    wrap.replaceChildren(top, h("div", { class: "score" }, got + " of " + items.length + " right"),
+    wrap.replaceChildren(...[top, h("div", { class: "score" }, got + " of " + items.length + " right"),
       best && lastFull ? h("div", { class: "missed" }, "Your best full set: " + best.best + " of " + best.of + ". Saved on this device only.") : null,
       missed.length ? h("div", { class: "missed" }, "Missed: " + missed.map(([it]) => it.text.split(/[.?]/)[0]).join(" · ")) : h("p", {}, "All right. Try a new set to be sure it sticks."),
-      h("div", { class: "row" }, missed.length ? redo : null, fresh));
+      h("div", { class: "row" }, missed.length ? redo : null, fresh)].filter(Boolean));
   }
   let lastFull = true, useMakers = makers;
   start(makers);
