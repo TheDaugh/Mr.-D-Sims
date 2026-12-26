@@ -62,7 +62,8 @@ module.exports = function kit(o = {}) {
   // practice-sheet helpers (Unit 4 practice look)
   const sheetHead = title => [new Paragraph({ children: [new TextRun({ text: title, font: F, size: 32, bold: true })], spacing: { after: 40 } }), new Paragraph({ children: [new TextRun({ text: 'Name: ______________________________      Date: ______________', font: F, size: 22 })], spacing: { after: 80 } })];
   const H = (t, q = {}) => new Paragraph({ children: [new TextRun({ text: t, font: F, size: 26, bold: true })], spacing: { before: q.before ?? 140, after: 80 }, border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: TEAL, space: 2 } }, keepNext: true, pageBreakBefore: q.pageBreak });
-  const ln = (n = 1, after = 170) => Array.from({ length: n }, () => new Paragraph({ children: [new TextRun({ text: '', font: F, size: 22 })], spacing: { before: 140, after: Math.max(after - 100, 0) }, border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: '777777', space: 1 } } }));
+  // Word merges touching paragraphs that share a border into one box (one line drawn), so alternate the line color slightly
+  const ln = (n = 1, after = 170) => Array.from({ length: n }, (_, i) => new Paragraph({ children: [new TextRun({ text: '', font: F, size: 22 })], spacing: { before: 140, after: Math.max(after - 100, 0) }, border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: i % 2 ? '787878' : '777777', space: 1 } } }));
   const item = (n, parts, q = {}) => P([{ bold: n + '.  ' }, ...[].concat(parts)], { after: q.after ?? 60, before: q.before ?? 100, keep: true, size: q.size });
   // key line: answer in red, likely error under it
   const kans = (n, a, err) => [P([{ bold: n + '  ' }, { r: a }], { after: 20, before: 70, keep: !!err }), ...(err ? [P([{ i: 'Likely error: ' }, err], { after: 30, indent: 360, size: 20 })] : [])];

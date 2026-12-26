@@ -184,6 +184,17 @@ window.MRD_BOARD_LESSONS = [
   ]
  },
  {
+  "board": "chem",
+  "id": "reactions4",
+  "title": "Chem Unit 5 · Day 4 · Practice: sealed or open, balancing",
+  "frames": [
+   "0 Lab",
+   "1 Class data",
+   "2 Balancing rounds",
+   "3 Exit check"
+  ]
+ },
+ {
   "board": "physics",
   "id": "friction",
   "title": "Physics Unit 3 · Day 1 · Friction",
